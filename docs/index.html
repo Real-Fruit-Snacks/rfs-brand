@@ -31,9 +31,9 @@
   <link rel="preload" href="assets/fonts/big-shoulders-stencil-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/azeret-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/rfs.css?v=2.4.7">
-  <link rel="stylesheet" href="assets/rfs-components.css?v=2.4.7">
-  <link rel="stylesheet" href="assets/brand.css?v=2.4.7">
+  <link rel="stylesheet" href="assets/rfs.css?v=2.4.8">
+  <link rel="stylesheet" href="assets/rfs-components.css?v=2.4.8">
+  <link rel="stylesheet" href="assets/brand.css?v=2.4.8">
 </head>
 <body class="rfs-shell">
   <a class="skip-link visually-hidden" href="#main-heading">Skip to main content</a>
@@ -941,41 +941,40 @@
               </linearGradient>
               <g id="app-ico-chassis">
                 <rect width="64" height="64" rx="14" fill="var(--app-tile-bg, #050507)"/>
-                <rect width="64" height="64" rx="14" fill="url(#app-ico-cyc-h)" fill-opacity="var(--app-tile-wash-op, 0.74)" mask="url(#app-ico-cyc-m)"/>
+                <rect width="64" height="64" rx="14" fill="url(#app-ico-cyc-h)" fill-opacity="var(--app-tile-wash-op, 0.78)" mask="url(#app-ico-cyc-m)"/>
                 <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="var(--app-tile-stroke, rgba(255,255,255,0.22))" stroke-width="var(--app-tile-stroke-w, 1.25)"/>
               </g>
-              <rect id="app-ico-horizon" x="14" y="48" width="36" height="4" rx="2" fill="url(#app-ico-rule)"/>
 
-              <!-- 6 bespoke Cyclorama Dawn product symbols (40x32u safe zone: x 12..52, y 11..43; custom properties inherit across <use> shadow trees) -->
-              <g id="app-sym-open-file" transform="translate(18.685 11) scale(0.1073825) translate(-132 -156)" fill="var(--app-tile-ink, #F4F5F8)">
+              <!-- 6 bespoke Cyclorama Dawn product symbols (full centered 44x44u safe zone: x 10..54, y 10..54; zero bottom bar stealing 16px favicon room) -->
+              <g id="app-sym-open-file" transform="translate(14.88 11.5) scale(0.1375) translate(-132 -156)" fill="var(--app-tile-ink, #F4F5F8)">
                 <path d="M176 156h36v28h22v-28h44v28h22v-28h36v64c0 8-6 14-14 14H190c-8 0-14-6-14-14z"/>
                 <path d="M200 246h112l12 118H188z"/>
                 <path d="M172 376h168c10 0 18 8 18 18v4c0 6-4 10-10 10H164c-6 0-10-4-10-10v-4c0-10 8-18 18-18z"/>
                 <path d="M150 420h212c10 0 18 8 18 18v6c0 6-4 10-10 10H142c-6 0-10-4-10-10v-6c0-10 8-18 18-18z"/>
               </g>
               <g id="app-sym-screen-mark" fill="none" stroke-linecap="square" stroke-linejoin="miter">
-                <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.2" d="M13 20V12H21 M43 12H51V20 M51 34V42H43 M21 42H13V34"/>
-                <line x1="21.5" y1="35.5" x2="36" y2="21" stroke="var(--app-tile-beacon, #F06E2B)" stroke-width="4.0"/>
-                <polygon points="41.5,15.5 30,18 39,27" fill="var(--app-tile-beacon, #F06E2B)"/>
+                <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.8" d="M11.5 22V11.5H22 M42 11.5H52.5V22 M52.5 42V52.5H42 M22 52.5H11.5V42"/>
+                <line x1="21" y1="43" x2="38.5" y2="25.5" stroke="var(--app-tile-beacon, #F06E2B)" stroke-width="4.8"/>
+                <polygon points="45,19 30.5,22 42,33.5" fill="var(--app-tile-beacon, #F06E2B)"/>
               </g>
               <g id="app-sym-port-sync" fill="none" stroke-linecap="square" stroke-linejoin="miter">
-                <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.6" d="M16 21H45 M38.5 14.5L45.5 21L38.5 27.5"/>
-                <path stroke="var(--app-tile-steel, #74B8E8)" stroke-width="3.6" d="M48 34.5H19 M25.5 28L18.5 34.5L25.5 41"/>
+                <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="4.4" d="M13 22.5H48.5 M39.5 13.5L49 22.5L39.5 31.5"/>
+                <path stroke="var(--app-tile-steel, #74B8E8)" stroke-width="4.4" d="M51 41.5H15.5 M24.5 32.5L15 41.5L24.5 50.5"/>
               </g>
               <g id="app-sym-identity-gen" fill="none" stroke-linecap="square" stroke-linejoin="miter">
-                <rect x="14.5" y="15" width="35" height="25" rx="2" fill="none" stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.2"/>
-                <rect x="20" y="21" width="7" height="7" fill="var(--app-tile-steel, #74B8E8)"/>
-                <path fill="var(--app-tile-ink, #F4F5F8)" d="M19 35.5V31.5H28V35.5Z"/>
-                <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3" d="M33 23.5H44 M33 31.5H41"/>
+                <rect x="10.5" y="15.5" width="43" height="33" rx="2.5" fill="none" stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.8"/>
+                <rect x="17.5" y="23" width="9" height="9" fill="var(--app-tile-steel, #74B8E8)"/>
+                <path fill="var(--app-tile-ink, #F4F5F8)" d="M16.5 42V36.5H27.5V42Z"/>
+                <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.8" d="M33 27H46.5 M33 37H43.5"/>
               </g>
               <g id="app-sym-shell-tunnel" fill="none" stroke-linecap="square" stroke-linejoin="miter">
-                <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.5" d="M21 27.5H27.5V17.5H36.5V37.5H43"/>
-                <rect x="14" y="22.5" width="8.5" height="10" fill="var(--app-tile-steel, #74B8E8)"/>
-                <rect x="41.5" y="22.5" width="8.5" height="10" fill="var(--app-tile-beacon, #F06E2B)"/>
+                <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="4.4" d="M20 32H27V18.5H37V45.5H44"/>
+                <rect x="11" y="25" width="10.5" height="14" fill="var(--app-tile-steel, #74B8E8)"/>
+                <rect x="42.5" y="25" width="10.5" height="14" fill="var(--app-tile-beacon, #F06E2B)"/>
               </g>
               <g id="app-sym-certapi" fill="none" stroke-linecap="square" stroke-linejoin="miter">
-                <polygon points="32,12 45,19.5 45,34.5 32,42 19,34.5 19,19.5" fill="none" stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.4"/>
-                <path stroke="var(--app-tile-beacon, #F06E2B)" stroke-width="3.6" d="M26.5 27.5L30.5 31.5L38 23"/>
+                <polygon points="32,10.5 50.5,21.2 50.5,42.8 32,53.5 13.5,42.8 13.5,21.2" fill="none" stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="4.0"/>
+                <path stroke="var(--app-tile-beacon, #F06E2B)" stroke-width="4.6" d="M23.5 32.5L29.8 38.8L41.5 26"/>
               </g>
             </defs>
           </svg>
@@ -997,7 +996,7 @@
 
             <div class="bp-stage">
               <svg viewBox="-26 -24 202 114" role="img" aria-labelledby="bp6-title">
-                <title id="bp6-title">64 by 64-unit Product and Application Icon CAD blueprint using the open-file chess rook inside the shared Cyclorama Dawn rx 14 chassis: 40 by 32-unit bespoke symbol safe zone (y 11 to 43), 5-unit optical gap, 36 by 4-unit Steel to Beacon horizon anchor bar (y 48 to 52), 14-unit clear space perimeter, and 80 percent maskable safe circle</title>
+                <title id="bp6-title">64 by 64-unit Product and Application Icon CAD blueprint using the open-file chess rook inside the shared Cyclorama Dawn rx 14 chassis: full centered 44 by 44-unit bespoke symbol zone (10-unit symmetrical margin, zero bottom horizon bar so 16px favicons maximize clarity), rising Steel to Beacon Cyclorama floor wash, 14-unit clear space perimeter, and 80 percent maskable safe circle</title>
                 <defs>
                   <pattern id="bp6-grid-sm" width="4" height="4" patternUnits="userSpaceOnUse">
                     <path d="M4 0V4H0" fill="none" stroke="#74B8E8" stroke-opacity="0.065" stroke-width="0.2"/>
@@ -1016,7 +1015,7 @@
                     <stop offset="0%" stop-color="#F06E2B" stop-opacity="0.18"/>
                     <stop offset="100%" stop-color="#F06E2B" stop-opacity="0"/>
                   </radialGradient>
-                  <g id="bp6-rook" transform="translate(18.685 11) scale(0.1073825) translate(-132 -156)">
+                  <g id="bp6-rook" transform="translate(14.88 11.5) scale(0.1375) translate(-132 -156)">
                     <path d="M176 156h36v28h22v-28h44v28h22v-28h36v64c0 8-6 14-14 14H190c-8 0-14-6-14-14z"/>
                     <path d="M200 246h112l12 118H188z"/>
                     <path d="M172 376h168c10 0 18 8 18 18v4c0 6-4 10-10 10H164c-6 0-10-4-10-10v-4c0-10 8-18 18-18z"/>
@@ -1073,13 +1072,12 @@
                   </g>
                 </g>
 
-                <!-- Layer 2: Shaded Cyclorama Dawn Product Tile (open-file reference) -->
+                <!-- Layer 2: Shaded Cyclorama Dawn Product Tile (open-file reference, bar-free for full 16px favicon legibility) -->
                 <g class="bp-layer-fill">
                   <rect width="64" height="64" rx="14" fill="#050507"/>
-                  <rect width="64" height="64" rx="14" fill="url(#app-ico-cyc-h)" opacity="0.76" mask="url(#app-ico-cyc-m)"/>
+                  <rect width="64" height="64" rx="14" fill="url(#app-ico-cyc-h)" opacity="0.78" mask="url(#app-ico-cyc-m)"/>
                   <rect x="0.6" y="0.6" width="62.8" height="62.8" rx="13.4" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1.05"/>
                   <use href="#bp6-rook" fill="#F4F5F8"/>
-                  <rect x="14" y="48" width="36" height="4" rx="2" fill="url(#app-ico-rule-d)"/>
                 </g>
 
                 <!-- Clear Space foreground overlay: 80% PWA/Android Maskable Safe Circle painted ABOVE tile -->
@@ -1092,17 +1090,14 @@
                 <!-- Layer 3: Precision CAD Wireframe X-Ray -->
                 <g class="bp-layer-wire">
                   <rect x="0.35" y="0.35" width="63.3" height="63.3" rx="13.65" fill="rgba(5,5,7,0.52)" stroke="#74B8E8" stroke-width="0.72"/>
-                  <!-- 40x32u Bespoke Symbol Safe Zone -->
-                  <rect x="12" y="11" width="40" height="32" fill="rgba(116,184,232,0.06)" stroke="#74B8E8" stroke-opacity="0.72" stroke-width="0.42" stroke-dasharray="1.3 1.0"/>
-                  <use href="#bp6-rook" fill="rgba(240,110,43,0.12)" stroke="#FF9254" stroke-width="5.2" stroke-linejoin="miter"/>
-                  <rect x="14" y="48" width="36" height="4" rx="2" fill="rgba(116,184,232,0.12)" stroke="url(#app-ico-rule-d)" stroke-width="0.68"/>
+                  <!-- Full Centered 44x44u Bespoke Symbol Safe Zone -->
+                  <rect x="10" y="10" width="44" height="44" fill="rgba(116,184,232,0.06)" stroke="#74B8E8" stroke-opacity="0.72" stroke-width="0.42" stroke-dasharray="1.3 1.0"/>
+                  <use href="#bp6-rook" fill="rgba(240,110,43,0.12)" stroke="#FF9254" stroke-width="4.2" stroke-linejoin="miter"/>
                   <g fill="#050507" stroke="#3DDC97" stroke-width="0.48">
-                    <rect x="11.3" y="10.3" width="1.4" height="1.4"/>
-                    <rect x="51.3" y="10.3" width="1.4" height="1.4"/>
-                    <rect x="11.3" y="42.3" width="1.4" height="1.4"/>
-                    <rect x="51.3" y="42.3" width="1.4" height="1.4"/>
-                    <rect x="13.3" y="49.3" width="1.4" height="1.4"/>
-                    <rect x="49.3" y="49.3" width="1.4" height="1.4"/>
+                    <rect x="9.3" y="9.3" width="1.4" height="1.4"/>
+                    <rect x="53.3" y="9.3" width="1.4" height="1.4"/>
+                    <rect x="9.3" y="53.3" width="1.4" height="1.4"/>
+                    <rect x="53.3" y="53.3" width="1.4" height="1.4"/>
                   </g>
                 </g>
 
@@ -1115,61 +1110,58 @@
                   <polyline points="4.1,4.1 -5.2,-9.5 -20.5,-9.5" fill="none" stroke="#74B8E8" stroke-opacity="0.82" stroke-width="0.4"/>
                   <text x="-20.5" y="-11.6" fill="#74B8E8" font-family="Azeret Mono, monospace" font-size="3.05" font-weight="600">R14 · SHARED</text>
 
-                  <!-- Symbol safe-zone box hint on blueprint -->
-                  <rect x="12" y="11" width="40" height="32" fill="none" stroke="#74B8E8" stroke-opacity="0.42" stroke-width="0.34" stroke-dasharray="1.1 1.1"/>
+                  <!-- Full 44x44u Symbol safe-zone box hint on blueprint -->
+                  <rect x="10" y="10" width="44" height="44" fill="none" stroke="#74B8E8" stroke-opacity="0.42" stroke-width="0.34" stroke-dasharray="1.1 1.1"/>
 
-                  <!-- Left vertical calipers (11 | 32 | 5 | 4 | 12 = 64u) -->
+                  <!-- Left vertical calipers (10 | 44 | 10 = 64u) -->
                   <g fill="none" stroke="#74B8E8" stroke-opacity="0.65" stroke-width="0.36">
                     <line x1="-8.2" y1="0" x2="-8.2" y2="64"/>
-                    <path d="M-9.8 0 H-1.5 M-9.8 11 H-1.5 M-9.8 43 H-1.5 M-9.8 64 H-1.5"/>
-                    <path d="M-9.8 48 H-1.5 M-9.8 52 H-1.5" stroke="#FF9254" stroke-opacity="0.85"/>
+                    <path d="M-9.8 0 H-1.5 M-9.8 10 H-1.5 M-9.8 54 H-1.5 M-9.8 64 H-1.5"/>
                   </g>
                   <g font-family="Azeret Mono, monospace" font-size="2.75" text-anchor="end">
-                    <text x="-10.8" y="6.8" fill="#74B8E8">11.0</text>
-                    <text x="-10.8" y="28.0" fill="#F4F5F8" font-weight="600">32.0</text>
-                    <text x="-10.8" y="46.4" fill="#B3B5C0" font-size="2.45">5.0</text>
-                    <text x="-10.8" y="51.1" fill="#FF9254" font-weight="600">4.0</text>
-                    <text x="-10.8" y="59.0" fill="#74B8E8">12.0</text>
+                    <text x="-10.8" y="6.3" fill="#74B8E8">10.0</text>
+                    <text x="-10.8" y="33.0" fill="#F4F5F8" font-weight="600">44.0</text>
+                    <text x="-10.8" y="60.2" fill="#74B8E8">10.0</text>
                   </g>
 
                   <!-- Horizontal datum guidelines -->
                   <g fill="none" stroke-width="0.38" stroke-dasharray="1.15 1.15">
-                    <line x1="52" y1="11" x2="77.5" y2="11" stroke="#74B8E8" stroke-opacity="0.78"/>
-                    <line x1="52" y1="27" x2="77.5" y2="27" stroke="#F4F5F8" stroke-opacity="0.58"/>
-                    <line x1="50" y1="50" x2="77.5" y2="50" stroke="#FF9254" stroke-opacity="0.88"/>
+                    <line x1="54" y1="10" x2="77.5" y2="10" stroke="#74B8E8" stroke-opacity="0.78"/>
+                    <line x1="54" y1="32" x2="77.5" y2="32" stroke="#F4F5F8" stroke-opacity="0.58"/>
+                    <line x1="54" y1="54" x2="77.5" y2="54" stroke="#FF9254" stroke-opacity="0.88"/>
                   </g>
 
-                  <!-- Bottom horizontal calipers (12 | 40u symbol slot | 12) -->
+                  <!-- Bottom horizontal calipers (10 | 44u symbol slot | 10) -->
                   <g fill="none" stroke="#74B8E8" stroke-width="0.44">
                     <line x1="0" y1="71.2" x2="64" y2="71.2" stroke-opacity="0.72"/>
-                    <path d="M0 69.6 V72.8 M12 69.6 V72.8 M52 69.6 V72.8 M64 69.6 V72.8"/>
+                    <path d="M0 69.6 V72.8 M10 69.6 V72.8 M54 69.6 V72.8 M64 69.6 V72.8"/>
                     <line x1="0" y1="81.8" x2="21" y2="81.8"/>
                     <line x1="43" y1="81.8" x2="64" y2="81.8"/>
                     <path d="M0 80.0 V83.6 M64 80.0 V83.6"/>
                   </g>
                   <g font-family="Azeret Mono, monospace" text-anchor="middle">
-                    <text x="6" y="75.7" fill="#B3B5C0" font-size="2.65">12</text>
-                    <text x="32" y="75.7" fill="#F4F5F8" font-size="2.85" font-weight="600">40u symbol zone</text>
-                    <text x="58" y="75.7" fill="#B3B5C0" font-size="2.65">12</text>
+                    <text x="5" y="75.7" fill="#B3B5C0" font-size="2.65">10</text>
+                    <text x="32" y="75.7" fill="#F4F5F8" font-size="2.85" font-weight="600">44u symbol zone</text>
+                    <text x="59" y="75.7" fill="#B3B5C0" font-size="2.65">10</text>
                     <text x="32" y="83.0" fill="#74B8E8" font-size="3.2" font-weight="600">64.0u</text>
                   </g>
 
                   <!-- Right-hand structured callouts -->
                   <g>
-                    <circle cx="77.5" cy="11" r="1.2" fill="#050507" stroke="#74B8E8" stroke-width="0.58"/>
-                    <text x="82.5" y="10.0" fill="#74B8E8" font-family="Azeret Mono, monospace" font-size="3.0" font-weight="600">SHARED CHASSIS · rfs-01</text>
-                    <text x="82.5" y="13.8" fill="#B3B5C0" font-family="Azeret Mono, monospace" font-size="2.45">#050507 + LX 263 wash · rx 14</text>
+                    <circle cx="77.5" cy="10" r="1.2" fill="#050507" stroke="#74B8E8" stroke-width="0.58"/>
+                    <text x="82.5" y="9.0" fill="#74B8E8" font-family="Azeret Mono, monospace" font-size="3.0" font-weight="600">SHARED CHASSIS · rfs-01</text>
+                    <text x="82.5" y="12.8" fill="#B3B5C0" font-family="Azeret Mono, monospace" font-size="2.45">#050507 + LX 263 wash · rx 14</text>
 
-                    <circle cx="77.5" cy="27" r="1.2" fill="#050507" stroke="#F4F5F8" stroke-width="0.58"/>
-                    <text x="82.5" y="26.0" fill="#F4F5F8" font-family="Azeret Mono, monospace" font-size="3.0" font-weight="600">BESPOKE SYMBOL · 40×32u</text>
-                    <text x="82.5" y="29.8" fill="#B3B5C0" font-family="Azeret Mono, monospace" font-size="2.45">1 bold silhouette · zero RFS letters</text>
+                    <circle cx="77.5" cy="32" r="1.2" fill="#050507" stroke="#F4F5F8" stroke-width="0.58"/>
+                    <text x="82.5" y="31.0" fill="#F4F5F8" font-family="Azeret Mono, monospace" font-size="3.0" font-weight="600">CENTERED SYMBOL · 44×44u</text>
+                    <text x="82.5" y="34.8" fill="#B3B5C0" font-family="Azeret Mono, monospace" font-size="2.45">full canvas · zero bottom bar</text>
 
-                    <circle cx="77.5" cy="50" r="1.2" fill="#050507" stroke="#FF9254" stroke-width="0.58"/>
-                    <text x="82.5" y="49.0" fill="#FF9254" font-family="Azeret Mono, monospace" font-size="3.0" font-weight="600">HORIZON ANCHOR · 3.8–4.0u</text>
-                    <text x="82.5" y="52.8" fill="#B3B5C0" font-family="Azeret Mono, monospace" font-size="2.45">36–44u Steel→Beacon family tie</text>
+                    <circle cx="77.5" cy="54" r="1.2" fill="#050507" stroke="#FF9254" stroke-width="0.58"/>
+                    <text x="82.5" y="53.0" fill="#FF9254" font-family="Azeret Mono, monospace" font-size="3.0" font-weight="600">WASH CARRIES FAMILY DNA</text>
+                    <text x="82.5" y="56.8" fill="#B3B5C0" font-family="Azeret Mono, monospace" font-size="2.45">Steel→Beacon floor glow (bar = RFS only)</text>
 
-                    <rect x="82.5" y="59.5" width="38" height="7" rx="1.8" fill="#08080b" stroke="#3DDC97" stroke-opacity="0.65" stroke-width="0.45"/>
-                    <text x="101.5" y="64.1" fill="#3DDC97" font-family="Azeret Mono, monospace" font-size="2.45" font-weight="600" text-anchor="middle">MUST READ AT 16×16px</text>
+                    <rect x="82.5" y="61.5" width="38" height="7" rx="1.8" fill="#08080b" stroke="#3DDC97" stroke-opacity="0.65" stroke-width="0.45"/>
+                    <text x="101.5" y="66.1" fill="#3DDC97" font-family="Azeret Mono, monospace" font-size="2.45" font-weight="600" text-anchor="middle">CRISP AT 16×16px</text>
                   </g>
                 </g>
               </svg>
@@ -1177,9 +1169,9 @@
 
             <div class="bp-spec-strip" aria-label="Product icon construction metrics">
               <div class="bp-spec-cell"><span class="bp-sk">Chassis</span><span class="bp-sv">64×64u · rx 14 (21.9%)</span></div>
-              <div class="bp-spec-cell"><span class="bp-sk">Symbol Slot</span><span class="bp-sv">40×32u (y 11–43u)</span></div>
-              <div class="bp-spec-cell"><span class="bp-sk">Horizon Tie</span><span class="bp-sv">36–44u × 3.8–4.0u</span></div>
-              <div class="bp-spec-cell"><span class="bp-sk">Exports</span><span class="bp-sv">SVG · ICO · 180/192/512</span></div>
+              <div class="bp-spec-cell"><span class="bp-sk">Symbol Slot</span><span class="bp-sv">44×44u (10u margin)</span></div>
+              <div class="bp-spec-cell"><span class="bp-sk">Family Tie</span><span class="bp-sv">Rising Steel→Beacon wash</span></div>
+              <div class="bp-spec-cell"><span class="bp-sk">Internal Bar</span><span class="bp-sv">None (org rfs-01 only)</span></div>
             </div>
           </figure>
 
@@ -1187,9 +1179,9 @@
           <div class="app-icon-grid" aria-label="Bespoke Real-Fruit-Snacks product icon examples">
             <figure class="app-icon-card">
               <div class="app-icon-stage">
-                <svg class="app-icon-tile-lg" viewBox="0 0 64 64" role="img" aria-label="open-file product icon: chess rook on Cyclorama Dawn tile"><use href="#app-ico-chassis"/><use href="#app-sym-open-file"/><use href="#app-ico-horizon"/></svg>
+                <svg class="app-icon-tile-lg" viewBox="0 0 64 64" role="img" aria-label="open-file product icon: chess rook on Cyclorama Dawn tile"><use href="#app-ico-chassis"/><use href="#app-sym-open-file"/></svg>
                 <span class="app-icon-tab-check" aria-hidden="true">
-                  <svg class="app-icon-tile-sm" viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-open-file"/><use href="#app-ico-horizon"/></svg>
+                  <svg class="app-icon-tile-sm" viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-open-file"/></svg>
                   <span>16px</span>
                 </span>
               </div>
@@ -1198,9 +1190,9 @@
 
             <figure class="app-icon-card">
               <div class="app-icon-stage">
-                <svg class="app-icon-tile-lg" viewBox="0 0 64 64" role="img" aria-label="screen-mark product icon: corner capture reticle with beacon target"><use href="#app-ico-chassis"/><use href="#app-sym-screen-mark"/><use href="#app-ico-horizon"/></svg>
+                <svg class="app-icon-tile-lg" viewBox="0 0 64 64" role="img" aria-label="screen-mark product icon: corner capture reticle with beacon target"><use href="#app-ico-chassis"/><use href="#app-sym-screen-mark"/></svg>
                 <span class="app-icon-tab-check" aria-hidden="true">
-                  <svg class="app-icon-tile-sm" viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-screen-mark"/><use href="#app-ico-horizon"/></svg>
+                  <svg class="app-icon-tile-sm" viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-screen-mark"/></svg>
                   <span>16px</span>
                 </span>
               </div>
@@ -1209,9 +1201,9 @@
 
             <figure class="app-icon-card">
               <div class="app-icon-stage">
-                <svg class="app-icon-tile-lg" viewBox="0 0 64 64" role="img" aria-label="port-sync product icon: opposing sync channels"><use href="#app-ico-chassis"/><use href="#app-sym-port-sync"/><use href="#app-ico-horizon"/></svg>
+                <svg class="app-icon-tile-lg" viewBox="0 0 64 64" role="img" aria-label="port-sync product icon: opposing sync channels"><use href="#app-ico-chassis"/><use href="#app-sym-port-sync"/></svg>
                 <span class="app-icon-tab-check" aria-hidden="true">
-                  <svg class="app-icon-tile-sm" viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-port-sync"/><use href="#app-ico-horizon"/></svg>
+                  <svg class="app-icon-tile-sm" viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-port-sync"/></svg>
                   <span>16px</span>
                 </span>
               </div>
@@ -1220,9 +1212,9 @@
 
             <figure class="app-icon-card">
               <div class="app-icon-stage">
-                <svg class="app-icon-tile-lg" viewBox="0 0 64 64" role="img" aria-label="identity-gen product icon: throwaway persona card"><use href="#app-ico-chassis"/><use href="#app-sym-identity-gen"/><use href="#app-ico-horizon"/></svg>
+                <svg class="app-icon-tile-lg" viewBox="0 0 64 64" role="img" aria-label="identity-gen product icon: throwaway persona card"><use href="#app-ico-chassis"/><use href="#app-sym-identity-gen"/></svg>
                 <span class="app-icon-tab-check" aria-hidden="true">
-                  <svg class="app-icon-tile-sm" viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-identity-gen"/><use href="#app-ico-horizon"/></svg>
+                  <svg class="app-icon-tile-sm" viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-identity-gen"/></svg>
                   <span>16px</span>
                 </span>
               </div>
@@ -1231,9 +1223,9 @@
 
             <figure class="app-icon-card">
               <div class="app-icon-stage">
-                <svg class="app-icon-tile-lg" viewBox="0 0 64 64" role="img" aria-label="shell-tunnel product icon: stepped SSH conduit between two endpoints"><use href="#app-ico-chassis"/><use href="#app-sym-shell-tunnel"/><use href="#app-ico-horizon"/></svg>
+                <svg class="app-icon-tile-lg" viewBox="0 0 64 64" role="img" aria-label="shell-tunnel product icon: stepped SSH conduit between two endpoints"><use href="#app-ico-chassis"/><use href="#app-sym-shell-tunnel"/></svg>
                 <span class="app-icon-tab-check" aria-hidden="true">
-                  <svg class="app-icon-tile-sm" viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-shell-tunnel"/><use href="#app-ico-horizon"/></svg>
+                  <svg class="app-icon-tile-sm" viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-shell-tunnel"/></svg>
                   <span>16px</span>
                 </span>
               </div>
@@ -1242,9 +1234,9 @@
 
             <figure class="app-icon-card">
               <div class="app-icon-stage">
-                <svg class="app-icon-tile-lg" viewBox="0 0 64 64" role="img" aria-label="certapi product icon: hexagonal cryptographic seal"><use href="#app-ico-chassis"/><use href="#app-sym-certapi"/><use href="#app-ico-horizon"/></svg>
+                <svg class="app-icon-tile-lg" viewBox="0 0 64 64" role="img" aria-label="certapi product icon: hexagonal cryptographic seal"><use href="#app-ico-chassis"/><use href="#app-sym-certapi"/></svg>
                 <span class="app-icon-tab-check" aria-hidden="true">
-                  <svg class="app-icon-tile-sm" viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-certapi"/><use href="#app-ico-horizon"/></svg>
+                  <svg class="app-icon-tile-sm" viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-certapi"/></svg>
                   <span>16px</span>
                 </span>
               </div>
@@ -1265,14 +1257,14 @@
                   <div class="app-hdr-stack">
                     <div class="app-hdr-mock">
                       <span class="app-hdr-brand">
-                        <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#app-ico-chassis"/><use href="#app-sym-open-file"/><use href="#app-ico-horizon"/></svg>
+                        <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#app-ico-chassis"/><use href="#app-sym-open-file"/></svg>
                         <span class="app-hdr-name">OPEN FILE</span>
                       </span>
                       <span class="app-hdr-meta">icon.svg · app.ico</span>
                     </div>
                     <div class="app-hdr-mock">
                       <span class="app-hdr-brand">
-                        <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#app-ico-chassis"/><use href="#app-sym-screen-mark"/><use href="#app-ico-horizon"/></svg>
+                        <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#app-ico-chassis"/><use href="#app-sym-screen-mark"/></svg>
                         <span class="app-hdr-name">SCREEN-MARK</span>
                       </span>
                       <span class="app-hdr-meta">icon.svg · tray.ico</span>
@@ -1319,10 +1311,10 @@
                 <span class="dodont-tag">[ok] Do — Scannable Tool Favicons</span>
                 <div class="dodont-stage">
                   <div class="fav-tab-bar" role="presentation" aria-hidden="true">
-                    <span class="fav-tab is-active"><svg viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-open-file"/><use href="#app-ico-horizon"/></svg><span>open-file</span></span>
-                    <span class="fav-tab"><svg viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-screen-mark"/><use href="#app-ico-horizon"/></svg><span>screen-mark</span></span>
-                    <span class="fav-tab"><svg viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-port-sync"/><use href="#app-ico-horizon"/></svg><span>port-sync</span></span>
-                    <span class="fav-tab"><svg viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-shell-tunnel"/><use href="#app-ico-horizon"/></svg><span>shell-tunnel</span></span>
+                    <span class="fav-tab is-active"><svg viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-open-file"/></svg><span>open-file</span></span>
+                    <span class="fav-tab"><svg viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-screen-mark"/></svg><span>screen-mark</span></span>
+                    <span class="fav-tab"><svg viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-port-sync"/></svg><span>port-sync</span></span>
+                    <span class="fav-tab"><svg viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-shell-tunnel"/></svg><span>shell-tunnel</span></span>
                   </div>
                 </div>
                 <figcaption>Every browser tab, bookmark, home-screen shortcut, and Windows taskbar pin uses the tool’s own <code>icon.svg</code> and derived <code>favicon.ico</code>—instantly identifiable even when tab titles truncate.</figcaption>
@@ -1394,13 +1386,13 @@ python tools/make-app-icon.py --svg docs/icon.svg --out docs/ \
             </div>
             <div class="app-rule-card">
               <span class="rfs-badge b-beacon"><span class="k">[02]</span> Metaphor</span>
-              <h4>One Bold Silhouette, Zero Micro-UI</h4>
-              <p>Design 1 concrete physical silhouette or 2–3 crisp <code>square</code>/<code>miter</code> geometric primitives inside the <code>40×32u</code> slot. Never cram full repo slugs, tiny window mockups, or gradients into the symbol itself.</p>
+              <h4>Full 44×44u Canvas, Zero Bottom Bar</h4>
+              <p>Omit the parent <code>rfs-01</code> horizontal rule bar on standalone product icons so 1 bold silhouette fills the entire centered <code>44×44u</code> slot—maximizing <code>16×16px</code> browser-tab legibility without cramped margins.</p>
             </div>
             <div class="app-rule-card">
               <span class="rfs-badge b-ok"><span class="k">[03]</span> Family DNA</span>
-              <h4>Shared Chassis &amp; Horizon Anchor</h4>
-              <p>Keep the exact <code>64×64u rx 14</code> tile, neutral <code>#050507</code> dark / <code>#FFFFFF</code> light ground, rising <code>LX 263</code> Steel→Beacon wash (<code>0.72–0.78</code> dark / <code>0.36</code> light), and the <code>3.8–4.0u</code> horizon rule beneath.</p>
+              <h4>Shared Chassis &amp; Cyclorama Wash</h4>
+              <p>Keep the exact <code>64×64u rx 14</code> tile, neutral <code>#050507</code> dark / <code>#FFFFFF</code> light ground, subtle perimeter hairline, and rising lower <code>LX 263</code> Steel→Beacon wash (<code>0.78</code> dark / <code>0.36</code> light)—that horizon wash ties every app together without stealing symbol height.</p>
             </div>
             <div class="app-rule-card">
               <span class="rfs-badge b-warn"><span class="k">[04]</span> Exports</span>
@@ -1431,29 +1423,22 @@ python tools/make-app-icon.py --svg docs/icon.svg --out docs/ \
     &lt;/linearGradient&gt;
     &lt;linearGradient id="cyc-f" x1="0%" y1="0%" x2="0%" y2="100%"&gt;
       &lt;stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/&gt;
-      &lt;stop offset="46%" stop-color="#FFFFFF" stop-opacity="0.06"/&gt;
-      &lt;stop offset="78%" stop-color="#FFFFFF" stop-opacity="0.50"/&gt;
-      &lt;stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.92"/&gt;
+      &lt;stop offset="42%" stop-color="#FFFFFF" stop-opacity="0.07"/&gt;
+      &lt;stop offset="76%" stop-color="#FFFFFF" stop-opacity="0.54"/&gt;
+      &lt;stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.96"/&gt;
     &lt;/linearGradient&gt;
     &lt;mask id="cyc-m" maskContentUnits="objectBoundingBox"&gt;
       &lt;rect width="1" height="1" fill="url(#cyc-f)"/&gt;
     &lt;/mask&gt;
-    &lt;linearGradient id="rule-d" x1="0%" y1="0%" x2="100%" y2="0%"&gt;
-      &lt;stop offset="0%" stop-color="#74B8E8"/&gt;
-      &lt;stop offset="50%" stop-color="#1F547A"/&gt;
-      &lt;stop offset="100%" stop-color="#F06E2B"/&gt;
-    &lt;/linearGradient&gt;
   &lt;/defs&gt;
-  &lt;!-- 1. Shared Cyclorama Dawn 64x64u rx 14 chassis --&gt;
+  &lt;!-- 1. Shared Cyclorama Dawn 64x64u rx 14 chassis (rising wash carries family DNA) --&gt;
   &lt;rect width="64" height="64" rx="14" fill="#050507"/&gt;
-  &lt;rect width="64" height="64" rx="14" fill="url(#cyc-h)" opacity="0.74" mask="url(#cyc-m)"/&gt;
+  &lt;rect width="64" height="64" rx="14" fill="url(#cyc-h)" opacity="0.78" mask="url(#cyc-m)"/&gt;
   &lt;rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.25"/&gt;
-  &lt;!-- 2. Bespoke product symbol inside 40x32u safe zone (x 12..52, y 11..43) --&gt;
+  &lt;!-- 2. Centered bespoke product symbol inside full 44x44u safe zone (x 10..54, y 10..54; no bottom bar) --&gt;
   &lt;g id="app-symbol" fill="#F4F5F8"&gt;
     &lt;!-- Replace with 1 bold geometric silhouette (never RFS letters) --&gt;
   &lt;/g&gt;
-  &lt;!-- 3. Shared Steel-to-Beacon horizon anchor bar --&gt;
-  &lt;rect x="14" y="48" width="36" height="4" rx="2" fill="url(#rule-d)"/&gt;
 &lt;/svg&gt;</code></pre>
               </div>
             </div>
@@ -4345,6 +4330,6 @@ console = <span class="rfs-tok-fn">Console</span>(theme=RFS_THEME) <span class="
 
   <p id="copy-status" class="visually-hidden" role="status" aria-live="polite"></p>
   <script src="assets/rfs-motion.js?v=2.4.4"></script>
-  <script src="assets/brand.js?v=2.4.7"></script>
+  <script src="assets/brand.js?v=2.4.8"></script>
 </body>
 </html>
