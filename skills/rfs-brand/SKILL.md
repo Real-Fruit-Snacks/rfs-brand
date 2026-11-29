@@ -60,4 +60,4 @@ curl -LO https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-motion.js
 curl -LO https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-icons.svg
 ```
 
-- **Full kit & generators:** `https://real-fruit-snacks.github.io/rfs-brand/llms.txt` · `tools/make-cover.py` (covers) · `tools/make-tokens.py` (DTCG/Tailwind/TS) · `tools/make-icons.py` (60 icons).
+- **Full kit & generators:** `https://real-fruit-snacks.github.io/rfs-brand/llms.txt` · `tools/make-app-icon.py` (app icons & favicons) · `tools/make-cover.py` (covers) · `tools/make-tokens.py` (DTCG/Tailwind/TS) · `tools/make-icons.py` (60 icons).

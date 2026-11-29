@@ -31,9 +31,9 @@
   <link rel="preload" href="assets/fonts/big-shoulders-stencil-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/azeret-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/rfs.css?v=2.4.5">
-  <link rel="stylesheet" href="assets/rfs-components.css?v=2.4.5">
-  <link rel="stylesheet" href="assets/brand.css?v=2.4.5">
+  <link rel="stylesheet" href="assets/rfs.css?v=2.4.6">
+  <link rel="stylesheet" href="assets/rfs-components.css?v=2.4.6">
+  <link rel="stylesheet" href="assets/brand.css?v=2.4.6">
 </head>
 <body class="rfs-shell">
   <a class="skip-link visually-hidden" href="#main-heading">Skip to main content</a>
@@ -189,7 +189,7 @@
             <div class="toc-subs">
               <a href="#mark">Monogram · rfs-01</a>
               <a href="#lockup">Lockup · rfs-02</a>
-              <a href="#app-icons">App Icons · rfs-06</a>
+              <a href="#app-icons">App Icons &amp; Favicons · rfs-06</a>
               <a href="#voice">Principles &amp; Voice</a>
               <a href="#naming">Naming Rules</a>
             </div>
@@ -259,7 +259,7 @@
             <div class="toc-subs">
               <a href="#mark">Monogram · rfs-01</a>
               <a href="#lockup">Lockup · rfs-02</a>
-              <a href="#app-icons">App Icons · rfs-06</a>
+              <a href="#app-icons">App Icons &amp; Favicons · rfs-06</a>
               <a href="#voice">Principles &amp; Voice</a>
               <a href="#naming">Naming Rules</a>
             </div>
@@ -906,9 +906,9 @@
 
         <div class="sub-block sub-divider" id="app-icons" tabindex="-1">
           <div class="sub-head">
-            <span class="sub-tag">[dwg] rfs-06 · Product &amp; Application Icons</span>
-            <h3>Product &amp; Application Icons (Own Your App Mark)</h3>
-            <p class="std-note">Reserve the <code>RFS</code> monogram (<code>[dwg] rfs-01</code>) strictly for parent organization hubs (<code>Real-Fruit-Snacks</code>, <code>real-fruit-snacks.github.io</code>, <code>rfs.tools</code>, <code>rfs-brand</code>, <code>rfs-themes</code>). Every standalone application, web tool, desktop tray utility, or browser extension <strong>must design its own distinctive Product Icon</strong> on the shared <code>64×64u rx 14</code> Cyclorama Dawn tile chassis—never stamp <code>[RFS] + &lt;NAME&gt;</code> as a generic prefix.</p>
+            <span class="sub-tag">[dwg] rfs-06 · Product Icons, Favicons &amp; App Marks</span>
+            <h3>Product Icons, Favicons &amp; App Marks (Own Your App Icon)</h3>
+            <p class="std-note">Reserve the <code>RFS</code> monogram (<code>[dwg] rfs-01</code>) strictly for parent organization hubs (<code>Real-Fruit-Snacks</code>, <code>real-fruit-snacks.github.io</code>, <code>rfs.tools</code>, <code>rfs-brand</code>, <code>rfs-themes</code>). Every standalone application, web tool, desktop tray utility, or browser extension <strong>must design its own distinctive Product Icon—and derive every favicon, touch icon, and desktop <code>.ico</code> from that same <code>64×64u rx 14</code> Cyclorama Dawn SVG</strong> rather than stamping <code>[RFS] + &lt;NAME&gt;</code>.</p>
           </div>
 
           <!-- Shared hidden inline SVG defs/symbols (position:absolute 0x0, never display:none so url(#...) gradients render) -->
@@ -954,8 +954,9 @@
                 <path d="M150 420h212c10 0 18 8 18 18v6c0 6-4 10-10 10H142c-6 0-10-4-10-10v-6c0-10 8-18 18-18z"/>
               </g>
               <g id="app-sym-screen-mark" fill="none" stroke-linecap="square" stroke-linejoin="miter">
-                <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.6" d="M16 21.5V13.5H24 M40 13.5H48V21.5 M48 32.5V40.5H40 M24 40.5H16V32.5"/>
-                <rect x="27" y="22" width="10" height="10" fill="var(--app-tile-beacon, #F06E2B)"/>
+                <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.2" d="M13 20V12H21 M43 12H51V20 M51 34V42H43 M21 42H13V34"/>
+                <line x1="21.5" y1="35.5" x2="36" y2="21" stroke="var(--app-tile-beacon, #F06E2B)" stroke-width="4.0"/>
+                <polygon points="41.5,15.5 30,18 39,27" fill="var(--app-tile-beacon, #F06E2B)"/>
               </g>
               <g id="app-sym-port-sync" fill="none" stroke-linecap="square" stroke-linejoin="miter">
                 <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.6" d="M16 21H45 M38.5 14.5L45.5 21L38.5 27.5"/>
@@ -1203,7 +1204,7 @@
                   <span>16px</span>
                 </span>
               </div>
-              <figcaption><b>screen-mark</b><span>Corner crop reticle + Beacon mark</span></figcaption>
+              <figcaption><b>screen-mark</b><span>Capture corner brackets + Beacon arrow</span></figcaption>
             </figure>
 
             <figure class="app-icon-card">
@@ -1304,6 +1305,83 @@
                 </div>
                 <figcaption>Never drop the parent <code>RFS</code> monogram in front of a tool name as its app icon or favicon. When three tools sit side-by-side in a browser or Windows taskbar, identical <code>RFS</code> tiles destroy recognition.</figcaption>
               </figure>
+            </div>
+          </div>
+
+          <!-- Favicons, Browser Tabs & Multi-Surface Export Kit (same [dwg] rfs-06 source) -->
+          <div class="dodont-pair" style="margin-top:1.15rem">
+            <div class="dodont-pair-head">
+              <h4>Browser Tabs &amp; Favicons — Derived Directly From Your Product Icon</h4>
+              <span class="rfs-badge b-steel"><span class="k">[favicon]</span> 1 source · all surfaces</span>
+            </div>
+            <div class="dodont-cols">
+              <figure class="dodont-card is-do">
+                <span class="dodont-tag">[ok] Do — Scannable Tool Favicons</span>
+                <div class="dodont-stage">
+                  <div class="fav-tab-bar" role="presentation" aria-hidden="true">
+                    <span class="fav-tab is-active"><svg viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-open-file"/><use href="#app-ico-horizon"/></svg><span>open-file</span></span>
+                    <span class="fav-tab"><svg viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-screen-mark"/><use href="#app-ico-horizon"/></svg><span>screen-mark</span></span>
+                    <span class="fav-tab"><svg viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-port-sync"/><use href="#app-ico-horizon"/></svg><span>port-sync</span></span>
+                    <span class="fav-tab"><svg viewBox="0 0 64 64"><use href="#app-ico-chassis"/><use href="#app-sym-shell-tunnel"/><use href="#app-ico-horizon"/></svg><span>shell-tunnel</span></span>
+                  </div>
+                </div>
+                <figcaption>Every browser tab, bookmark, home-screen shortcut, and Windows taskbar pin uses the tool’s own <code>icon.svg</code> and derived <code>favicon.ico</code>—instantly identifiable even when tab titles truncate.</figcaption>
+              </figure>
+              <figure class="dodont-card is-dont">
+                <span class="dodont-tag">[x] Don't — Identical RFS Tab Clones</span>
+                <div class="dodont-stage">
+                  <div class="fav-tab-bar" role="presentation" aria-hidden="true">
+                    <span class="fav-tab is-active"><img class="only-dark" src="assets/rfs-mark-dark.svg" alt="" width="16" height="16"><img class="only-light" src="assets/rfs-mark-light.svg" alt="" width="16" height="16"><span>open-file</span></span>
+                    <span class="fav-tab"><img class="only-dark" src="assets/rfs-mark-dark.svg" alt="" width="16" height="16"><img class="only-light" src="assets/rfs-mark-light.svg" alt="" width="16" height="16"><span>screen-mark</span></span>
+                    <span class="fav-tab"><img class="only-dark" src="assets/rfs-mark-dark.svg" alt="" width="16" height="16"><img class="only-light" src="assets/rfs-mark-light.svg" alt="" width="16" height="16"><span>port-sync</span></span>
+                    <span class="fav-tab"><img class="only-dark" src="assets/rfs-mark-dark.svg" alt="" width="16" height="16"><img class="only-light" src="assets/rfs-mark-light.svg" alt="" width="16" height="16"><span>shell-tunnel</span></span>
+                  </div>
+                </div>
+                <figcaption>Never ship <code>rfs-brand/brand/web/favicon.ico</code> onto standalone tool repos. Four pinned tabs showing four identical <code>RFS</code> tiles force the user to hover every tab just to find the right utility.</figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="fav-kit-grid">
+            <div class="fav-table-card">
+              <div class="fav-table-head">
+                <h4>Multi-Surface Favicon &amp; Icon Export Matrix</h4>
+                <span class="rfs-badge b-ok"><span class="k">[cli]</span> tools/make-app-icon.py</span>
+              </div>
+              <div class="fav-table-wrap">
+                <table class="fav-matrix">
+                  <thead>
+                    <tr><th>File</th><th>Format / Geometry</th><th>Surface</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>icon.svg</code></td><td>64×64u · rx 14</td><td>Modern SVG browser tab favicon + app <code>&lt;header&gt;</code> mark</td></tr>
+                    <tr><td><code>favicon.ico</code></td><td>16 / 32 / 48px</td><td>Legacy browsers, RSS, bookmarks, default <code>/favicon.ico</code></td></tr>
+                    <tr><td><code>apple-touch-icon.png</code></td><td>180×180 · rx 0</td><td>iOS / iPadOS home screen (full-bleed square, zero outer hairline)</td></tr>
+                    <tr><td><code>icon-192.png</code> / <code>512</code></td><td>192 / 512px · rx 14</td><td>Web app manifest (<code>purpose: "any"</code>), install dialogs</td></tr>
+                    <tr><td><code>icon-maskable-512.png</code></td><td>512px · rx 0 · 80%</td><td>Android adaptive masks (foreground inside <code>Ø 51.2u</code> safe circle)</td></tr>
+                    <tr><td><code>app.ico</code></td><td>16..256px · rx 14</td><td>Windows desktop `.exe`, taskbar &amp; system tray (<code>--desktop-ico</code>)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="rfs-code-card">
+              <div class="rfs-code-head">
+                <span class="rfs-badge b-beacon"><span class="k">[head + cli]</span> Canonical Favicon Wiring</span>
+                <span class="copy-wrap">
+                  <button class="copy-btn" type="button" command="--copy" commandfor="snip-favicon-head">Copy HTML<span class="visually-hidden"> canonical favicon head tags</span></button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre class="rfs-code-block" role="region" aria-label="Canonical HTML favicon head tags and generator command" tabindex="0"><code id="snip-favicon-head">&lt;!-- Canonical 4-line &lt;head&gt; favicon contract --&gt;
+&lt;link rel="icon" href="favicon.ico" sizes="32x32"&gt;
+&lt;link rel="icon" href="icon.svg" type="image/svg+xml"&gt;
+&lt;link rel="apple-touch-icon" href="apple-touch-icon.png"&gt;
+&lt;link rel="manifest" href="manifest.webmanifest"&gt;
+
+# Generate every favicon, touch, PWA &amp; desktop icon from 1 SVG:
+python tools/make-app-icon.py --svg docs/icon.svg --out docs/ \
+  --desktop-ico assets/app.ico</code></pre>
             </div>
           </div>
 
@@ -4267,6 +4345,6 @@ console = <span class="rfs-tok-fn">Console</span>(theme=RFS_THEME) <span class="
 
   <p id="copy-status" class="visually-hidden" role="status" aria-live="polite"></p>
   <script src="assets/rfs-motion.js?v=2.4.4"></script>
-  <script src="assets/brand.js?v=2.4.5"></script>
+  <script src="assets/brand.js?v=2.4.6"></script>
 </body>
 </html>

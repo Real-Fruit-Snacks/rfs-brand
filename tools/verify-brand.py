@@ -35,6 +35,16 @@ RX_CDN_FONTS = re.compile(r"fonts\.googleapis\.com|fonts\.gstatic\.com|use\.type
 RX_BANNED_COPY = re.compile(r"\b(blazing|supercharge|seamless|awesome)\b", re.I)
 RX_SHIELDS = re.compile(r"img\.shields\.io", re.I)
 RX_EMOJI = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+RFS_MONOGRAM_SIG = "M18.54 40 16.22 31.46"
+RX_RFS_ICON_ARIA = re.compile(r'aria-label\s*=\s*["\'](?:RFS|Real-Fruit-Snacks)["\']', re.I)
+ORG_HUB_REPOS = {
+    ".github",
+    "real-fruit-snacks",
+    "real-fruit-snacks.github.io",
+    "rfs.tools",
+    "rfs-brand",
+    "rfs-themes",
+}
 
 
 class Reporter:
@@ -208,6 +218,33 @@ def audit_repo(repo_path: str, rep: Reporter):
             hits.append(f"auto 'light dark' color-scheme in {rel} (must default to explicit dark)")
         elif 'name="color-scheme" content="dark"' in html:
             rep.ok(f"[{name}] {rel} sets explicit dark default (LX 263)")
+
+    # 4. Product & Application Icon ownership check ([dwg] rfs-06: standalone tools must not clone RFS mark)
+    if name.lower() not in ORG_HUB_REPOS:
+        icon_candidates = [
+            "icon.svg",
+            os.path.join("docs", "icon.svg"),
+            os.path.join("public", "favicon.svg"),
+            os.path.join("public", "icon.svg"),
+        ]
+        checked_icons = []
+        for cand in icon_candidates:
+            cp = os.path.join(repo_dir, cand)
+            if os.path.isfile(cp):
+                checked_icons.append(cand.replace("\\", "/"))
+                itxt = open(cp, encoding="utf-8", errors="ignore").read()
+                if RFS_MONOGRAM_SIG in itxt or RX_RFS_ICON_ARIA.search(itxt):
+                    hits.append(
+                        f"{cand.replace(os.sep, '/')} clones parent RFS monogram instead of a bespoke Product Icon ([dwg] rfs-06)"
+                    )
+        for rel, html in html_files:
+            m_hdr = re.search(r"<header[\s\S]*?</header>", html, re.I)
+            if m_hdr and RFS_MONOGRAM_SIG in m_hdr.group(0):
+                hits.append(
+                    f"{rel} header inlines parent RFS monogram instead of a bespoke Product Icon ([dwg] rfs-06)"
+                )
+        if checked_icons and not any("clones parent RFS monogram" in h or "inlines parent RFS monogram" in h for h in hits):
+            rep.ok(f"[{name}] bespoke Product Icon verified ({', '.join(checked_icons)})")
 
     if hits:
         for h in hits:
