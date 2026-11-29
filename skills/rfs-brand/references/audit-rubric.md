@@ -29,6 +29,7 @@ python tools/verify-brand.py --workspace <staging-parent-dir>
 - **Outdated covers or missing motion guard:** `docs/assets/cover-light.svg` must use the `0.32` Cyclorama floor wash (not legacy `0.14`) and wrap animations inside `@media (prefers-reduced-motion:no-preference)`. Regenerate via `tools/make-cover.py`.
 - **Top-clipping scrollbars:** Pages with top navigation chrome must isolate scrolling inside `.rfs-scroll-region` / `.stage-main` below the header hairline.
 - **Mobile horizontal overflow:** Verify `scrollWidth <= innerWidth` at `390×844` in both Dark and Light modes, and ensure interactive targets meet `44px` height on mobile.
+- **Parent `RFS` mark cloned as a product icon:** Standalone tools, web apps, desktop tray utilities, and browser extensions must ship their own bespoke Product Icon (`[dwg] rfs-06`) on the shared `64×64u rx 14` Cyclorama Dawn chassis—never stamp `[RFS] + <NAME>` in headers, favicons, or Windows `.ico` files. Reserve `rfs-mark-*.svg` strictly for org hubs.
 - **Legacy icon strokes or fake OS chrome:** Replace `1.65` icon strokes with `1.75px` `square`/`miter` icons from `rfs-icons.svg`; strip any macOS traffic-light dots from terminal frames.
 - **README drift:** Keep `README.md` at 40–60 lines, `<= 60`-char one-liner with no trailing period, `<picture>` dark/light covers, zero `shields.io` walls, and zero emoji or banned hype words.
 

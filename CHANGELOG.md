@@ -2,6 +2,14 @@
 
 Each release publishes `rfs-brand.zip` (everything below except `.github/` and `docs/`), `rfs.css`, `rfs-components.css`, `rfs-motion.js`, `rfs.tokens.json`, `rfs.dtcg.json`, `rfs-tailwind.css`, `rfs-tokens.ts`, `rfs-icons.svg`, and `BRAND-RULES.md`.
 
+## 2.4.0 (2026-11-29)
+
+Introduced the **Product & Application Icons** brand architecture (`[dwg] rfs-06`) so standalone Real-Fruit-Snacks tools, web apps, desktop utilities, and extensions build distinctive product marks on the shared Cyclorama Dawn tile chassis rather than cloning `[RFS] + <NAME>`.
+
+- **Product & Application Icons Architecture (`docs/index.html` `#app-icons`, `BRAND.md`, `brand/BRAND-RULES.md`):** Established the explicit boundary reserving `rfs-mark-*.svg` (`[dwg] rfs-01`) strictly for parent organization hubs (`Real-Fruit-Snacks`, `real-fruit-snacks.github.io`, `rfs.tools`, `rfs-brand`, `rfs-themes`), while every standalone app ships its own single-metaphor silhouette inside the `40×32u` safe zone (`y 11–43u`) on the shared `64×64u rx 14` Cyclorama Dawn chassis above the `3.8–4.0u` Steel→Beacon horizon anchor bar.
+- **Interactive CAD Sheet `[dwg] rfs-06` & 6-App Live Specimen (`docs/index.html`, `docs/assets/brand.css`):** Added the 6th interactive CAD blueprint (Blueprint / Wireframe / Clear Space + `Ø 51.2u` 80% maskable safe circle) using the shipped `open-file` chess rook as canonical reference, a live dual-scale (`56px` + `16px` tab check) 6-app specimen gallery (`open-file`, `screen-mark`, `port-sync`, `identity-gen`, `shell-tunnel`, `certapi`), a visual Header Identity Do vs. Don't (`[App Tile] + NAME` vs. `[RFS] + NAME`), and a copy-ready 64×64 SVG starter chassis.
+- **Skill, Rubric & Template Propagation (`skills/rfs-brand/`, `docs/DESIGN.md`, `docs/llms.txt`, `AGENTS.md`, `templates/repo/AGENTS.md`):** Updated `SKILL.md` (Invariant #6), `references/motion-and-icons.md` (`[dwg] rfs-01`–`rfs-06`), `references/audit-rubric.md` (`HIGH` check against `[RFS]` cloning), `assets/starter-page.html`, and canonical `AGENTS.md` templates.
+
 ## 2.3.2 (2026-11-27)
 
 Hardened `.rfs-shell` scroll locking, upgraded loader motion to 60/120fps `requestAnimationFrame` with seamless indeterminate loops, and calibrated the standalone `verify-brand.py` repo auditor across all public Real-Fruit-Snacks repos.

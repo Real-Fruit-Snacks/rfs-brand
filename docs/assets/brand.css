@@ -4189,3 +4189,171 @@ h3 {
   flex-wrap: wrap;
   flex-wrap: balance;
 }
+
+/* ---- Product & Application Icons (#app-icons / [dwg] rfs-06) ---- */
+.app-icon-grid {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.25rem, 1fr));
+  gap: 0.9rem;
+}
+
+.app-icon-card {
+  margin: 0;
+  border-radius: var(--rfs-radius-md);
+  border: 1px solid var(--rfs-line);
+  background: var(--rfs-surface);
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 6.75rem auto;
+}
+
+.app-icon-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.15rem;
+  padding: 0.9rem;
+  background: var(--rfs-code-bg);
+}
+
+.app-icon-tile-lg {
+  display: block;
+  inline-size: 56px;
+  block-size: 56px;
+  flex: none;
+}
+
+.app-icon-tab-check {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--rfs-line);
+  background: var(--rfs-surface);
+}
+
+.app-icon-tile-sm {
+  display: block;
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+}
+
+.app-icon-tab-check span {
+  font: 600 0.62rem/1 var(--rfs-font-mono);
+  color: var(--rfs-mute);
+}
+
+.app-icon-card figcaption {
+  padding: 0.68rem 0.85rem;
+  border-top: 1px solid var(--rfs-line);
+  display: grid;
+  gap: 0.18rem;
+}
+
+.app-icon-card figcaption b {
+  font: 600 0.82rem/1.2 var(--rfs-font-mono);
+  color: var(--rfs-text);
+}
+
+.app-icon-card figcaption span {
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--rfs-mute);
+}
+
+.app-rule-grid {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr));
+  gap: 0.9rem;
+}
+
+.app-rule-card {
+  padding: 1rem 1.1rem;
+  border-radius: var(--rfs-radius-md);
+  border: 1px solid var(--rfs-line);
+  background: var(--rfs-surface);
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+}
+
+.app-rule-card h4 {
+  margin: 0;
+  font: 700 0.92rem/1.2 var(--rfs-font-sans);
+  color: var(--rfs-text);
+}
+
+.app-rule-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--rfs-mute);
+}
+
+.app-hdr-stack {
+  width: 100%;
+  display: grid;
+  gap: 0.48rem;
+}
+
+.app-hdr-mock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.42rem 0.62rem;
+  border-radius: 6px;
+  border: 1px solid var(--rfs-line);
+  background: var(--rfs-rail);
+}
+
+.app-hdr-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.app-hdr-brand svg,
+.app-hdr-brand img {
+  inline-size: 24px;
+  block-size: 24px;
+  flex: none;
+  display: block;
+}
+
+.app-hdr-name {
+  font: 800 0.92rem/1 var(--rfs-font-display);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--rfs-text);
+  white-space: nowrap;
+}
+
+.app-hdr-meta {
+  font: 500 0.64rem/1 var(--rfs-font-mono);
+  color: var(--rfs-mute);
+  white-space: nowrap;
+}
+
+/* Adaptive product-icon chassis helpers inside inline <svg> specimens */
+.app-tile-bg { fill: #050507; }
+.app-tile-wash { opacity: 0.74; }
+.app-tile-stroke { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.25; }
+.app-tile-ink { fill: #F4F5F8; stroke: #F4F5F8; }
+.app-tile-steel { fill: #74B8E8; stroke: #74B8E8; }
+.app-tile-beacon { fill: #F06E2B; stroke: #F06E2B; }
+.app-tile-rule { fill: url(#app-ico-rule-d); }
+
+:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) .app-tile-bg { fill: #FFFFFF; }
+:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) .app-tile-wash { opacity: 0.36; }
+:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) .app-tile-stroke { stroke: #CFD5DC; stroke-width: 1.5; }
+:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) .app-tile-ink { fill: #0D1016; stroke: #0D1016; }
+:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) .app-tile-steel { fill: #164669; stroke: #164669; }
+:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) .app-tile-beacon { fill: #AD3D0A; stroke: #AD3D0A; }
+:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) .app-tile-rule { fill: url(#app-ico-rule-l); }
