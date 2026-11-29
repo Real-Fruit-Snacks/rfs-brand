@@ -4191,11 +4191,21 @@ h3 {
 }
 
 /* ---- Product & Application Icons (#app-icons / [dwg] rfs-06) ---- */
+.toc-rail-meta {
+  white-space: nowrap;
+}
+
 .app-icon-grid {
   margin-top: 1.25rem;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(12.25rem, 1fr));
   gap: 0.9rem;
+}
+
+@media (min-width: 56em) {
+  .app-icon-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .app-icon-card {
@@ -4341,19 +4351,29 @@ h3 {
   white-space: nowrap;
 }
 
-/* Adaptive product-icon chassis helpers inside inline <svg> specimens */
-.app-tile-bg { fill: #050507; }
-.app-tile-wash { opacity: 0.74; }
-.app-tile-stroke { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.25; }
-.app-tile-ink { fill: #F4F5F8; stroke: #F4F5F8; }
-.app-tile-steel { fill: #74B8E8; stroke: #74B8E8; }
-.app-tile-beacon { fill: #F06E2B; stroke: #F06E2B; }
-.app-tile-rule { fill: url(#app-ico-rule-d); }
+/* Inheritable custom properties that cross <use> SVG shadow-tree boundaries in Dark & Light */
+:root {
+  --app-tile-bg: #050507;
+  --app-tile-wash-op: 0.74;
+  --app-tile-stroke: rgba(255, 255, 255, 0.22);
+  --app-tile-stroke-w: 1.25;
+  --app-tile-ink: #F4F5F8;
+  --app-tile-steel: #74B8E8;
+  --app-tile-beacon: #F06E2B;
+  --app-tile-rule-a: #74B8E8;
+  --app-tile-rule-b: #1F547A;
+  --app-tile-rule-c: #F06E2B;
+}
 
-:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) .app-tile-bg { fill: #FFFFFF; }
-:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) .app-tile-wash { opacity: 0.36; }
-:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) .app-tile-stroke { stroke: #CFD5DC; stroke-width: 1.5; }
-:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) .app-tile-ink { fill: #0D1016; stroke: #0D1016; }
-:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) .app-tile-steel { fill: #164669; stroke: #164669; }
-:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) .app-tile-beacon { fill: #AD3D0A; stroke: #AD3D0A; }
-:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) .app-tile-rule { fill: url(#app-ico-rule-l); }
+:root:where(:has(> head > meta[name="color-scheme"][content="light"]), [data-theme="light"]) {
+  --app-tile-bg: #FFFFFF;
+  --app-tile-wash-op: 0.36;
+  --app-tile-stroke: #CFD5DC;
+  --app-tile-stroke-w: 1.5;
+  --app-tile-ink: #0D1016;
+  --app-tile-steel: #164669;
+  --app-tile-beacon: #AD3D0A;
+  --app-tile-rule-a: #18496B;
+  --app-tile-rule-b: #1F547A;
+  --app-tile-rule-c: #AD3D0A;
+}

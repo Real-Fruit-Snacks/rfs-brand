@@ -929,52 +929,52 @@
               <mask id="app-ico-cyc-m" maskContentUnits="objectBoundingBox">
                 <rect width="1" height="1" fill="url(#app-ico-cyc-f)"/>
               </mask>
+              <linearGradient id="app-ico-rule" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:var(--app-tile-rule-a, #74B8E8)"/>
+                <stop offset="50%" style="stop-color:var(--app-tile-rule-b, #1F547A)"/>
+                <stop offset="100%" style="stop-color:var(--app-tile-rule-c, #F06E2B)"/>
+              </linearGradient>
               <linearGradient id="app-ico-rule-d" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#74B8E8"/>
                 <stop offset="50%" stop-color="#1F547A"/>
                 <stop offset="100%" stop-color="#F06E2B"/>
               </linearGradient>
-              <linearGradient id="app-ico-rule-l" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#18496B"/>
-                <stop offset="50%" stop-color="#1F547A"/>
-                <stop offset="100%" stop-color="#AD3D0A"/>
-              </linearGradient>
               <g id="app-ico-chassis">
-                <rect width="64" height="64" rx="14" class="app-tile-bg"/>
-                <rect width="64" height="64" rx="14" fill="url(#app-ico-cyc-h)" class="app-tile-wash" mask="url(#app-ico-cyc-m)"/>
-                <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" class="app-tile-stroke"/>
+                <rect width="64" height="64" rx="14" fill="var(--app-tile-bg, #050507)"/>
+                <rect width="64" height="64" rx="14" fill="url(#app-ico-cyc-h)" fill-opacity="var(--app-tile-wash-op, 0.74)" mask="url(#app-ico-cyc-m)"/>
+                <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="var(--app-tile-stroke, rgba(255,255,255,0.22))" stroke-width="var(--app-tile-stroke-w, 1.25)"/>
               </g>
-              <rect id="app-ico-horizon" x="14" y="48" width="36" height="4" rx="2" class="app-tile-rule"/>
+              <rect id="app-ico-horizon" x="14" y="48" width="36" height="4" rx="2" fill="url(#app-ico-rule)"/>
 
-              <!-- 6 bespoke Cyclorama Dawn product symbols (40x32u safe zone: x 12..52, y 11..43) -->
-              <g id="app-sym-open-file" transform="translate(18.685 11) scale(0.1073825) translate(-132 -156)">
-                <path class="app-tile-ink" stroke="none" d="M176 156h36v28h22v-28h44v28h22v-28h36v64c0 8-6 14-14 14H190c-8 0-14-6-14-14z"/>
-                <path class="app-tile-ink" stroke="none" d="M200 246h112l12 118H188z"/>
-                <path class="app-tile-ink" stroke="none" d="M172 376h168c10 0 18 8 18 18v4c0 6-4 10-10 10H164c-6 0-10-4-10-10v-4c0-10 8-18 18-18z"/>
-                <path class="app-tile-ink" stroke="none" d="M150 420h212c10 0 18 8 18 18v6c0 6-4 10-10 10H142c-6 0-10-4-10-10v-6c0-10 8-18 18-18z"/>
+              <!-- 6 bespoke Cyclorama Dawn product symbols (40x32u safe zone: x 12..52, y 11..43; custom properties inherit across <use> shadow trees) -->
+              <g id="app-sym-open-file" transform="translate(18.685 11) scale(0.1073825) translate(-132 -156)" fill="var(--app-tile-ink, #F4F5F8)">
+                <path d="M176 156h36v28h22v-28h44v28h22v-28h36v64c0 8-6 14-14 14H190c-8 0-14-6-14-14z"/>
+                <path d="M200 246h112l12 118H188z"/>
+                <path d="M172 376h168c10 0 18 8 18 18v4c0 6-4 10-10 10H164c-6 0-10-4-10-10v-4c0-10 8-18 18-18z"/>
+                <path d="M150 420h212c10 0 18 8 18 18v6c0 6-4 10-10 10H142c-6 0-10-4-10-10v-6c0-10 8-18 18-18z"/>
               </g>
               <g id="app-sym-screen-mark" fill="none" stroke-linecap="square" stroke-linejoin="miter">
-                <path class="app-tile-ink" fill="none" stroke-width="3.6" d="M16 21.5V13.5H24 M40 13.5H48V21.5 M48 32.5V40.5H40 M24 40.5H16V32.5"/>
-                <rect x="27" y="22" width="10" height="10" class="app-tile-beacon" stroke="none"/>
+                <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.6" d="M16 21.5V13.5H24 M40 13.5H48V21.5 M48 32.5V40.5H40 M24 40.5H16V32.5"/>
+                <rect x="27" y="22" width="10" height="10" fill="var(--app-tile-beacon, #F06E2B)"/>
               </g>
               <g id="app-sym-port-sync" fill="none" stroke-linecap="square" stroke-linejoin="miter">
-                <path class="app-tile-ink" fill="none" stroke-width="3.6" d="M16 21H45 M38.5 14.5L45.5 21L38.5 27.5"/>
-                <path class="app-tile-steel" fill="none" stroke-width="3.6" d="M48 34.5H19 M25.5 28L18.5 34.5L25.5 41"/>
+                <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.6" d="M16 21H45 M38.5 14.5L45.5 21L38.5 27.5"/>
+                <path stroke="var(--app-tile-steel, #74B8E8)" stroke-width="3.6" d="M48 34.5H19 M25.5 28L18.5 34.5L25.5 41"/>
               </g>
               <g id="app-sym-identity-gen" fill="none" stroke-linecap="square" stroke-linejoin="miter">
-                <rect x="14.5" y="15" width="35" height="25" rx="2" class="app-tile-ink" fill="none" stroke-width="3.2"/>
-                <rect x="20" y="21" width="7" height="7" class="app-tile-steel" stroke="none"/>
-                <path class="app-tile-ink" stroke="none" d="M19 35.5V31.5H28V35.5Z"/>
-                <path class="app-tile-ink" fill="none" stroke-width="3" d="M33 23.5H44 M33 31.5H41"/>
+                <rect x="14.5" y="15" width="35" height="25" rx="2" fill="none" stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.2"/>
+                <rect x="20" y="21" width="7" height="7" fill="var(--app-tile-steel, #74B8E8)"/>
+                <path fill="var(--app-tile-ink, #F4F5F8)" d="M19 35.5V31.5H28V35.5Z"/>
+                <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3" d="M33 23.5H44 M33 31.5H41"/>
               </g>
               <g id="app-sym-shell-tunnel" fill="none" stroke-linecap="square" stroke-linejoin="miter">
-                <path class="app-tile-ink" fill="none" stroke-width="3.5" d="M21 27.5H27.5V17.5H36.5V37.5H43"/>
-                <rect x="14" y="22.5" width="8.5" height="10" class="app-tile-steel" stroke="none"/>
-                <rect x="41.5" y="22.5" width="8.5" height="10" class="app-tile-beacon" stroke="none"/>
+                <path stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.5" d="M21 27.5H27.5V17.5H36.5V37.5H43"/>
+                <rect x="14" y="22.5" width="8.5" height="10" fill="var(--app-tile-steel, #74B8E8)"/>
+                <rect x="41.5" y="22.5" width="8.5" height="10" fill="var(--app-tile-beacon, #F06E2B)"/>
               </g>
               <g id="app-sym-certapi" fill="none" stroke-linecap="square" stroke-linejoin="miter">
-                <polygon points="32,12 45,19.5 45,34.5 32,42 19,34.5 19,19.5" class="app-tile-ink" fill="none" stroke-width="3.4"/>
-                <path class="app-tile-beacon" fill="none" stroke-width="3.6" d="M26.5 27.5L30.5 31.5L38 23"/>
+                <polygon points="32,12 45,19.5 45,34.5 32,42 19,34.5 19,19.5" fill="none" stroke="var(--app-tile-ink, #F4F5F8)" stroke-width="3.4"/>
+                <path stroke="var(--app-tile-beacon, #F06E2B)" stroke-width="3.6" d="M26.5 27.5L30.5 31.5L38 23"/>
               </g>
             </defs>
           </svg>
@@ -1048,8 +1048,6 @@
                   <rect x="-14" y="64" width="14" height="14" fill="url(#bp6-clear-hatch)" stroke="#3DDC97" stroke-opacity="0.6" stroke-width="0.4"/>
                   <rect x="64" y="64" width="14" height="14" fill="url(#bp6-clear-hatch)" stroke="#3DDC97" stroke-opacity="0.6" stroke-width="0.4"/>
                   <rect x="-14" y="-14" width="92" height="92" fill="none" stroke="#3DDC97" stroke-width="0.65" stroke-dasharray="2.4 1.6"/>
-                  <!-- 80% PWA / Android Maskable Safe Circle (r = 25.6u) -->
-                  <circle cx="32" cy="32" r="25.6" fill="none" stroke="#FF9254" stroke-width="0.62" stroke-dasharray="2 1.4"/>
                   <g font-family="Azeret Mono, monospace" font-size="3" font-weight="600" fill="#3DDC97" text-anchor="middle">
                     <text x="-7" y="-5.8">14u</text>
                     <text x="71" y="-5.8">14u</text>
@@ -1063,7 +1061,7 @@
                     <text x="90.5" y="15" fill="#3DDC97" font-family="Azeret Mono, monospace" font-size="3.05" font-weight="600">OUTER BOUND · 92×92u</text>
                     <text x="90.5" y="18.8" fill="#B3B5C0" font-family="Azeret Mono, monospace" font-size="2.5">header &amp; store clear apron</text>
 
-                    <line x1="57.6" y1="36" x2="86" y2="36" stroke="#FF9254" stroke-width="0.45"/>
+                    <polyline points="57.6,32 64,36 86,36" fill="none" stroke="#FF9254" stroke-width="0.45"/>
                     <circle cx="86" cy="36" r="1.15" fill="#050507" stroke="#FF9254" stroke-width="0.55"/>
                     <text x="90.5" y="35" fill="#FF9254" font-family="Azeret Mono, monospace" font-size="3.05" font-weight="600">MASKABLE Ø · 51.2u (80%)</text>
                     <text x="90.5" y="38.8" fill="#B3B5C0" font-family="Azeret Mono, monospace" font-size="2.5">full-bleed square for iOS/PWA</text>
@@ -1082,6 +1080,12 @@
                   <rect x="0.6" y="0.6" width="62.8" height="62.8" rx="13.4" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1.05"/>
                   <use href="#bp6-rook" fill="#F4F5F8"/>
                   <rect x="14" y="48" width="36" height="4" rx="2" fill="url(#app-ico-rule-d)"/>
+                </g>
+
+                <!-- Clear Space foreground overlay: 80% PWA/Android Maskable Safe Circle painted ABOVE tile -->
+                <g class="bp-layer-clear">
+                  <circle cx="32" cy="32" r="25.6" fill="none" stroke="#FF9254" stroke-width="0.75" stroke-dasharray="2.2 1.5"/>
+                  <circle cx="57.6" cy="32" r="0.95" fill="#050507" stroke="#FF9254" stroke-width="0.55"/>
                 </g>
 
                 <!-- Layer 3: Precision CAD Wireframe X-Ray -->
