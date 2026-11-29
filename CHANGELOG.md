@@ -2,6 +2,14 @@
 
 Each release publishes `rfs-brand.zip` (everything below except `.github/` and `docs/`), `rfs.css`, `rfs-components.css`, `rfs-motion.js`, `rfs.tokens.json`, `rfs.dtcg.json`, `rfs-tailwind.css`, `rfs-tokens.ts`, `rfs-icons.svg`, and `BRAND-RULES.md`.
 
+## 2.4.1 (2026-11-29)
+
+Folded favicons directly into `#app-icons`, shipped `tools/make-app-icon.py` and an automated anti-`RFS`-cloning verifier check, and dropped the internal bottom horizon bar from standalone `[dwg] rfs-06` Product Icons so symbols fill a full centered `44×44u` canvas for crisp `16×16px` browser-tab legibility.
+
+- **Bar-Free Centered `44×44u` Product Icons & Favicons (`[dwg] rfs-06`, `docs/index.html`, `BRAND.md`, `brand/BRAND-RULES.md`, `docs/DESIGN.md`, `AGENTS.md`):** Reserved the internal horizontal rule bar strictly for the parent `RFS` monogram (`[dwg] rfs-01`), allowing standalone product icons to expand from `40×32u` into the full centered `44×44u` zone (`10u` symmetrical margin) while the rising Glacial Steel → Maritime Beacon Orange Cyclorama floor wash carries the family DNA.
+- **Browser Tab Showcase & Multi-Surface Export Kit (`docs/index.html`, `docs/assets/brand.css`):** Added a live Browser Tabs & Favicons Do vs. Don't comparison, Multi-Surface Export Matrix (`icon.svg`, `favicon.ico`, full-bleed `rx 0` `apple-touch-icon.png`, `icon-192/512/maskable-512.png`, Windows `app.ico`), and copyable 4-line `<head>` + CLI snippet inside `#app-icons`.
+- **Deterministic Generator & Verifier (`tools/make-app-icon.py`, `tools/verify-brand.py`, `skills/rfs-brand/scripts/verify-brand.py`):** Added `tools/make-app-icon.py` (supersampled `resvg_py` + `Pillow` export with full-bleed `rx 0` iOS and `0.76`-scaled `80%` maskable crops + RFS-cloning guard) and upgraded `verify-brand.py --repo` to automatically fail non-hub repositories whose `icon.svg` or `<header>` clones the parent `RFS` monogram.
+
 ## 2.4.0 (2026-11-29)
 
 Introduced the **Product & Application Icons** brand architecture (`[dwg] rfs-06`) so standalone Real-Fruit-Snacks tools, web apps, desktop utilities, and extensions build distinctive product marks on the shared Cyclorama Dawn tile chassis rather than cloning `[RFS] + <NAME>`.

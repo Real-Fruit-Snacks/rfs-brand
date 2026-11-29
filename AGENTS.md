@@ -1,6 +1,6 @@
 # AGENTS.md — Repository Guardrails (Real-Fruit-Snacks)
 
-This repository is part of **Real-Fruit-Snacks** (**RFS**) and follows the **Cyclorama Dawn — Steel & Beacon Orange** brand system (`Real-Fruit-Snacks/rfs-brand` v2.4.0).
+This repository is part of **Real-Fruit-Snacks** (**RFS**) and follows the **Cyclorama Dawn — Steel & Beacon Orange** brand system (`Real-Fruit-Snacks/rfs-brand` v2.4.1).
 
 ## Brand Skill & Machine-Readable References
 - **Installable Agent Skill:** `npx skills add Real-Fruit-Snacks/rfs-brand` (`skills/rfs-brand/SKILL.md` with 6 progressive-disclosure `references/`, `assets/starter-page.html`, and standalone `scripts/verify-brand.py`).
@@ -15,7 +15,7 @@ This repository is part of **Real-Fruit-Snacks** (**RFS**) and follows the **Cyc
 - **Theme & Motion:** Dark mode (`#050507`, `LX 263`) is the explicit default on every page (`<meta name="color-scheme" content="dark">`); Light (`#F5F7F9`, `LX 512`) is an opt-in toggle. Keep browser animations, `--rfs-ease-detent` mechanical detents, and View Transitions enabled by default.
 - **Palette:** Glacial Steel `#1F547A` + Maritime Beacon Orange `#F06E2B`. Always interpolate gradients in Cartesian `in oklab` (never polar `in oklch`).
 - **Typography:** Self-hosted `Big Shoulders Stencil` (display), `Albert Sans` (UI/prose), `Azeret Mono` (code/CLI).
-- **Product / App Icons (`[dwg] rfs-06`):** Reserve the `RFS` monogram strictly for org hubs. Every standalone tool, web app, tray app, or extension MUST ship its own bespoke Product Icon on the shared `64×64u rx 14` Cyclorama Dawn chassis (`40×32u` symbol + `3.8–4.0u` horizon anchor, legible at `16px`)—never stamp `[RFS] + <NAME>` in headers or favicons.
+- **Product Icons & Favicons (`[dwg] rfs-06`):** Reserve the `RFS` monogram (and its bottom bar) strictly for org hubs. Every standalone tool, web app, tray app, or extension MUST ship its own bespoke Product Icon on the shared `64×64u rx 14` Cyclorama Dawn rising-wash chassis (centered `44×44u` symbol slot, **no bottom bar**, crisp at `16px`) and export all favicons/PWA/desktop `.ico` files via `tools/make-app-icon.py`—never stamp `[RFS] + <NAME>` in headers or favicons.
 - **Web UIs, Controls, Loaders & Icons:** Load `rfs.css` then `rfs-components.css` (+ `rfs-motion.js` for jumping radios, console faders, armed latches, LED ladders, and clickable icons); use the 60-icon Precision Silkscreen sprite `rfs-icons.svg` (`24×24`, `1.75px` `square`/`miter`, opt-in `.rfs-icon-live` + bespoke `part-*` verbs) and the 4 native `<progress>` loaders.
 - **Code Blocks:** Always display a language header + syntax coloring (`.rfs-code-card` + `.rfs-tok-*`) and wrap by default (`pre-wrap`, `overflow-wrap: anywhere`; `.rfs-code-scroll` opt-in).
 - **Badges & Chips:** `D · Terminal Token` (`4px` recessed `code-bg`, `1px` border, bracketed `.k` prefix) — zero `99px` capsule pills or status dots.
