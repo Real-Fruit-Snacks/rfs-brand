@@ -16,6 +16,8 @@
     } catch (e) {}
   </script>
   <title>tool-name — Real-Fruit-Snacks</title>
+  <!-- Always ship this app's own bespoke Product Icon ([dwg] rfs-06, 64x64u rx 14 Cyclorama chassis) — never reuse the parent RFS monogram -->
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <!-- Load in strict order: rfs.css -> rfs-components.css -> page stylesheet (self-hosted fonts only) -->
   <link rel="stylesheet" href="assets/rfs.css">
   <link rel="stylesheet" href="assets/rfs-components.css">
@@ -36,7 +38,8 @@
   <!-- App-Shell Header: vertical scrollbar always begins strictly below this bar -->
   <header class="rfs-shell-header hdr">
     <div class="wrap hdr-inner">
-      <a class="brand" href="#top">tool-name</a>
+      <!-- Pair with this app's own bespoke Product Icon (aria-hidden="true" beside visible name; never [RFS] + <NAME>) -->
+      <a class="brand" href="#top"><img src="icon.svg" alt="" width="28" height="28">tool-name</a>
       <button class="rfs-btn rfs-btn-outline rfs-btn-sm" type="button" data-theme-toggle aria-pressed="false">
         Switch Theme
       </button>

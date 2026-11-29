@@ -1,6 +1,6 @@
 # RFS Motion Choreography, 60-Icon Verb Table & CAD Geometry
 
-Canonical reference for `--rfs-ease-detent` hardware controls, the 4 upgraded native `<progress>` loaders, all 60 Precision Silkscreen icons with their bespoke `part-*` click verbs, the 5 CAD geometric drawings (`[dwg] rfs-01`–`rfs-05`), and the 3-tier SVG art motion contract.
+Canonical reference for `--rfs-ease-detent` hardware controls, the 4 upgraded native `<progress>` loaders, all 60 Precision Silkscreen icons with their bespoke `part-*` click verbs, the 6 CAD geometric drawings (`[dwg] rfs-01`–`rfs-06`) including bespoke Product & Application Icons, and the 3-tier SVG art motion contract.
 
 ## 1. Mechanical Detent Curves & Timing Tokens
 
@@ -113,17 +113,24 @@ Every icon lives in `rfs-icons.svg` (`#rfs-i-<name>`) and `brand/icons/<name>.sv
 | `bell` | `part-chime` | notify, alert, webhook, status |
 | `pin` | `part-pin` | featured, fixed, bookmark, lock |
 
-## 4. Five CAD Engineering Drawings (`[dwg] rfs-01`–`rfs-05`)
+## 4. Six CAD Engineering Drawings (`[dwg] rfs-01`–`rfs-06`)
 
 | Sheet | Subject | Locked Dimensions | Clear Space / Safe Rule |
 |---|---|---|---|
-| **`[dwg] rfs-01`** | Monogram Tile | `64×64u`, `rx 14` (`21.9%`), `14.9u` V / `9.82u` H symmetry, `3.8u` Horizon bar | `>= 14u` (`1×rx`) all 4 sides; zero stretch or outer glow |
+| **`[dwg] rfs-01`** | Monogram Tile | `64×64u`, `rx 14` (`21.9%`), `14.9u` V / `9.82u` H symmetry, `3.8u` Horizon bar | `>= 14u` (`1×rx`) all 4 sides; org hubs only; zero stretch or outer glow |
 | **`[dwg] rfs-02`** | Horizontal Lockup | `405×64u` (`6.33:1`), `64u` tile + `18u` gap + `312.6u` Stencil wordmark & `3u` rule | `>= 16u` (`0.25×H`) perimeter; `< 160px` width -> collapse to `rfs-01` tile |
 | **`[dwg] rfs-03`** | Silkscreen Icon Grid | `24×24u` (`2u` inset = `20×20u` live), `1.75px` `square`/`miter`, `17u` sq/Ø keylines | `>= 44×44px` minimum touch target (`10px` tap apron per side) |
 | **`[dwg] rfs-04`** | Repo Cover v2 | `1200×560` README (`rx 12`), `480px` text col, `48px` gap, `528×448` panel, `0.32` light wash | `1280×640` (`2:1`) Social OG adds `+40px` bleed; must read at `400px` card width |
-| **`[dwg] rfs-05`** | App-Shell & Controls | `100dvh` `.rfs-shell`, `64px` `.rfs-shell-header`, `4px` token badge, `2px` focus + `3px` offset | Scrollbar begins strictly at `y = 64px` (`scrollbar-gutter: stable`); `>= 44×44px` coarse target |
+| **`[dwg] rfs-05`** | App-Shell & Controls | `100dvh` `.rfs-shell`, `64px` `.rfs-shell-header`, `4px` token badge, `2px` focus + `3px` offset | Scrollbar begins strictly at `y = 64px` (`overflow: clip` on `html`); `>= 44×44px` target |
+| **`[dwg] rfs-06`** | Product & App Icon | `64×64u` `rx 14` shared chassis, `40×32u` symbol zone (`y 11–43u`), `36–44u × 3.8–4.0u` horizon anchor | `>= 14u` clear space + `Ø 51.2u` (`80%`) maskable safe circle; legible at `16×16px`; zero `RFS` cloning |
 
-## 5. Three-Tier SVG Art Motion Contract (Static-First Invariant)
+## 5. Product & Application Icon Contract (Never `[RFS] + <NAME>`)
+
+- **Boundary:** Only org hubs (`Real-Fruit-Snacks`, `real-fruit-snacks.github.io`, `rfs.tools`, `rfs-brand`, `rfs-themes`) use `rfs-mark-*.svg`. Every standalone tool, web app, tray utility, or browser extension ships its own bespoke Product Icon (canonical reference: `open-file`'s chess rook tile).
+- **Chassis DNA:** Keep `64×64u rx 14`, `#050507` dark (`0.72–0.78` rising Steel→Beacon wash, `rgba(255,255,255,0.22)` hairline) or `#FFFFFF` light (`0.36` wash, `#CFD5DC` hairline), 1 bold concrete symbol inside `x 12..52, y 11..43` (never tiny UI mockups or full repo names), and the `36–44u × 3.8–4.0u` Steel→Beacon horizon anchor bar beneath.
+- **Header & Exports:** Render `[Product Tile] + APP-NAME` (`aria-hidden="true"` on the SVG when next to visible text), keeping `Real-Fruit-Snacks` credit quietly in the footer/eyebrow. Export `icon.svg`, `favicon.ico` (`16/32/48`), full-bleed `apple-touch-icon.png` (`180`), `icon-192/512/maskable-512.png`, and Windows `app.ico` (`16–256`).
+
+## 6. Three-Tier SVG Art Motion Contract (Static-First Invariant)
 
 1. **Static Standard (`0ms`, zero `<style>` keyframes):** social previews (`social-*.png`), avatars, favicons, print.
 2. **Animated One-Shot (`<= 1.4s` banners, `<= 3.5s` repo covers, plays once):** README covers and headers.
