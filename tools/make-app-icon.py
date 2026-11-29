@@ -213,7 +213,7 @@ def main() -> int:
         written.append(p)
 
     # 6. Full-bleed maskable icon-maskable-512.png (rx=0, foreground inside 80% / Ø 51.2u safe circle)
-    mask_svg = build_square_svg(svg_src, inner_scale=0.78)
+    mask_svg = build_square_svg(svg_src, inner_scale=0.76)
     mask_p = os.path.join(png_dir, "icon-maskable-512.png")
     render_png(mask_svg, 512).save(mask_p, optimize=True)
     written.append(mask_p)
