@@ -4351,6 +4351,146 @@ h3 {
   white-space: nowrap;
 }
 
+/* Browser Tab Strip & Favicon Surface Matrix (#app-icons) */
+.fav-tab-bar {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.32rem;
+  padding: 0.42rem 0.46rem 0;
+  border-radius: 7px 7px 0 0;
+  border: 1px solid var(--rfs-line);
+  background: var(--rfs-bg);
+}
+
+.fav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  min-width: 0;
+  padding: 0.4rem 0.45rem;
+  border-radius: 5px 5px 0 0;
+  border: 1px solid var(--rfs-line);
+  border-bottom-color: transparent;
+  background: var(--rfs-surface);
+  color: var(--rfs-mute);
+  font: 500 0.65rem/1 var(--rfs-font-mono);
+}
+
+.fav-tab.is-active {
+  background: var(--rfs-rail);
+  border-color: var(--rfs-line-strong);
+  border-bottom-color: transparent;
+  color: var(--rfs-text);
+}
+
+.fav-tab svg,
+.fav-tab img {
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+  display: block;
+}
+
+.fav-tab span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 34em) {
+  .fav-tab-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-bottom: 0.42rem;
+  }
+  .fav-tab {
+    border-radius: 5px;
+    border-bottom-color: var(--rfs-line);
+  }
+}
+
+.fav-kit-grid {
+  margin-top: 1.25rem;
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 62em) {
+  .fav-kit-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+.fav-table-card {
+  border-radius: var(--rfs-radius-md);
+  border: 1px solid var(--rfs-line);
+  background: var(--rfs-surface);
+  overflow: hidden;
+}
+
+.fav-table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--rfs-line);
+  background: var(--rfs-rail);
+}
+
+.fav-table-head h4 {
+  margin: 0;
+  font: 700 0.86rem/1.2 var(--rfs-font-sans);
+}
+
+.fav-table-wrap {
+  overflow-x: auto;
+}
+
+.fav-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.fav-matrix th,
+.fav-matrix td {
+  padding: 0.52rem 0.78rem;
+  text-align: left;
+  border-bottom: 1px solid var(--rfs-line);
+  vertical-align: top;
+}
+
+.fav-matrix tr:last-child td {
+  border-bottom: 0;
+}
+
+.fav-matrix th {
+  font: 600 0.68rem/1.2 var(--rfs-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--rfs-mute);
+  background: var(--rfs-code-bg);
+}
+
+.fav-matrix td:first-child code {
+  white-space: nowrap;
+}
+
+.fav-matrix td:nth-child(2) {
+  font-family: var(--rfs-font-mono);
+  font-size: 0.73rem;
+  color: var(--rfs-steel-ink);
+  white-space: nowrap;
+}
+
+.fav-matrix td:nth-child(3) {
+  color: var(--rfs-mute);
+  line-height: 1.4;
+}
+
 /* Inheritable custom properties that cross <use> SVG shadow-tree boundaries in Dark & Light */
 :root {
   --app-tile-bg: #050507;
