@@ -49,6 +49,7 @@ Read **only** the reference doc(s) matching the current task:
 | Using `--rfs-ease-detent`, 60 icon names & `part-*` verbs, Product Icons & CAD (`rfs-01`–`rfs-06`) | `references/motion-and-icons.md` | Full 60-icon verb table + Product Icon chassis + 6 CAD sheets (`rfs-01`–`rfs-06`) |
 | Creating an app icon, favicons, touch/PWA icons, or a Windows `.ico` | `references/motion-and-icons.md` §5 | Bundled `scripts/make-app-icon.py` (one `64×64` SVG → full multi-surface kit) |
 | Writing READMEs, CLI errors, microcopy, release notes, screenshots | `references/voice-and-docs.md` | 40–60 line `README.md` + `docs/*.md` + redaction rules |
+| Writing repo descriptions, choosing topics, social previews, or listing a tool on awesome-lists | `references/discoverability.md` | Description + topic formulas, `verify-brand.py --github` metadata warnings |
 | Building Rust, Go, Python, PowerShell, or C# CLIs / Windows apps | `references/cli-tui-native.md` | `NO_COLOR` CLI grammar, exit `0/1/2`, Win32 DWM |
 | Reviewing or auditing any RFS repository before commit/release | `references/audit-rubric.md` | Bundled `scripts/verify-brand.py --repo <path>` |
 

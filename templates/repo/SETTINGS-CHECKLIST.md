@@ -4,7 +4,7 @@ Run through this once per public repository so every active tool matches the Rea
 
 - [ ] **Description** — identical to README line 1. <= 60 chars, sentence case, no period, no emoji.
 - [ ] **Website** — project page URL if published, otherwise blank.
-- [ ] **Topics** (max 6) — at least one language tag and one domain tag (`rust`, `go`, `python`, `powershell`, `csharp`, `typescript`, `local-first`, `windows`, `kali`, `networking`, `cli`).
+- [ ] **Topics** (tools 10–15, hubs 5–10; GitHub max 20) — 1 language + 1–2 platform + 3–5 domain + audience + honest `<tool>-alternative`, plus `local-first` on every repo. Reuse existing topic slugs (`github.com/topics/<name>`). See `skills/rfs-brand/references/discoverability.md`.
 - [ ] **Cover + social preview** — fill in `docs/assets/cover.toml`, run `python3 ../rfs-brand/tools/make-cover.py docs/assets/cover.toml`, commit `cover-*`, and upload `docs/assets/social-dark.png` (1280x640).
 - [ ] **Brand contract & templates** — copy `templates/repo/AGENTS.md` (with `BRAND-RULES.md`), `SECURITY.md`, and `.github/` issue/PR templates. For web UIs, load `rfs.css`, `rfs-components.css`, and `rfs-icons.svg`.
 - [ ] **README & Docs** — keep `README.md` ultra-minimal (40–60 lines per `BRAND.md` §14), place detailed reference and guides in versioned `docs/*.md`, and **disable GitHub Wiki** (`Settings -> General -> Features -> Wikis` unchecked).

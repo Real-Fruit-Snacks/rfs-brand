@@ -131,8 +131,9 @@ Voice: **Plain**, **Specific**, **Dry**, **Honest**. No emoji, no hype words ("b
 | Thing | Rule | Example |
 |---|---|---|
 | Repo | `thing-it-does`, lowercase, hyphens, 2–3 words | `port-sync` |
-| Description | ≤ 60 chars, sentence case, no trailing period, matches README line 1 | `Keeps qBittorrent's port synced to Proton VPN` |
-| Topics | Max 6; ≥ 1 language tag + ≥ 1 domain tag | `rust` `networking` `windows` |
+| Description | ≤ 60 chars, sentence case, no trailing period, matches README line 1; lead with the job + the noun people search for | `Keeps qBittorrent's port synced to Proton VPN` |
+| Topics | Tools 10–15, hubs 5–10 (GitHub max 20): 1 language + 1–2 platform + 3–5 domain + ecosystem/audience + honest `<tool>-alternative`; `local-first` on every repo | `rust` `windows` `qbittorrent` `protonvpn` `port-forwarding` `local-first` |
+| Social preview | Upload `docs/assets/social-dark.png` (hubs: `assets/og.png`) in Settings → Social preview; GitHub has no API for it | `social-dark.png` |
 | CLI | One binary per repo, named after the repo | `port-sync` |
 | Releases | SemVer `vX.Y.Z`, release title equals tag, no codenames | `v1.4.0` |
 | Retiring | Archive on GitHub, mark read-only, move into `retired` in `tools.json` | `archive-example` |

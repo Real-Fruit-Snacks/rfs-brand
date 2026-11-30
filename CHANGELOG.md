@@ -4,6 +4,9 @@ Each release publishes `rfs-brand.zip` (everything below except `.github/` and `
 
 ## Unreleased
 
+- **Discoverability Rules (`skills/rfs-brand/references/discoverability.md`, `BRAND.md` §5, `brand/BRAND-RULES.md`, `templates/repo/SETTINGS-CHECKLIST.md`):** Replaced the "max 6 topics" rule with a topic formula (tools `10–15`, hubs `5–10`, GitHub max `20`: language + platform + domain + audience + honest `<tool>-alternative`, `local-first` on every repo), added a job-first description rule, a manual social-preview requirement, a README keyword rule (category noun + optional fair `Similar to:` bullet, length budget unchanged at 40–60 lines), and a verified awesome-list distribution map.
+- **Live Metadata Audit (`tools/verify-brand.py --repo <path> --github`):** Added warn-only checks for description length, trailing period, README line 1 sync, topic count, `local-first`, homepage URL, and custom social preview via the authenticated `gh` CLI; CI behaviour is unchanged unless `--github` is passed.
+
 - **Skill-Bundled Icon Generator (`skills/rfs-brand/scripts/make-app-icon.py`, `SKILL.md`):** Bundled a byte-synced copy of `tools/make-app-icon.py` inside the installable skill so agents installed via `npx skills add Real-Fruit-Snacks/rfs-brand` can generate full Product Icon, favicon, touch, PWA, and Windows `.ico` kits in any repo without cloning `rfs-brand`; `verify-brand.py` now enforces the byte-sync and bundle presence.
 
 ## 2.4.1 (2026-11-29)
