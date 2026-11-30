@@ -224,6 +224,7 @@ def audit_repo(repo_path: str, rep: Reporter):
         icon_candidates = [
             "icon.svg",
             os.path.join("docs", "icon.svg"),
+            os.path.join("docs", "assets", "icon.svg"),
             os.path.join("public", "favicon.svg"),
             os.path.join("public", "icon.svg"),
         ]
