@@ -1,6 +1,6 @@
 # rfs-brand
 
-RFS brand system, profile art, and repository templates
+RFS brand system, profile art, and repo templates
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">

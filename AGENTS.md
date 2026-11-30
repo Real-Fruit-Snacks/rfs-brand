@@ -3,7 +3,7 @@
 This repository is part of **Real-Fruit-Snacks** (**RFS**) and follows the **Cyclorama Dawn — Steel & Beacon Orange** brand system (`Real-Fruit-Snacks/rfs-brand` v2.4.1).
 
 ## Brand Skill & Machine-Readable References
-- **Installable Agent Skill:** `npx skills add Real-Fruit-Snacks/rfs-brand` (`skills/rfs-brand/SKILL.md` with 6 progressive-disclosure `references/`, `assets/starter-page.html`, and standalone `scripts/verify-brand.py`).
+- **Installable Agent Skill:** `npx skills add Real-Fruit-Snacks/rfs-brand` (`skills/rfs-brand/SKILL.md` with 7 progressive-disclosure `references/`, `assets/starter-page.html`, and standalone `scripts/verify-brand.py`).
 - **Live Index & Rules:** https://real-fruit-snacks.github.io/rfs-brand/llms.txt · `rfs-brand/brand/BRAND-RULES.md` · https://real-fruit-snacks.github.io/rfs-brand/
 
 ## Core Commitments

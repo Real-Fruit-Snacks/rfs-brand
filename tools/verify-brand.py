@@ -2,7 +2,7 @@
 """Verify Real-Fruit-Snacks (RFS) Cyclorama Dawn brand kit integrity, sibling parity, or any tool repo.
 
 Usage:
-    python tools/verify-brand.py [--workspace DIR] [--repo DIR ...] [--json]
+    python tools/verify-brand.py [--workspace DIR] [--repo DIR ...] [--github] [--json]
 
 Exit codes (RFS CLI standard):
     0  all checks passed
@@ -109,7 +109,62 @@ def should_skip_file(rel_path: str) -> bool:
     return False
 
 
-def audit_repo(repo_path: str, rep: Reporter):
+def github_metadata_check(repo_dir: str, name: str, readme_summary: str, rep: "Reporter"):
+    """Warn-only live GitHub metadata audit (description, topics, homepage, social preview)."""
+    import subprocess
+
+    try:
+        url = subprocess.run(
+            ["git", "-C", repo_dir, "remote", "get-url", "origin"], capture_output=True, text=True, timeout=10
+        ).stdout.strip()
+    except Exception:
+        url = ""
+    m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$", url)
+    if not m:
+        rep.warn(f"[{name}] --github: no GitHub origin remote found; skipped metadata check")
+        return
+    owner, repo = m.group(1), m.group(2)
+    query = (
+        'query($o:String!,$r:String!){repository(owner:$o,name:$r){description homepageUrl '
+        "usesCustomOpenGraphImage repositoryTopics(first:25){nodes{topic{name}}}}}"
+    )
+    try:
+        res = subprocess.run(
+            ["gh", "api", "graphql", "-f", f"query={query}", "-F", f"o={owner}", "-F", f"r={repo}"],
+            capture_output=True, text=True, timeout=30,
+        )
+        data = json.loads(res.stdout)["data"]["repository"]
+    except Exception:
+        rep.warn(f"[{name}] --github: could not query GitHub (is `gh` installed and authenticated?)")
+        return
+
+    desc = (data.get("description") or "").strip()
+    topics = [n["topic"]["name"] for n in data["repositoryTopics"]["nodes"]]
+    is_hub = name.lower() in ORG_HUB_REPOS
+    lo, hi = (5, 10) if is_hub else (10, 15)
+    problems = 0
+    if not desc:
+        rep.warn(f"[{name}] GitHub description is empty"); problems += 1
+    else:
+        if len(desc) > 60:
+            rep.warn(f"[{name}] GitHub description is {len(desc)} chars (target <= 60)"); problems += 1
+        if desc.endswith("."):
+            rep.warn(f"[{name}] GitHub description ends with a trailing period"); problems += 1
+        if readme_summary and desc.rstrip(".") != readme_summary.rstrip("."):
+            rep.warn(f"[{name}] GitHub description differs from README line 1: {desc!r} vs {readme_summary!r}"); problems += 1
+    if not (lo <= len(topics) <= 20):
+        rep.warn(f"[{name}] has {len(topics)} topics (target {lo}-{hi}, GitHub max 20)"); problems += 1
+    if "local-first" not in topics:
+        rep.warn(f"[{name}] topics missing shared `local-first` tag"); problems += 1
+    if not data.get("homepageUrl"):
+        rep.warn(f"[{name}] GitHub homepage URL is empty (link the GitHub Pages site)"); problems += 1
+    if not data.get("usesCustomOpenGraphImage"):
+        rep.warn(f"[{name}] no custom social preview; upload docs/assets/social-dark.png in Settings (no API)"); problems += 1
+    if not problems:
+        rep.ok(f"[{name}] GitHub metadata verified ({len(topics)} topics, local-first, homepage, social preview)")
+
+
+def audit_repo(repo_path: str, rep: Reporter, github: bool = False):
     repo_dir = os.path.abspath(repo_path)
     name = os.path.basename(repo_dir)
     if not os.path.isdir(repo_dir):
@@ -118,6 +173,7 @@ def audit_repo(repo_path: str, rep: Reporter):
 
     # 1. README checks (ultra-minimal landing page contract)
     readme_path = os.path.join(repo_dir, "README.md")
+    summary = ""
     if os.path.exists(readme_path):
         lines = open(readme_path, encoding="utf-8", errors="ignore").read().splitlines()
         body = "\n".join(lines)
@@ -252,6 +308,10 @@ def audit_repo(repo_path: str, rep: Reporter):
             rep.fail(f"[{name}] {h}")
     else:
         rep.ok(f"[{name}] zero oklch gradients, native popups, CDN fonts, 1.65 strokes, or private leaks")
+
+    # 5. Optional live GitHub metadata (warn-only; network + `gh` required)
+    if github:
+        github_metadata_check(repo_dir, name, summary, rep)
 
 
 def verify_brand_kit(args, rep: Reporter):
@@ -436,17 +496,22 @@ def main():
     ap.add_argument("--workspace", help="Optional parent folder containing sibling staged repos")
     ap.add_argument("--repo", action="append", help="Audit one or more target RFS repository directories")
     ap.add_argument("--json", action="store_true", help="Emit machine-readable JSON output")
+    ap.add_argument(
+        "--github",
+        action="store_true",
+        help="With --repo: add warn-only live GitHub metadata checks (description, topics, homepage, social preview)",
+    )
     args = ap.parse_args()
 
     rep = Reporter(as_json=args.json)
     if args.repo:
         for repo_path in args.repo:
-            audit_repo(repo_path, rep)
+            audit_repo(repo_path, rep, github=args.github)
     elif os.path.exists(os.path.join(ROOT, "brand", "tokens", "rfs.tokens.json")):
         verify_brand_kit(args, rep)
     else:
         # Standalone skill mode (installed outside rfs-brand via `npx skills add`): audit cwd
-        audit_repo(os.getcwd(), rep)
+        audit_repo(os.getcwd(), rep, github=args.github)
     rep.finish()
 
 
