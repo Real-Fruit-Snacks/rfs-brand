@@ -2,6 +2,10 @@
 
 Each release publishes `rfs-brand.zip` (everything below except `.github/` and `docs/`), `rfs.css`, `rfs-components.css`, `rfs-motion.js`, `rfs.tokens.json`, `rfs.dtcg.json`, `rfs-tailwind.css`, `rfs-tokens.ts`, `rfs-icons.svg`, and `BRAND-RULES.md`.
 
+## Unreleased
+
+- **Skill-Bundled Icon Generator (`skills/rfs-brand/scripts/make-app-icon.py`, `SKILL.md`):** Bundled a byte-synced copy of `tools/make-app-icon.py` inside the installable skill so agents installed via `npx skills add Real-Fruit-Snacks/rfs-brand` can generate full Product Icon, favicon, touch, PWA, and Windows `.ico` kits in any repo without cloning `rfs-brand`; `verify-brand.py` now enforces the byte-sync and bundle presence.
+
 ## 2.4.1 (2026-11-29)
 
 Folded favicons directly into `#app-icons`, shipped `tools/make-app-icon.py` and an automated anti-`RFS`-cloning verifier check, and dropped the internal bottom horizon bar from standalone `[dwg] rfs-06` Product Icons so symbols fill a full centered `44×44u` canvas for crisp `16×16px` browser-tab legibility.

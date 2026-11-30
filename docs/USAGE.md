@@ -10,7 +10,7 @@ Complete download links, repository layout, asset regeneration commands, and new
 | [`brand/`](../brand/) | Full asset kit — marks, lockups, social previews, web icons, CSS/DTCG/Tailwind/TS/JSON tokens, component stylesheet, and `BRAND-RULES.md` | Any repo or site in the org |
 | [`skills/rfs-brand/`](../skills/rfs-brand/) | Installable `agentskills.io` skill (`SKILL.md` + 5 progressive-disclosure `references/`) | Claude Code, Codex, Cursor, Antigravity |
 | [`templates/repo/`](../templates/repo/) | Ultra-minimal README template, `AGENTS.md`, `cover.toml` starter, `SECURITY.md`, GitHub templates, and settings checklist | Starting or updating a repository |
-| [`tools/`](../tools/) | `make-marks.py`, `make-icons.py`, `make-cover.py`, `make-org-art.py`, `make-avatar.py`, `make-tokens.py`, and `verify-brand.py` | Regenerating and verifying all vector, icon, token, and raster brand art |
+| [`tools/`](../tools/) | `make-marks.py`, `make-icons.py`, `make-cover.py`, `make-org-art.py`, `make-avatar.py`, `make-tokens.py`, `make-app-icon.py`, and `verify-brand.py` | Regenerating and verifying all vector, icon, token, and raster brand art |
 | [`BRAND.md`](../BRAND.md) | Authoritative guide: color, typography, mark, principles, covers, motion, data viz, and README/docs rules | Anyone touching the brand |
 
 ## Release Downloads
