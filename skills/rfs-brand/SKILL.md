@@ -47,9 +47,20 @@ Read **only** the reference doc(s) matching the current task:
 | Choosing a GitHub Pages or web app layout (preventing clones) | `references/page-archetypes.md` | 5 bespoke RFS archetypes + `assets/starter-page.html` |
 | Building buttons, badges, controls, loaders, dialogs, toasts, charts | `references/web-ui-components.md` | `rfs.css`, `rfs-components.css`, `rfs-motion.js`, Tailwind v4, TS, DTCG |
 | Using `--rfs-ease-detent`, 60 icon names & `part-*` verbs, Product Icons & CAD (`rfs-01`–`rfs-06`) | `references/motion-and-icons.md` | Full 60-icon verb table + Product Icon chassis + 6 CAD sheets (`rfs-01`–`rfs-06`) |
+| Creating an app icon, favicons, touch/PWA icons, or a Windows `.ico` | `references/motion-and-icons.md` §5 | Bundled `scripts/make-app-icon.py` (one `64×64` SVG → full multi-surface kit) |
 | Writing READMEs, CLI errors, microcopy, release notes, screenshots | `references/voice-and-docs.md` | 40–60 line `README.md` + `docs/*.md` + redaction rules |
 | Building Rust, Go, Python, PowerShell, or C# CLIs / Windows apps | `references/cli-tui-native.md` | `NO_COLOR` CLI grammar, exit `0/1/2`, Win32 DWM |
 | Reviewing or auditing any RFS repository before commit/release | `references/audit-rubric.md` | Bundled `scripts/verify-brand.py --repo <path>` |
+
+## Bundled Product Icon & Favicon Generator
+
+Design one bespoke `64×64` `[dwg] rfs-06` SVG (centered `44×44u` symbol, no bottom bar), then generate every surface from it—no `rfs-brand` clone required (needs `pip install resvg-py pillow`):
+
+```sh
+python scripts/make-app-icon.py --svg path/to/icon.svg --out docs/ [--favicon-pngs] [--desktop-ico assets/app.ico]
+```
+
+Writes `icon.svg`, `favicon.ico` (`16/32/48`), full-bleed `rx 0` `apple-touch-icon.png` (`180`), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (`80%` safe circle), and optional Windows `.ico` (`16–256`). Refuses SVGs that clone the parent `RFS` monogram (exit `1`) unless `--allow-org-mark` is passed for org hubs.
 
 ## Standalone Asset Fetch (When `rfs-brand` Repo Is Not Cloned Locally)
 

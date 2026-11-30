@@ -291,6 +291,7 @@ def verify_brand_kit(args, rep: Reporter):
         missing_refs = [r for r in sorted(set(refs)) if not os.path.exists(os.path.join(skill_dir, r))]
         bundled_assets = [
             "scripts/verify-brand.py",
+            "scripts/make-app-icon.py",
             "assets/starter-page.html",
         ]
         missing_bundled = [a for a in bundled_assets if not os.path.exists(os.path.join(skill_dir, a))]
@@ -301,7 +302,7 @@ def verify_brand_kit(args, rep: Reporter):
         elif missing_bundled:
             rep.fail(f"skills/rfs-brand/ missing standalone bundle file(s): {missing_bundled}")
         else:
-            rep.ok(f"skills/rfs-brand/SKILL.md valid ({len(set(refs))} references + standalone script & starter asset verified)")
+            rep.ok(f"skills/rfs-brand/SKILL.md valid ({len(set(refs))} references + verify-brand.py, make-app-icon.py & starter asset bundled)")
     else:
         rep.fail("skills/rfs-brand/SKILL.md missing")
 
@@ -356,6 +357,7 @@ def verify_brand_kit(args, rep: Reporter):
         ("brand/social/rfs-header-dark-1500x500.png", "docs/assets/rfs-header-dark-1500x500.png"),
         ("brand/social/rfs-header-light-1500x500.png", "docs/assets/rfs-header-light-1500x500.png"),
         ("tools/verify-brand.py", "skills/rfs-brand/scripts/verify-brand.py"),
+        ("tools/make-app-icon.py", "skills/rfs-brand/scripts/make-app-icon.py"),
     ]
     drift = []
     for src_rel, dst_rel in sync_pairs:
