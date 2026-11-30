@@ -163,7 +163,7 @@ Load `rfs.css`, then `rfs-components.css`, then optional zero-dependency `rfs-mo
 - **4px Base Spacing Scale:** `--rfs-space-1` (`4px`) through `--rfs-space-9` (`96px`).
 - **App-Shell Scrollbars:** Top headers sit inside `.rfs-shell-header` above `.rfs-scroll-region` inside a `100dvh` `.rfs-shell` (`overflow: hidden`) so vertical scrollbars always start cleanly below top navigation chrome.
 - **Five Bespoke Page Archetypes** (choose per tool domain; never clone one template blindly across distinct tools — full decision tree in `skills/rfs-brand/references/page-archetypes.md`):
-  1. **Interactive Proof Console** (`rfs.tools`, `Real-Fruit-Snacks.github.io`, `port-sync`, `screen-mark`)
+  1. **Interactive Proof Console** (`rfs.tools`, `Real-Fruit-Snacks.github.io`, `port-sync`, `screen-mark`, `disk-sift`)
   2. **Safety Matrix & Protocol Spec** (`cred-spray`, `certapi`)
   3. **Topology & Signal Pipeline Workbench** (`shell-tunnel`, `ad-sweep`, `hash-bait`, `carify`, `amazon-order-sync`)
   4. **Editorial Handbook & Command Ledger** (`pwn-broker`, `pwn-playbooks`, `pwn-report`, `pwn-shop`, `powershell-toolbox`)

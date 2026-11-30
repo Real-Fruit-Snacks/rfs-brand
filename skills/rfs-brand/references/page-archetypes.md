@@ -13,7 +13,7 @@ Different Real-Fruit-Snacks tools solve different problems and **must not** ship
 4. **Does the tool transform, bridge, route, or coerce traffic/files across stages or hosts?**
    → **Archetype 3 — Topology & Signal Pipeline Workbench** (e.g., `shell-tunnel`, `ad-sweep`, `hash-bait`, `carify`, `amazon-order-sync`).
 5. **Does the tool watch one live state or serve as an org-wide directory/proof bay?**
-   → **Archetype 1 — Interactive Proof Console** (e.g., `rfs.tools`, `Real-Fruit-Snacks.github.io`, `port-sync`, `screen-mark`).
+   → **Archetype 1 — Interactive Proof Console** (e.g., `rfs.tools`, `Real-Fruit-Snacks.github.io`, `port-sync`, `screen-mark`, `disk-sift`).
 
 ## The Five Canonical Archetypes
 
