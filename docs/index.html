@@ -13,7 +13,7 @@
     } catch (e) {}
   </script>
   <title>rfs-brand — Cyclorama Dawn Brand System &amp; Living Manual</title>
-  <meta name="description" content="Complete Real-Fruit-Snacks (RFS) Cyclorama Dawn brand manual: Steel &amp; Beacon Orange tokens, WCAG contrast matrix, 6-phase lighting desk, typography, underlines, highlights, interactive controls, marks, covers, motion choreography, and terminal rules.">
+  <meta name="description" content="RFS brand system, profile art, and repo templates. The Cyclorama Dawn manual: tokens, type, icons, components, motion, covers, and an agent skill.">
   <link rel="canonical" href="https://real-fruit-snacks.github.io/rfs-brand/">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon.ico" sizes="32x32">
@@ -71,7 +71,7 @@
     <div class="hero-band">
       <div class="wrap hero-grid">
         <div>
-          <p class="eyebrow">Real-Fruit-Snacks · Cyclorama Dawn v2.4.1</p>
+          <p class="eyebrow">Real-Fruit-Snacks · Cyclorama Dawn v2.5.0</p>
           <h1 class="hero-title" id="main-heading" tabindex="-1">RFS-BRAND</h1>
           <div class="hero-rule" aria-hidden="true"></div>
           <p class="hero-lede">The complete visual, typographic, editorial, and motion system for Real-Fruit-Snacks: matte cyclorama black and Alabaster Day light mode, Glacial Steel sweeping into Maritime Beacon Orange, every highlight and underline rule, interactive control states, installable agent skill, and deterministic generators for every repo.</p>
@@ -94,7 +94,7 @@
         <div class="specimen-card" aria-label="Live brand kit specimen">
           <div class="spec-top-beam" aria-hidden="true"></div>
           <div class="spec-bar">
-            <span class="rfs-badge b-beacon"><span class="k">[spec]</span> v2.4.1</span>
+            <span class="rfs-badge b-beacon"><span class="k">[spec]</span> v2.5.0</span>
             <span class="spec-bar-cue">
               <span class="only-dark">LX 263 · BEACON HORIZON</span>
               <span class="only-light">LX 512 · ALABASTER DAY</span>
@@ -250,7 +250,7 @@
     <div class="manual-shell">
       <aside class="toc-rail" aria-label="Manual table of contents">
         <div class="toc-rail-head">
-          <span class="rfs-badge b-steel"><span class="k">[toc]</span> v2.4.1</span>
+          <span class="rfs-badge b-steel"><span class="k">[toc]</span> v2.5.0</span>
           <span class="toc-rail-meta">6 CAD · 60</span>
         </div>
         <nav class="toc-rail-nav" aria-label="Brand manual outline">
@@ -3875,12 +3875,12 @@ python tools/make-app-icon.py --svg docs/icon.svg --out docs/ \
           </ul>
 
           <aside class="release-box" aria-labelledby="release-h">
-            <h3 id="release-h">New in v2.4.1 — Product &amp; Application Icons (<code>[dwg] rfs-06</code>)</h3>
-            <p class="release-meta">Cyclorama Dawn · Steel &amp; Beacon Orange · November 2026</p>
+            <h3 id="release-h">New in v2.5.0 â€” Discoverability &amp; Pages SEO</h3>
+            <p class="release-meta">Cyclorama Dawn Â· Steel &amp; Beacon Orange Â· November 2026</p>
             <ul>
-              <li>Added the <strong>Product &amp; Application Icons</strong> architecture (<code>#app-icons</code>, <code>[dwg] rfs-06</code>): standalone tools, web apps, extensions, and desktop utilities must design their own single-metaphor product icon on the shared <code>64×64u rx 14</code> Cyclorama Dawn tile chassis—never cloning <code>[RFS] + &lt;NAME&gt;</code> across apps.</li>
-              <li>Hardened <code>.rfs-shell</code> with <code>overflow: clip</code> on <code>html</code> + <code>position: fixed; inset: 0</code> so fragment <code>#anchor</code> jumps never shift top headers, and upgraded loader motion to smooth 60/120fps <code>requestAnimationFrame</code> sweeps with seamless indeterminate loops.</li>
-              <li>Added mechanical-detent (<code>--rfs-ease-detent</code>) hardware controls, 4 upgraded native <code>&lt;progress&gt;</code> loaders, bespoke part-level hover/click motion across all 60 Precision Silkscreen icons, and 6 interactive CAD blueprints (<code>[dwg] rfs-01</code>–<code>rfs-06</code>).</li>
+              <li>Descriptions are now byte-identical across GitHub, README line 1, package manifests (<code>Cargo.toml</code>, <code>pyproject.toml</code>, <code>package.json</code>), covers, and the catalog, and <code>verify-brand.py</code> warns on any drift.</li>
+              <li>Added a <strong>Pages SEO contract</strong>: <code>&lt;title&gt;repo â€” description&lt;/title&gt;</code>, a <code>&lt;= 160</code>-char meta description, a canonical URL, and <code>SoftwareApplication</code> JSON-LD (free offer, no ratings) on every tool page, plus <code>sitemap.xml</code> and <code>robots.txt</code> on the catalog.</li>
+              <li>READMEs now end <code>## Documentation</code> with an Issues link and close with a plain-language <code>## License</code> sentence; <code>discoverability.md</code> gains a launch checklist and a sources table (standard-readme, readme-checklist, github/explore).</li>
             </ul>
             <a class="rfs-link-prose" href="https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/CHANGELOG.md">Read full CHANGELOG.md</a>
           </aside>
@@ -4300,7 +4300,7 @@ console = <span class="rfs-tok-fn">Console</span>(theme=RFS_THEME) <span class="
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>Real-Fruit-Snacks · Cyclorama Dawn v2.4.1 (Steel &amp; Beacon Orange) · Tools MIT · Fonts SIL OFL</span>
+      <span>Real-Fruit-Snacks · Cyclorama Dawn v2.5.0 (Steel &amp; Beacon Orange) · Tools MIT · Fonts SIL OFL</span>
       <span>
         <a class="rfs-link-prose" href="llms.txt">llms.txt</a> ·
         <a class="rfs-link-prose" href="https://real-fruit-snacks.github.io/">Catalog</a> ·

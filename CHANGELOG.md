@@ -2,7 +2,15 @@
 
 Each release publishes `rfs-brand.zip` (everything below except `.github/` and `docs/`), `rfs.css`, `rfs-components.css`, `rfs-motion.js`, `rfs.tokens.json`, `rfs.dtcg.json`, `rfs-tailwind.css`, `rfs-tokens.ts`, `rfs-icons.svg`, and `BRAND-RULES.md`.
 
-## Unreleased
+## 2.5.0 (2026-11-30)
+
+Turned the brand into a discoverability system: one description everywhere, a Pages SEO head contract with JSON-LD and sitemaps, README help and license rules, and a launch checklist grounded in standard-readme, readme-checklist, and github/explore.
+
+- **Manifest Description Sync (`tools/verify-brand.py` check 1b, `discoverability.md` Â§1):** Warns when `Cargo.toml`, `app/Cargo.toml`, `pyproject.toml`, `package.json`, or `docs/assets/cover.toml` differs from README line 1 (standard-readme requires the description to match the package manifest).
+- **Pages SEO Contract (`discoverability.md` Â§5, `brand/BRAND-RULES.md`, `templates/repo/SETTINGS-CHECKLIST.md`, `verify-brand.py` Â§3b):** Every Pages head carries `<title>repo â€” description</title>`, a `<= 160`-char meta description, and a canonical URL; tool pages add `SoftwareApplication` JSON-LD between `<!-- rfs:jsonld -->` markers with a free offer and no ratings. Warn-only.
+- **README Help & License Rules (`discoverability.md` Â§4, `verify-brand.py`):** `## Documentation` ends with an Issues link, `## License` is the last section, and bare `MIT` becomes "Free to use, modify, and share under the [MIT License](LICENSE)." Warn-only.
+- **Topic Alias Rule:** Use the canonical topic, never its alias (`go`, not `golang`), per github/explore `aliases`.
+- **Launch Checklist & Sources (`discoverability.md` Â§8â€“Â§9):** Show HN / Reddit / awesome-list checklist for general-purpose tools only, plus a table of what was adopted from each reference repo.
 
 - **Discoverability Rules (`skills/rfs-brand/references/discoverability.md`, `BRAND.md` §5, `brand/BRAND-RULES.md`, `templates/repo/SETTINGS-CHECKLIST.md`):** Replaced the "max 6 topics" rule with a topic formula (tools `10–15`, hubs `5–10`, GitHub max `20`: language + platform + domain + audience + honest `<tool>-alternative`, `local-first` on every repo), added a job-first description rule, a manual social-preview requirement, a README keyword rule (category noun + optional fair `Similar to:` bullet, length budget unchanged at 40–60 lines), and a verified awesome-list distribution map.
 - **Live Metadata Audit (`tools/verify-brand.py --repo <path> --github`):** Added warn-only checks for description length, trailing period, README line 1 sync, topic count, `local-first`, homepage URL, and custom social preview via the authenticated `gh` CLI; CI behaviour is unchanged unless `--github` is passed.
