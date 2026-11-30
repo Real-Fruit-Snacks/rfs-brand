@@ -4,12 +4,12 @@ description: Apply and audit the Real-Fruit-Snacks (RFS) Cyclorama Dawn (Steel &
 license: MIT
 metadata:
   author: Real-Fruit-Snacks
-  version: "2.4.1"
+  version: "2.5.0"
   palette: Cyclorama Dawn — Steel & Beacon Orange
   manual: https://real-fruit-snacks.github.io/rfs-brand/
 ---
 
-# RFS Brand Skill — Cyclorama Dawn (v2.4.1)
+# RFS Brand Skill — Cyclorama Dawn (v2.5.0)
 
 Self-contained agent skill for **Real-Fruit-Snacks** (**RFS**) — tagline **Built local-first.**  
 World: **Cyclorama Dawn** · Palette: **Glacial Steel & Maritime Beacon Orange**  
@@ -49,7 +49,7 @@ Read **only** the reference doc(s) matching the current task:
 | Using `--rfs-ease-detent`, 60 icon names & `part-*` verbs, Product Icons & CAD (`rfs-01`–`rfs-06`) | `references/motion-and-icons.md` | Full 60-icon verb table + Product Icon chassis + 6 CAD sheets (`rfs-01`–`rfs-06`) |
 | Creating an app icon, favicons, touch/PWA icons, or a Windows `.ico` | `references/motion-and-icons.md` §5 | Bundled `scripts/make-app-icon.py` (one `64×64` SVG → full multi-surface kit) |
 | Writing READMEs, CLI errors, microcopy, release notes, screenshots | `references/voice-and-docs.md` | 40–60 line `README.md` + `docs/*.md` + redaction rules |
-| Writing repo descriptions, choosing topics, social previews, or listing a tool on awesome-lists | `references/discoverability.md` | Description + topic formulas, `verify-brand.py --github` metadata warnings |
+| Writing repo descriptions, choosing topics, Pages head tags, social previews, launch posts, or listing a tool on awesome-lists | `references/discoverability.md` | Description + topic formulas, Pages SEO head contract, launch checklist, `verify-brand.py --github` metadata warnings |
 | Building Rust, Go, Python, PowerShell, or C# CLIs / Windows apps | `references/cli-tui-native.md` | `NO_COLOR` CLI grammar, exit `0/1/2`, Win32 DWM |
 | Reviewing or auditing any RFS repository before commit/release | `references/audit-rubric.md` | Bundled `scripts/verify-brand.py --repo <path>` |
 

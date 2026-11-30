@@ -1,4 +1,4 @@
-# rfs-brand — Real-Fruit-Snacks Cyclorama Dawn Brand System (v2.4.1)
+# rfs-brand — Real-Fruit-Snacks Cyclorama Dawn Brand System (v2.5.0)
 
 > Authoritative design system, agent skill, drop-in CSS/Tailwind/DTCG/TypeScript tokens, 60-icon Precision Silkscreen library, and deterministic SVG cover/mark generators for Real-Fruit-Snacks (RFS). Tagline: "Built local-first." World: Cyclorama Dawn (Glacial Steel & Maritime Beacon Orange). Modes: LX 263 Beacon Horizon (dark default, `#050507`) and LX 512 Alabaster Day (light opt-in, `#F5F7F9`).
 
@@ -21,7 +21,7 @@
 - [Voice, Copy & Docs Reference](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/references/voice-and-docs.md): Before/After microcopy rewrites, README contract, screenshot/redaction rules.
 - [CLI, TUI & Native Reference](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/references/cli-tui-native.md): `NO_COLOR`, Rust `anstyle`, Go ANSI, Python `rich`, Windows DWM titlebars.
 - [Audit Rubric Reference](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/references/audit-rubric.md): CRITICAL/HIGH/MEDIUM review checklist and `verify-brand.py --repo` CLI usage.
-- [Discoverability Reference](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/references/discoverability.md): Description and topic formulas (tools 10–15 topics, `local-first` everywhere), README keyword rule, manual social-preview upload, curated awesome-list map, and `verify-brand.py --github` metadata warnings.
+- [Discoverability Reference](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/references/discoverability.md): Description and topic formulas (tools 10–15 topics, `local-first` everywhere), README keyword and help/license rules, Pages SEO head contract (title, meta, canonical, JSON-LD, sitemap), manual social-preview upload, launch checklist, curated awesome-list map, and `verify-brand.py --github` metadata warnings.
 
 ## Machine-Readable Tokens & Drop-In Kits
 

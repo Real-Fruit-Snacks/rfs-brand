@@ -109,6 +109,34 @@ def should_skip_file(rel_path: str) -> bool:
     return False
 
 
+def manifest_descriptions(repo_dir: str):
+    """Yield (relative path, description) from package manifests and cover.toml (standard-readme sync rule)."""
+    try:
+        import tomllib
+    except ImportError:  # Python < 3.11
+        tomllib = None
+    for rel in ("Cargo.toml", "app/Cargo.toml", "pyproject.toml", "package.json", "docs/assets/cover.toml"):
+        p = os.path.join(repo_dir, *rel.split("/"))
+        if not os.path.isfile(p):
+            continue
+        try:
+            raw = open(p, encoding="utf-8").read()
+            if rel.endswith("package.json"):
+                desc = json.loads(raw).get("description")
+            elif tomllib is None:
+                continue
+            else:
+                data = tomllib.loads(raw)
+                if rel.endswith("cover.toml"):
+                    desc = data.get("description")
+                else:
+                    desc = (data.get("package") or data.get("project") or {}).get("description")
+        except Exception:
+            continue
+        if desc:
+            yield rel, desc.strip()
+
+
 def github_metadata_check(repo_dir: str, name: str, readme_summary: str, rep: "Reporter"):
     """Warn-only live GitHub metadata audit (description, topics, homepage, social preview)."""
     import subprocess
@@ -209,6 +237,14 @@ def audit_repo(repo_path: str, rep: Reporter, github: bool = False):
         if RX_EMOJI.search(body):
             rep.fail(f"[{name}] README.md contains emoji (forbidden)")
 
+        # README help + license contract (standard-readme, readme-checklist): warn-only
+        if name.lower() not in ORG_HUB_REPOS:
+            headings = re.findall(r"^## (.+?)\s*$", body, re.M)
+            if not headings or headings[-1].lower() not in ("license", "licence"):
+                rep.warn(f"[{name}] README.md: `## License` should be the last section")
+            if "/issues" not in body:
+                rep.warn(f"[{name}] README.md: add an Issues link (where to ask questions and report bugs)")
+
         # Check adaptive cover if cover-dark.svg or cover-light.svg exists
         cover_dark = os.path.join(repo_dir, "docs", "assets", "cover-dark.svg")
         cover_light = os.path.join(repo_dir, "docs", "assets", "cover-light.svg")
@@ -221,6 +257,12 @@ def audit_repo(repo_path: str, rep: Reporter, github: bool = False):
                 rep.ok(f"[{name}] README.md adaptive <picture> cover verified")
     else:
         rep.warn(f"[{name}] README.md not found")
+
+    # 1b. One canonical description (standard-readme): manifests + cover must match README line 1
+    if summary:
+        drift = [f"{rel}={d!r}" for rel, d in manifest_descriptions(repo_dir) if d.rstrip(".") != summary.rstrip(".")]
+        if drift:
+            rep.warn(f"[{name}] description drift vs README line 1 {summary!r}: {'; '.join(drift)}")
 
     # 2. Cover SVG wash & reduced-motion guard
     cover_light = os.path.join(repo_dir, "docs", "assets", "cover-light.svg")
@@ -274,6 +316,38 @@ def audit_repo(repo_path: str, rep: Reporter, github: bool = False):
             hits.append(f"auto 'light dark' color-scheme in {rel} (must default to explicit dark)")
         elif 'name="color-scheme" content="dark"' in html:
             rep.ok(f"[{name}] {rel} sets explicit dark default (LX 263)")
+
+    # 3b. Pages SEO head contract (warn-only): title, meta description, canonical, JSON-LD for tools
+    for rel, html in html_files:
+        head = html.split("</head>", 1)[0]
+        templated = "%SITE_" in head
+        seo = []
+        mt = re.search(r"<title>(.*?)</title>", head, re.S)
+        if not mt:
+            seo.append("missing <title>")
+        md = re.search(r'<meta\s+name="description"\s+content="([^"]*)"', head, re.I)
+        if not md:
+            seo.append("missing meta description")
+        elif not templated and len(md.group(1)) > 160:
+            seo.append(f"meta description is {len(md.group(1))} chars (target <= 160)")
+        if not re.search(r'rel="canonical"', head):
+            seo.append("missing canonical URL")
+        if name.lower() not in ORG_HUB_REPOS and name.lower() not in ("rfs-themes",):
+            if mt and not templated and not mt.group(1).strip().lower().startswith(name.lower()):
+                seo.append(f"<title> should start with the repo name ({name})")
+            ld = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', head, re.S)
+            if not ld:
+                seo.append("missing SoftwareApplication JSON-LD")
+            else:
+                try:
+                    if json.loads(ld.group(1)).get("@type") != "SoftwareApplication":
+                        seo.append("JSON-LD @type is not SoftwareApplication")
+                except ValueError:
+                    seo.append("JSON-LD does not parse")
+        if seo:
+            rep.warn(f"[{name}] {rel} SEO head: {'; '.join(seo)}")
+        else:
+            rep.ok(f"[{name}] {rel} SEO head verified (title, description, canonical{', JSON-LD' if name.lower() not in ORG_HUB_REPOS else ''})")
 
     # 4. Product & Application Icon ownership check ([dwg] rfs-06: standalone tools must not clone RFS mark)
     if name.lower() not in ORG_HUB_REPOS:
