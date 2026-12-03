@@ -2612,6 +2612,24 @@ input[type="range"].rfs-fader::-moz-range-thumb {
   to { opacity: 0.92; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .rfs-skeleton {
+    animation: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .rfs-btn-sm,
+  .rfs-chip,
+  .rfs-segmented > button {
+    min-block-size: 2.35rem;
+  }
+  .rfs-toast-close {
+    min-block-size: 2.25rem;
+    min-inline-size: 2.25rem;
+  }
+}
+
 @media (forced-colors: active) {
   .rfs-btn-horizon,
   .rfs-btn-beacon,
