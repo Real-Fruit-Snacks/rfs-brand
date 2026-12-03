@@ -3942,12 +3942,18 @@ h3 {
 }
 
 .hero-quick-kit .quick-cmd {
-  flex: 1 1 auto;
+  flex: 1 1 16rem;
   min-inline-size: 0;
   font: 500 0.76rem/1.3 var(--rfs-font-mono);
   color: var(--rfs-text);
-  overflow-x: auto;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 40em) {
+  .hero-quick-kit .quick-cmd {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
 }
 
 .hero-quick-kit .quick-jump {
