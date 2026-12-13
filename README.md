@@ -1,30 +1,41 @@
 # rfs-brand
 
-RFS brand system, profile art, and repo templates
+RFS brand manual, artwork and favicon generator
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
-  <img alt="rfs-brand: Cyclorama Dawn Steel and Beacon Orange mark, Big Shoulders Stencil, Albert Sans and Azeret Mono specimens, and core palette swatches" src="docs/assets/cover-light.svg" width="100%">
-</picture>
+<a href="https://real-fruit-snacks.github.io/rfs-brand/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
+    <img alt="Open the RFS brand manual. The Afterglow sun rises over a lake between steel blue mountains." src="docs/assets/cover-light.svg" width="100%">
+  </picture>
+</a>
+
+[Open the manual](https://real-fruit-snacks.github.io/rfs-brand/) · [Make a favicon](https://real-fruit-snacks.github.io/rfs-brand/#favicons) · [Download the release](https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest)
+
+## Start a project
+
+- [Choose a mark](https://real-fruit-snacks.github.io/rfs-brand/#identity) for an RFS page or draw a distinct icon for an app.
+- [Build an icon set](https://real-fruit-snacks.github.io/rfs-brand/#favicons) from a symbol or transparent PNG. Files stay on your device.
+- [Choose a cover](https://real-fruit-snacks.github.io/rfs-brand/#covers) and save it as a README image or a social card.
+- [Try the developer kit](https://real-fruit-snacks.github.io/rfs-brand/#setup) with local fonts, 60 animated icons, components and design tokens.
+
+## Run the manual locally
+
+Download and extract [rfs-brand.zip](https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest/download/rfs-brand.zip) or clone this repository.
+Run this command from the folder containing `docs/`.
 
 ```powershell
-curl.exe -LO https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest/download/rfs-brand.zip
+python -m http.server 8263 --bind 127.0.0.1 --directory docs
 ```
 
-- **Cyclorama Dawn identity:** Matte `#050507` dark default (`LX 263`) and `#F5F7F9` Alabaster Day light mode (`LX 512`) anchored by Glacial Steel and Maritime Beacon Orange.
-- **Drop-in kit (`brand/`):** CSS tokens (`rfs.css`), component kit (`rfs-components.css`), W3C DTCG (`rfs.dtcg.json`), Tailwind v4 (`rfs-tailwind.css`), TypeScript (`rfs-tokens.ts`), 60 monochrome icons (`rfs-icons.svg`), and `BRAND-RULES.md`.
-- **Agent skill & auditor (`skills/rfs-brand/`, `tools/`):** Installable `SKILL.md` (`npx skills add Real-Fruit-Snacks/rfs-brand`), hosted `llms.txt`, deterministic SVG cover/mark generators, and `verify-brand.py --repo <path>`.
-- **Repo templates (`templates/repo/`):** Ultra-minimal README starter, `AGENTS.md`, `cover.toml`, `SECURITY.md`, GitHub templates, and repo settings checklist.
+Open [the local manual](http://127.0.0.1:8263/). Press `/` to search all eight chapters.
 
-## Documentation
+## Reference
 
-- [Living brand manual](https://real-fruit-snacks.github.io/rfs-brand/) · [`llms.txt`](https://real-fruit-snacks.github.io/rfs-brand/llms.txt)
-- [Installable Agent Skill](skills/rfs-brand/SKILL.md)
-- [Authoritative Brand Guide](BRAND.md)
-- [Agent Brand Rules](brand/BRAND-RULES.md)
-- [Kit Downloads, Generators & Repo Setup](docs/USAGE.md)
-- [Design System Spec](docs/DESIGN.md)
+[Setup and generators](docs/USAGE.md) · [Design system](docs/DESIGN.md) · [Brand guide](BRAND.md) · [Agent skill](skills/rfs-brand/SKILL.md) · [Brand rules](brand/BRAND-RULES.md)
+
+See the [changelog](CHANGELOG.md) for migration notes or [report an issue](https://github.com/Real-Fruit-Snacks/rfs-brand/issues).
 
 ## License
 
-Code in `tools/` is MIT. Fonts in `tools/fonts/` (`Big Shoulders Stencil`, `Albert Sans`, and `Azeret Mono`) are SIL OFL 1.1 (`tools/fonts/OFL.txt`). The RFS mark and name are not licensed for reuse.
+The [tools](tools/) use the [MIT license](LICENSE). The three bundled typefaces use the [SIL Open Font License](tools/fonts/OFL.txt).
+The RFS name and mark are reserved for Real-Fruit-Snacks.

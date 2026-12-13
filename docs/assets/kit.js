@@ -1,0 +1,181 @@
+/* Chapter 08 · Local setup, code samples, terminal output and release checks. */
+(() => {
+  "use strict";
+  const { copyButton, codeSample, status } = window.RFSManual;
+  const get = id => document.getElementById(id);
+  const value = name => document.querySelector('[name="' + name + '"]:checked').value;
+  const card = id => get(id).closest(".rfs-code-card");
+  const listen = (id, fn) => {
+    get(id).addEventListener("change", fn);
+    fn();
+  };
+  function mark(output, text, pattern, roles) {
+    const out = document.createDocumentFragment();
+    let i = 0;
+    for (const match of text.matchAll(pattern)) {
+      const span = document.createElement("span");
+      span.className = "rfs-tok-" + roles[match.slice(1).findIndex(group => group !== undefined)];
+      span.textContent = match[0];
+      out.append(text.slice(i, match.index), span);
+      i = match.index + match[0].length;
+    }
+    out.append(text.slice(i));
+    output.replaceChildren(out);
+  }
+  const shell = (el, source) => mark(el, source, /^(\S+)|(-{1,2}[\w-]+)|(\S+)/gm, ["fn", "kw", "str"]);
+  const syntax = (el, source) => mark(el, source,
+    /(^\/\/.*$)|("(?:[^"\\]|\\.)*")|(\b(?:const|function|return|export|true|false|let)\b)|(\b\d+\b)|([\w-]+)(?=\(|\s*=|:)/gm,
+    ["com", "str", "kw", "num", "fn"]);
+  const run = codeSample("kit-run", "local server", "command", shell);
+  const head = codeSample("kit-head", "existing site");
+  run("python -m http.server 8264 --bind 127.0.0.1");
+  head('<meta name="color-scheme" content="dark">\n' +
+    '<link rel="stylesheet" href="assets/rfs.css">\n<link rel="stylesheet" href="assets/rfs-components.css">\n' +
+    '<link rel="stylesheet" href="assets/rfs-fonts.css">\n<script defer src="assets/rfs-motion.js"></script>');
+  for (const code of get("release-cards").querySelectorAll("code")) {
+    const title = card(code.id).querySelector(".rfs-code-head");
+    title.append(copyButton(title.textContent.trim(), () => code.textContent, "command"));
+  }
+  const tasks = {
+    start: {
+      files: ["index.html", "icon.svg", "favicon.ico", "manifest.webmanifest", "assets/", "skills/rfs-brand/", "templates/repo/"],
+      heading: get("kit-heading").textContent, copy: get("kit-copy").textContent, hint: get("kit-hint").textContent,
+    },
+    existing: {
+      files: ["rfs.css", "rfs-components.css", "rfs-motion.js", "rfs-icons.svg", "rfs-fonts.zip"],
+      heading: "Add the local assets",
+      copy: "Put the files under assets/ beside your page. Extract the font ZIP there so the fonts folder sits beside rfs-fonts.css.",
+      hint: "Paste the snippet inside the page head. Load your own stylesheet last.",
+    },
+    tokens: {
+      files: ["rfs.css", "rfs.tokens.json", "rfs.dtcg.json", "rfs-tailwind.css", "rfs-tokens.ts"],
+      heading: "Choose a token format",
+      copy: "Use CSS variables on the web, JSON for a build script or DTCG for a design tool. The TypeScript export contains typed values.",
+      hint: "For Tailwind v4, import Tailwind and rfs.css before rfs-tailwind.css.",
+    },
+  };
+  listen("setup", () => {
+    const mode = value("kit-task");
+    const task = tasks[mode];
+    get("kit-heading").textContent = task.heading;
+    get("kit-copy").textContent = task.copy;
+    get("kit-hint").textContent = task.hint;
+    get("kit-start-links").hidden = mode !== "start";
+    get("kit-filename").textContent = mode === "start" ? "rfs-developer.zip" : "Download files";
+    get("kit-tree").replaceChildren(...task.files.map(file => {
+      const row = document.createElement(mode === "start" ? "span" : "a");
+      if (mode !== "start") {
+        row.href = "assets/" + file;
+        row.download = file;
+      }
+      const icon = get("setup").querySelector("svg").cloneNode(true);
+      if (mode === "start") icon.querySelector("use").setAttribute("href","assets/rfs-icons.svg#rfs-i-" + (file.endsWith("/") ? "folder" : "file"));
+      row.append(icon, file);
+      return row;
+    }));
+    card("kit-run").hidden = mode !== "start";
+    card("kit-head").hidden = mode !== "existing";
+  });
+
+  const live = get("syntax-live");
+  const mermaid = ["cmd-mermaid","cmd-mermaid-light"].map(id => codeSample(id, "diagram", "Mermaid", (el, text) =>
+    mark(el, text, /(^---$)|("[^"]*")|(\b(?:flowchart|LR|base|style)\b)|([\w-]+)(?=:)/gm, ["com","str","kw","fn"])));
+  const source = '// Export a still cover\nexport function cover(theme = "dark") {\n  const width = 1200\n  return { theme, width, animated: false }\n}';
+  const diff = '  export function cover(theme = "dark") {\n-   const width = 1200\n+   const width = 1280\n    return { theme, width, animated: false }\n  }';
+  get("syntax-copy").append(copyButton("code example", () => live.textContent, "source", get("syntax")));
+  listen("syntax", () => {
+    const theme = value("syntax-theme");
+    const mode = value("syntax-type");
+    const diagram = mode === "mermaid";
+    const preview = get("syntax-preview");
+    const css = getComputedStyle(document.documentElement);
+    const color = role => css.getPropertyValue("--rfs-" + role + "-" + theme).trim();
+    for (const role of ["bg","surface","code-bg","text","steel-ink","beacon-ink","mute","signal","fault","accent","line"]) {
+      preview.style.setProperty("--rfs-" + role, color(role));
+    }
+    preview.dataset.tone = theme;
+    get("syntax-card").hidden = get("syntax-copy").hidden = diagram;
+    get("syntax-flow").toggleAttribute("hidden", !diagram);
+    get("syntax-label").textContent = "[" + mode + "]";
+    card("cmd-mermaid").hidden = !diagram || theme !== "dark";
+    card("cmd-mermaid-light").hidden = !diagram || theme === "dark";
+    if (diagram) {
+      mermaid[theme === "dark" ? 0 : 1]([
+        "---", "config:", "  theme: base", "  themeVariables:",
+        '    background: "' + color("bg") + '"', '    primaryColor: "' + color("surface") + '"',
+        '    primaryTextColor: "' + color("text") + '"', '    lineColor: "' + color("steel-ink") + '"',
+        "---", "flowchart LR", "  A[Settings] --> B[Render] --> C[Artwork]",
+        "  style A stroke:" + color("steel-ink"), "  style B stroke:" + color("beacon-ink"), "  style C stroke:" + color("signal"),
+      ].join("\n"));
+    } else if (mode === "js") syntax(live, source);
+    else mark(live, diff, /^(-.*$)|^(\+.*$)/gm, ["del", "add"]);
+    const keys = diagram ? [["Input","steel-ink"],["Action","beacon-ink"],["Result","signal"]]
+      : mode === "js" ? [["Keyword","syn-kw"],["Function","syn-fn"],["String","syn-str"],["Number","syn-num"],["Comment","syn-com"]]
+      : [["Added","syn-add"],["Removed","syn-del"]];
+    get("syntax-key").replaceChildren(...keys.map(([label, role]) => {
+      const entry = document.createElement("span");
+      const token = "--rfs-" + role;
+      entry.style.color = "var(" + token + ")";
+      entry.textContent = label + " · " + token;
+      return entry;
+    }));
+    get("syntax-note").textContent = diagram ? "Keep the theme settings above the flowchart." :
+      mode === "js" ? "Copy the JavaScript without the highlighting markup." : "Keep the + and − signs so changes remain visible in plain text.";
+  });
+
+  const toml = codeSample("cmd-term-toml", "terminal cover", "TOML", syntax);
+  const transcripts = [
+    ["$ render cover.toml", "[i] Reading cover.toml", "[ok] Saved cover-dark.png", "[ok] Saved cover-light.png"],
+    ["$ render cover.toml", "[i] Reading cover.toml", "[!] Output folder is read-only", "[x] Choose a writable folder and run again."],
+    ["$ render", "[x] Missing configuration file", "[i] Usage: render <file.toml>"],
+  ];
+  const output = get("cli-log");
+  card("cli-log").querySelector(".rfs-code-head").append(copyButton("terminal transcript", () => output.textContent, "text", get("terminal")));
+  listen("terminal", () => {
+    const mode = value("output-mode");
+    const exit = Number(get("output-case").value);
+    const lines = transcripts[exit];
+    const text = lines.join("\n");
+    get("cli-mode-badge").textContent = {tty:"24-bit color",plain:"NO_COLOR=1",pipe:"Piped"}[mode];
+    get("cli-live-demo").dataset.nocolor = String(mode !== "tty");
+    get("cli-env-meta").textContent = mode === "pipe" ? "stdout · non-interactive" : "stdout · interactive";
+    status(get("cli-result"), exit ? "x" : "ok", "Exit " + exit);
+    if (mode === "tty") mark(output, text, /^(\$)|(\[i\])|(\[ok\])|(\[!\])|(\[x\])/gm, ["fn","kw","add","str","del"]);
+    else output.textContent = text;
+    toml('[panel]\nkind = "terminal"\ntitle = "shell"\nlines = [\n  ' + lines.map(line => JSON.stringify(line)).join(",\n  ") + "\n]");
+  });
+
+  const checks = Array.from(get("kit-checks").querySelectorAll("input"));
+  listen("kit-checks", () => {
+    const n = checks.filter(el => el.checked).length;
+    status(get("kit-count"), n === checks.length ? "ok" : "i", n + " of " + checks.length + " reviewed");
+  });
+  const audit = codeSample("cmd-audit", "brand audit", "command", shell);
+  const folder = get("audit-name");
+  const hint = get("audit-hint").textContent;
+  function prepare() {
+    const valid = folder.validity.valid;
+    get("audit-hint").textContent = valid ? hint : "[x] Use lowercase letters, numbers and single hyphens between words.";
+    folder.setAttribute("aria-invalid", String(!valid));
+    card("cmd-audit").hidden = !valid;
+    if (valid) audit("python skills/rfs-brand/scripts/verify-brand.py --repo ../" + folder.value + (get("audit-json").checked ? " --json" : ""));
+  }
+  get("templates").addEventListener("input", prepare);
+  prepare();
+  codeSample("cmd-skill", "published brand skill", "command", shell)("npx skills add Real-Fruit-Snacks/rfs-brand");
+  const rules = codeSample("cmd-brand-rules", "brand rules", "Markdown", (el, text) =>
+    mark(el, text, /^(#+ .+)$|(\x60[^\x60\n]+\x60)|(\*\*.+?\*\*)/gm, ["kw","str","fn"]));
+  const ruleCard = card("cmd-brand-rules");
+  ruleCard.hidden = true;
+  ruleCard.closest("details").addEventListener("toggle", async event => {
+    if (!event.currentTarget.open || !ruleCard.hidden) return;
+    try {
+      const response = await fetch("assets/BRAND-RULES.md");
+      if (!response.ok) throw new Error();
+      rules(await response.text());
+      ruleCard.hidden = false;
+    } catch {
+      ruleCard.previousElementSibling.textContent = "[x] Cannot display the rules here. Use Brand rules · MD above.";
+    }
+  });
+})();

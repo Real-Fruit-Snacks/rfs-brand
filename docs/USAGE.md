@@ -6,11 +6,11 @@ Complete download links, repository layout, asset regeneration commands, and new
 
 | Path | What it is | Who reads it |
 |---|---|---|
-| [`assets/`](../assets/) | Canonical banners, lockups, and marks | Profile README, external docs |
+| [`assets/`](../assets/) | Landscape artwork, banners, lockups, and marks | Profile README, external docs |
 | [`brand/`](../brand/) | Full asset kit — marks, lockups, social previews, web icons, CSS/DTCG/Tailwind/TS/JSON tokens, component stylesheet, and `BRAND-RULES.md` | Any repo or site in the org |
-| [`skills/rfs-brand/`](../skills/rfs-brand/) | Installable `agentskills.io` skill (`SKILL.md` + 5 progressive-disclosure `references/`) | Claude Code, Codex, Cursor, Antigravity |
+| [`skills/rfs-brand/`](../skills/rfs-brand/) | Installable `agentskills.io` skill (`SKILL.md` + 7 progressive-disclosure `references/`) | Claude Code, Codex, Cursor, Antigravity |
 | [`templates/repo/`](../templates/repo/) | Ultra-minimal README template, `AGENTS.md`, `cover.toml` starter, `SECURITY.md`, GitHub templates, and settings checklist | Starting or updating a repository |
-| [`tools/`](../tools/) | `make-marks.py`, `make-icons.py`, `make-cover.py`, `make-org-art.py`, `make-avatar.py`, `make-tokens.py`, `make-app-icon.py`, and `verify-brand.py` | Regenerating and verifying all vector, icon, token, and raster brand art |
+| [`tools/`](../tools/) | `make-marks.py`, `make-icons.py`, `make-cover.py`, `make-org-art.py`, `make-afterglow.py`, `make-avatar.py`, `make-tokens.py`, `make-app-icon.py`, and `verify-brand.py` | Regenerating and verifying all vector, icon, token, and raster brand art |
 | [`BRAND.md`](../BRAND.md) | Authoritative guide: color, typography, mark, principles, covers, motion, data viz, and README/docs rules | Anyone touching the brand |
 
 ## Release Downloads
@@ -20,6 +20,9 @@ Each GitHub release ships the full kit zip alongside the standalone CSS, DTCG/Ta
 | File | Link |
 |---|---|
 | Full brand kit | https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest/download/rfs-brand.zip |
+| Developer starter | [rfs-developer.zip](assets/rfs-developer.zip) |
+| Artwork and cover files | [rfs-artwork.zip](assets/rfs-artwork.zip) |
+| Icon drawings and motion examples | [rfs-icons.zip](assets/rfs-icons.zip) |
 | CSS variables | https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest/download/rfs.css |
 | Component kit CSS | https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest/download/rfs-components.css |
 | Motion controller JS | https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-motion.js |
@@ -36,18 +39,122 @@ curl.exe -LO https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest/down
 npx skills add Real-Fruit-Snacks/rfs-brand
 ```
 
+## Preview and download artwork
+
+From a checkout, run `python -m http.server 8263 --bind 127.0.0.1 --directory docs` and open [the manual](http://127.0.0.1:8263/). The local server lets the browser load the SVG sprite. Press `/` to search, use the arrow keys to select a section, and press Enter to jump to it. Escape closes search.
+
+[Chapter 01](index.html#identity) previews the Sunrise mark. Choose a variant and a background to download the SVG or PNG. The [Sunrise ZIP](assets/identity/rfs-sunrise.zip) contains all six variants for both backgrounds in both formats. The preview grid stays out of the exported artwork.
+
+[Lockups & spacing](index.html#lockup) shows the logo in a header, on a cover, or in a profile. Enter a width from 32 to 480 px. The diagram shows the actual size when the full range fits. On smaller screens it displays a fixed scale for the selected layout, so doubling the width doubles the size on screen. The example shows the logo on an 800 px header or cover, or a 1024 px profile. Clear space rounds up to whole pixels. The SVG download contains the source artwork without guides or padding.
+
+[App icons & favicons](index.html#app-icons) shows eight example symbols. Switch between dark and light, toggle the 44 × 44 drawing guide, and compare the exported PNGs at 16, 32, and 48 px. Pin the tabs to compare silhouettes without titles. Construction separates the layers. Install shows files and links for the current theme. Open in generator transfers the product and theme to the local exporter.
+
+[Voice & examples](index.html#voice) compares six messages with their rewrites. Select a context and choose **Copy example** to copy the RFS version. **Check a draft** looks for common vague or promotional phrases, emoji, and exclamation marks. The check runs in your browser. The manual never sends or stores your draft. Review the facts and tone yourself.
+
+[Naming rules](index.html#naming) checks a proposed repository name and description locally. Edit either field to update the preview and copy the repository path or the matching Markdown, TOML, and JSON snippets. Merge the fields into your existing files. The preview illustrates how the text reads with RFS artwork. It does not check GitHub availability or render the final repository cover.
+
+[Color palette](index.html#palette) compares all 27 color tokens across dark and light themes. Search by name, use, or hex. Select a token name to copy a CSS reference such as `var(--rfs-steel-ink)`. Select a swatch to copy the value. The divider uses transparency in CSS and solid colors in JSON. Download [both files together](assets/rfs-tokens.zip) or open [rfs.css](assets/rfs.css) and [rfs.tokens.json](assets/rfs.tokens.json) individually. Running `python tools/make-tokens.py` rebuilds the ZIP.
+
+[WCAG contrast matrix](index.html#contrast) compares the same pair in dark and light mode. Choose a use and a surface, then select a row or step through the pairs with the arrows. Button labels use the fill for each state. Copy CSS gives you the two color declarations for the selection. Check both results before using them.
+
+Export CSV saves all 222 checks. Grades use the unrounded ratio. For the translucent divider, the export shows the resulting color over each surface. The fixed Steel and Beacon colors and the divider are included to show where they fall short. Use the ink tokens for text and `--rfs-line-strong` for control borders.
+
+[Data visualization](index.html#dataviz) uses seven days of sample file counts. Lines shows the week, Bars compares the six counts for a day, and Table shows the underlying numbers. “Last week” is the number of files imported on the same weekday one week earlier.
+
+Select Dark or Light to preview a chart without changing the rest of the manual. Grayscale lets you check the markers and labels. Chart SVG exports the current plot at 1,000 pixels wide, including the selected theme and grayscale setting. Data CSV always includes the full week. The series swatches copy the original CSS references and theme colors, even during a grayscale check.
+
+[Lighting cues](index.html#cyclorama) previews six backgrounds. Select a cue below the preview or use the arrow keys to move between cues. **Cover** shows the cue with the RFS landscape and title. **Gradient** shows the background alone. Changing a cue keeps the rest of the manual in its current theme.
+
+Select a stop to copy its hex value or **Copy CSS** for the selected `background-image` declaration. **All cues · CSS** downloads six classes in `rfs-lighting-cues.css`. Load the stylesheet and use a class such as `rfs-lx-263` on a cover or header. Both exports contain only gradients. All six use a 125° angle and Oklab interpolation. The middle stop position is shown with each cue.
+
+[Type specimens](index.html#type-specimen) shows one phrase in seven styles. Leave **Sample text** empty to see the original examples. The displayed sizes are CSS pixels at the current window width. **Copy CSS** keeps the responsive sizing for Display and Headline and includes the full font stack for each style.
+
+Extract [Fonts · ZIP](assets/rfs-fonts.zip) with the `fonts` folder next to `rfs-fonts.css`. Load that stylesheet before applying the copied declarations. The archive includes the Latin and Latin Extended WOFF2 files for all three families and their license.
+
+[Spacing & radii](index.html#spacing) shows the nine steps from 4 to 96 CSS pixels. Choose a step with the pointer or arrow keys. **Guides** toggles the grid and measurement without moving the cards. Each card downloads the landscape it shows. **Copy CSS** gives you a `gap` declaration for a grid or flex container with the exact pixel value as a fallback.
+
+Copy a corner radius below the preview for badges (4 px), controls (6 px), panels (10 px), or a square RFS tile (21.875% of its width). The [token download](assets/rfs-tokens.zip) includes the CSS and JSON files.
+
+[Highlights & underlines](index.html#highlights) previews six inline styles. Edit the sample words or choose a section for a link. Each style keeps its edits until you reload the page. **Select text** shows the browser’s selection color. **Copy HTML** copies just the styled element. Link examples point to sections in this manual, so change the destination when using them elsewhere.
+
+Expand **View badge and callout HTML** to copy the five badges and four messages together. The two dividers and the quotation have individual copy buttons. Extract [Text styles · ZIP](assets/rfs-text-styles.zip), keep the `fonts` folder beside the stylesheets, and load `rfs.css`, `rfs-components.css`, then `rfs-fonts.css`. Running `python tools/make-tokens.py` rebuilds the token, font, and text style downloads.
+
+[24×24 icon grid](index.html#icon-grid-blueprint) shows how each of the 60 RFS icons is drawn. Choose **Grid** to inspect the stroke and two-unit margin. **Keylines** shows the center of each stroke in orange against circular, square, and rectangular guides.
+
+In **Tap target**, select a 16, 20, 24, or 32 px sample to see how it fits inside a 44 px button. The drawing is enlarged. The four samples are actual size. **Drawing · SVG** saves the selected view with its guides and current theme colors. For the icon alone, use the [icon browser](index.html#icon-browser).
+
+In the [icon browser](index.html#icon-browser), search by name or tag and filter by category. Select a tile or use the arrow keys to play its motion at actual size and at 4×. **Play motion** repeats it. **Play page** runs the visible icons in sequence. **0.25×** slows both previews and updates the duration shown below the icon.
+
+**Copy SVG** and **Save SVG** give you the same static drawing at the selected size and color in the current theme. **Copy HTML** uses the kit’s theme-aware classes. Choose **Sprite** to reference the sprite file or **Motion button** for a working button with inline paths. Horizon includes its gradient inline. Set the button’s accessible label to describe its action when you use it in a product.
+
+Open the [motion sheet](assets/icon-motion.html) to try all 60 icons. For an offline copy, extract the [icon kit](assets/rfs-icons.zip) and open `icon-motion.html` in the extracted folder. **Play all** runs each row in order. Try the lock twice, the faders three times, or the settings gear six times to see a complete cycle.
+
+Use the SVG files in `icons/` for still artwork. For interactive controls, load `rfs.css` before `rfs-components.css` and include `rfs-motion.js`. Copy the button example with its inline paths. The sprite works for static examples. With reduced motion enabled, state changes are immediate and the sequence controls are hidden.
+
+Edit the drawings in `tools/make-icons.py` and the timing in `brand/tokens/rfs-motion.js`. Run `python tools/make-icons.py`, then `python tools/make-tokens.py` to rebuild the manual and kit. Run `python tools/verify-brand.py` to compare the generated files.
+
+[Controls & radios](index.html#controls) lets you try seven types of control. **Copy HTML** includes the selected style, value and disabled state. Extract the [controls kit](assets/rfs-controls.zip) beside your page, load `rfs.css`, `rfs-components.css` and `rfs-fonts.css` in order, then load `rfs-motion.js` with `defer`. Serve the directory locally so the SVG sprite can load.
+
+The examples export the controls. Your app supplies the preview content and handles actions such as filtering results on `change`, confirming a download on `rfs:armed-confirm`, or reading a dialog’s return value on `close`. The removal example hides only the temporary sample.
+
+[Progress indicators](index.html#loaders) compares the same export on three native progress elements and a 20-cell ladder. Run the demo, pause it or move the slider. Choose **Unknown** to omit the numeric value. Select an indicator to copy the corresponding HTML.
+
+[App shell](index.html#app-primitives) demonstrates a fixed header and scrollable file list. Switch to the 375 px preview or expose the touch targets. The links download real artwork. The example in the manual is contained inside a panel. Apply the copied shell to the body of a full page.
+
+[Dialogs & states](index.html#dialogs) uses a temporary row for destructive actions. The status buttons show sample notifications. The Actions menu copies the repository URL or downloads the cover. **Retry preview** loads local artwork. The HTML examples show structure. Connect the actions and notification timing to your own app.
+
+[Easing curves](index.html#easing) samples the browser’s actual CSS easing functions, including the detent’s overshoot. Drag the time control to compare positions. [Duration](index.html#durations) compares five durations with a shared clock. The tile tracks elapsed time along the selected bar. The CSS example pairs that duration with the chosen easing curve. Copy the transition and change the selector and property for your interface. Quarter speed applies only to playback.
+
+[Motion patterns](index.html#patterns) groups 12 examples by use. Select a scene, pause it or drag the playhead. The theme change stays inside the preview. With reduced motion, you can still inspect the graph and copy CSS.
+
+[From a cover to a tab](index.html#afterglow) compares a named social card, the RFS profile picture and the simplified 16 px valley. Change the artwork theme above the examples to see all three in the same light.
+
+[Landscape & banners](index.html#assets) previews the still banner, one-time sunrise and Afterglow landscape. Its dark and light controls change the artwork separately from the manual. Afterglow starts still. Select Play to run its 18-second loop.
+
+[Download artwork](index.html#art-downloads) offers both themes for each asset. The landscape SVG has no lettering. The banner SVG spells out Real-Fruit-Snacks beside the valley. Choose the static PNGs for profile headers and link previews. [All artwork](assets/rfs-artwork.zip) includes both themes, Afterglow, cover files and source configurations. Run `python tools/make-art-kit.py` after generating the core artwork to rebuild the four sample sets and the ZIP.
+
+[Repository covers](index.html#covers) compares Afterglow, Flow, Terminal, Orbit and Contour designs for README, still and social exports. Show guides outlines the title column and the social crop. The cover generator loads make-afterglow.py from the same tools folder for Flow, Terminal, Orbit and Contour. **400 px preview** caps the displayed width and reports the measured size. Downloads keep their original dimensions.
+
+[Downloads & setup](index.html#setup) includes the [local developer kit](assets/rfs-developer.zip). [Preview Theme check](starter.html) in dark or light mode and choose **Check files** to test the two Afterglow stills, the stylesheets and the icon sprite. To run the same example locally, extract the kit, open a terminal in the folder containing `index.html`, run `python -m http.server 8264 --bind 127.0.0.1` and visit http://127.0.0.1:8264/. Replace the sample title, then extract the [favicon generator](index.html#favicons) ZIP beside `index.html` to replace the example artwork and manifest. For an existing page, switch to **Existing site** and use the supplied head snippet. Published release commands are separate.
+
+[Syntax & Mermaid](index.html#syntax) lets you compare code, a diff or the diagram in either theme. Copy the Mermaid source including its theme settings. The manual uses a local diagram and ships no Mermaid runtime.
+
+[Terminal & NO_COLOR](index.html#terminal) shows success, runtime and usage transcripts with or without color. Copy the plain output or expand the TOML example for a cover panel. The four native examples show color constants.
+
+[Templates & audit](index.html#standards) has a temporary checklist and an editable verifier command. Extract the developer kit beside the target repository. Run `python skills/rfs-brand/scripts/verify-brand.py --repo ../my-tool` from the extracted kit after replacing my-tool with the target folder. Add `--json` to capture a machine-readable result.
+
+## Favicons
+
+Use the [favicon generator](index.html#favicons) for a product. Start from a product drawing, choose a library symbol or open a transparent PNG, enter the app name, and check the 16 px preview. The browser builds the download locally. Keep each product’s own silhouette so its tab is recognizable alongside the other apps.
+
+For an organization site, use the [Sunrise web icons](assets/rfs-favicons.zip). The manual uses this set. Keep each site's manifest name, start URL, scope, and other app settings when replacing its icons. Check the tab, home screen, and maskable preview before release. The bundle contains a sample head fragment for relative URLs.
+
+The mark generator also runs `tools/make-favicons.py` to update `brand/web/`, `docs/assets/`, and the web icon ZIP. Run `python tools/make-tokens.py` last to include the updated SVG in the standalone icon browser.
+
 ## Regenerating Assets
+
+Run `python tools/check-manual.py` after changes to check the outline, numbering, local links, icon files, and ZIP contents. It uses the standard library and works offline.
+
+Edit the Sunrise geometry in `tools/make-identity.py`. Run `python tools/make-marks.py` to build the preview files, logo ZIP, marks, lockups and web icons from the same drawings. Run `python tools/make-avatar.py` before `python tools/make-art-kit.py` to include the updated profile images.
+
+Run `python tools/make-product-examples.py` after editing `#product-symbols` in `docs/index.html` or its `data-dark` and `data-light` palettes. It runs the existing `tools/make-app-icon.py` for each example in both themes and writes only to `docs/assets/identity/products/`.
+
+Edit `tools/make-afterglow.py` to change the lake, sun and ridges. Run it to build both 1600 × 800 stills and the ambient SVGs. Run `python tools/make-org-art.py` to compose the centered landscapes, banners, social cards and the two cover drawings from that same geometry. The lighting previews and fader use the same Afterglow stills. The plain Gradient view isolates the CSS stops. Keep `cover-art.svg` and `cover-art-light.svg` beside `cover.toml` and run `python tools/make-cover.py docs/assets/cover.toml` for the README and social preview.
 
 All scripts use Python 3.11+, `fonttools`, `brotli`, `resvg-py`, and `pillow`. Every SVG outlines its glyphs from the self-hosted `.woff2` variable fonts in `tools/fonts/`, so assets render identically on GitHub, browsers, and image viewers with zero font dependencies.
 
 ```powershell
 python -m pip install fonttools brotli resvg-py pillow
 python tools/make-marks.py
+python tools/make-product-examples.py
 python tools/make-icons.py
 python tools/make-avatar.py
 python tools/make-org-art.py
 python tools/make-cover.py docs/assets/cover.toml
+python tools/make-afterglow.py
+python tools/make-art-kit.py
 python tools/make-tokens.py
+python tools/check-manual.py
 python tools/verify-brand.py
 python tools/verify-brand.py --repo ../<target-repo> --json
 ```

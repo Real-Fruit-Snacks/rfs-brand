@@ -1,1 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><path class="rfs-p rfs-p-folder" d="M3.5 5.5h6l2 2.5h9v11h-17V5.5z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><path class="rfs-p rfs-p-tab" d="M3 17.5V5H10L12.5 7.5H20.5V11"/><path class="rfs-p rfs-p-folder rfs-p-accent" d="M3 11H21V17L18.5 19.5H5.5L3 17Z"/></svg>

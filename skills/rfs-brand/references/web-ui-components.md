@@ -97,14 +97,17 @@ Load `<script src="assets/rfs-motion.js"></script>` to auto-wire jumping radios,
 
 <!-- Opt-in click motion on any of the 60 RFS Silkscreen icons (calm by default) -->
 <button class="rfs-btn rfs-btn-outline rfs-icon-live" type="button" data-rfs-motion="part-lid" data-rfs-icon-click>
-  <svg class="rfs-icon" viewBox="0 0 24 24" aria-hidden="true"><!-- brand/icons/trash.svg inner --></svg>
+  <svg class="rfs-icon rfs-icon-text" viewBox="0 0 24 24" aria-hidden="true">
+    <g class="rfs-p rfs-p-lid rfs-p-accent"><path d="M3.5 6.5H20.5M9 6.5V3.5H15V6.5"/></g>
+    <g class="rfs-p rfs-p-bin"><path d="M5.5 7V18L8 20.5H16L18.5 18V7"/><path d="M10 11V16M14 11V16"/></g>
+  </svg>
   <span>Delete</span>
 </button>
 ```
 
 ## 3. Data Visualization Palette (`--rfs-viz-1` through `--rfs-viz-6`)
 
-Use the 6 ordered categorical series from `rfs.css` / `rfs.tokens.json`. Every series passes WCAG AA (>= 5.8:1) in both Dark (`LX 263`) and Light (`LX 512`):
+Use the six ordered colors from `rfs.css` or `rfs.tokens.json`. Each reaches at least 5.8:1 against `--rfs-surface` in both themes. Check contrast again on other backgrounds.
 
 | Series | Token | Dark (`LX 263`) | Light (`LX 512`) | Recommended Role |
 |---|---|---|---|---|

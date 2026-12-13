@@ -1,0 +1,5 @@
+name = "rfs-brand"
+description = "Build a color system from one palette"
+
+[panel]
+kind = "contour"

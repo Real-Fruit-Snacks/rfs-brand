@@ -4,12 +4,12 @@ description: Apply and audit the Real-Fruit-Snacks (RFS) Cyclorama Dawn (Steel &
 license: MIT
 metadata:
   author: Real-Fruit-Snacks
-  version: "2.5.0"
+  version: "3.0.0"
   palette: Cyclorama Dawn — Steel & Beacon Orange
   manual: https://real-fruit-snacks.github.io/rfs-brand/
 ---
 
-# RFS Brand Skill — Cyclorama Dawn (v2.5.0)
+# RFS Brand Skill — Cyclorama Dawn (v3.0.0)
 
 Self-contained agent skill for **Real-Fruit-Snacks** (**RFS**) — tagline **Built local-first.**  
 World: **Cyclorama Dawn** · Palette: **Glacial Steel & Maritime Beacon Orange**  
@@ -36,7 +36,7 @@ Modes: **Beacon Horizon (`LX 263`, dark default)** · **Alabaster Day (`LX 512`,
    - 60 Precision Silkscreen icons (`24×24`, `1.75px` `square`/`miter`, `>= 44×44px` tap targets, opt-in `.rfs-icon-live` + bespoke `part-*` motion verbs)—zero emoji or third-party rounded icon packs.
    - 4 upgraded loaders (`.rfs-progress-dmx-shell`, `.rfs-progress`, `.rfs-led-ladder`, `.rfs-progress-ring` with `background-image:` so `border-area` stays hollow).
 5. **App-Shell Scrollbars & Zero Native Popups:** Isolate top headers in `.rfs-shell` -> `.rfs-shell-header` above `.rfs-scroll-region`. Strictly forbid `window.alert()`, `window.confirm()`, and `window.prompt()`; destructive actions MUST open `<dialog class="rfs-dialog is-destructive">` naming the target, `autofocus` on **Cancel**, and `.rfs-btn-fault` confirm.
-6. **Product Icons, CAD Geometry (`[dwg] rfs-01`–`rfs-06`) & Minimal README:** Reserve the `RFS` monogram (`rfs-01`, with internal horizon bar) strictly for org hubs; every standalone app, web tool, tray utility, or extension MUST ship its own distinctive **Product Icon (`rfs-06`)** on the shared `64×64u rx 14` Cyclorama Dawn chassis (1 bold bespoke silhouette filling the centered `44×44u` slot, **omitting the bottom bar** so rising wash carries family DNA and `16px` favicons stay sharp)—never clone `[RFS] + <NAME>` in headers or favicons. Never stretch or hand-edit org marks (`14u` clear space; `405×64u` lockup collapses `< 160px`; `1200×560` / `1280×640` covers use `0.32` light wash). Keep `README.md` at 40–60 lines with a `<= 60`-char no-period summary and adaptive `<picture>` covers; put full docs in `docs/*.md` (never GitHub Wiki).
+6. **Product Icons, CAD Geometry (`[dwg] rfs-01`–`rfs-06`) & Minimal README:** Reserve the `RFS` monogram (`rfs-01`, Sunrise with segmented baseline) strictly for org hubs; every standalone app, web tool, tray utility, or extension MUST ship its own distinctive **Product Icon (`rfs-06`)** on the shared `64×64u rx 14` Cyclorama Dawn chassis (1 bold bespoke silhouette filling the centered `44×44u` slot, **omitting the bottom bar** so rising wash carries family DNA and `16px` favicons stay sharp)—never clone `[RFS] + <NAME>` in headers or favicons. Never stretch or hand-edit org marks (`14u` clear space; `400×64u` lockup collapses `< 160px`; `1200×560` / `1280×640` covers use `0.32` light wash). Keep `README.md` at 40–60 lines with a `<= 60`-char no-period summary and adaptive `<picture>` covers; put full docs in `docs/*.md` (never GitHub Wiki).
 
 ## Progressive Disclosure Routing
 

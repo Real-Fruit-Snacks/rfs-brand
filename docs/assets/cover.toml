@@ -1,8 +1,10 @@
 # Cover + social preview for rfs-brand. Regenerate from the repo root:
 #   python3 tools/make-cover.py docs/assets/cover.toml
 name        = "rfs-brand"
-description = "RFS brand system, profile art, and repo templates"
+description = "RFS brand manual, artwork and favicon generator"
 
 [panel]
 kind = "art"
 file = "cover-art.svg"
+file_light = "cover-art-light.svg"
+bleed = true

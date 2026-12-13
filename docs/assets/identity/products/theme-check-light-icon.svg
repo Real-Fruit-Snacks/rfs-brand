@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="theme-check">
+  <defs>
+    <linearGradient id="app-ico-cyc-rise" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#FFFFFF" />
+      <stop offset=".52" stop-color="#FFFFFF" />
+      <stop offset="1" stop-color="#82BCD9" stop-opacity=".24" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#FFFFFF" />
+  <rect width="64" height="64" rx="14" fill="url(#app-ico-cyc-rise)" opacity=".72" />
+  <rect x=".625" y=".625" width="62.75" height="62.75" rx="13.375" fill="none" stroke="#BDC9D3" stroke-width="1.25" />
+  <g id="app-sym-theme-check">
+    <path fill="#23628C" d="M30 10.1a22 22 0 0 0 0 43.8Z" />
+    <path fill="#82BCD9" d="M11.2 39 30 20v33.9A22 22 0 0 1 11.2 39Z" />
+    <path fill="#CA4812" d="M34 10.1a22 22 0 0 1 0 43.8Z" />
+    <path fill="#FFFFFF" d="M12 32l11-11 6 6 13-13 11 11-24 24Z" />
+    <path fill="#0D1823" d="m18 32 5-5 6 6 13-13 5 5-18 18Z" />
+  </g>
+</svg>

@@ -23,7 +23,9 @@ Load `<script src="assets/rfs-motion.js"></script>` (zero dependencies) to auto-
 - `[data-rfs-arm]` — two-stage destructive confirmation latch (`idle` -> `armed` -> `done`, auto-disarms after 3s).
 - `[data-rfs-led-ladder]` — 20-cell hardware Patch-Bay LED progress bar (`window.RFS.setLadder(el, pct | null)`).
 - `progress.rfs-progress-ring` — hollow conic ring via `background-clip: border-area`. **Gotcha:** always override indeterminate/100% fills with `background-image:` (never `background:` shorthand, which resets `background-clip` and fills the center solid).
-- `[data-rfs-icon-click]` — triggers zero-reflow `.is-anim-a` / `.is-anim-b` part-level animations (plus stateful toggle/ratchet for `part-shackle`, `part-faders`, `part-ratchet`, `part-copy`).
+- `[data-rfs-icon-click]` runs the inline SVG parts with the Web Animations API. The lock toggles, the faders cycle through three positions, and the gear turns one tooth per press. Copy briefly shows a check. These states still work with reduced motion.
+
+Use the icon browser’s **Motion button** HTML or insert `innerLive` from `icons.json`, falling back to `inner`. A sprite reference cannot expose the individual moving parts. For programmatic previews, `RFS.getIconMotion(host)` returns the label and duration in milliseconds. Use `RFS.triggerIconMotion(host)` to play and `RFS.stopIconMotion(host, true)` to return to the starting position.
 
 ## 3. Canonical 60-Icon Library & Bespoke `part-*` Verbs
 
@@ -117,22 +119,22 @@ Every icon lives in `rfs-icons.svg` (`#rfs-i-<name>`) and `brand/icons/<name>.sv
 
 | Sheet | Subject | Locked Dimensions | Clear Space / Safe Rule |
 |---|---|---|---|
-| **`[dwg] rfs-01`** | Monogram Tile | `64×64u`, `rx 14` (`21.9%`), `14.9u` V / `9.82u` H symmetry, `3.8u` Horizon bar | `>= 14u` (`1×rx`) all 4 sides; org hubs only; zero stretch or outer glow |
-| **`[dwg] rfs-02`** | Horizontal Lockup | `405×64u` (`6.33:1`), `64u` tile + `18u` gap + `312.6u` Stencil wordmark & `3u` rule | `>= 16u` (`0.25×H`) perimeter; `< 160px` width -> collapse to `rfs-01` tile |
+| **`[dwg] rfs-01`** | Sunrise tile | 64 × 64 units, radius 14, 22-unit lettering above a segmented baseline | Leave 14 units clear on each side. Use only for RFS hubs. |
+| **`[dwg] rfs-02`** | Sunrise lockups | Horizontal 400 × 64 units with a 16-unit gap. Stacked 300 × 180 units. | Leave 25% of the height clear on all sides. Below 160 px wide, use the tile. |
 | **`[dwg] rfs-03`** | Silkscreen Icon Grid | `24×24u` (`2u` inset = `20×20u` live), `1.75px` `square`/`miter`, `17u` sq/Ø keylines | `>= 44×44px` minimum touch target (`10px` tap apron per side) |
-| **`[dwg] rfs-04`** | Repo Cover v2 | `1200×560` README (`rx 12`), `480px` text col, `48px` gap, `528×448` panel, `0.32` light wash | `1280×640` (`2:1`) Social OG adds `+40px` bleed; must read at `400px` card width |
+| **`[dwg] rfs-04`** | Repo Cover v2 | `1200×560` README (`rx 12`), `480px` title column, full-width Afterglow or `528×448` framed panel, `0.32` light wash | `1280×640` (`2:1`) Social OG adds `+40px` bleed; must read at `400px` card width |
 | **`[dwg] rfs-05`** | App-Shell & Controls | `100dvh` `.rfs-shell`, `64px` `.rfs-shell-header`, `4px` token badge, `2px` focus + `3px` offset | Scrollbar begins strictly at `y = 64px` (`overflow: clip` on `html`); `>= 44×44px` target |
-| **`[dwg] rfs-06`** | Product & App Icon | `64×64u` `rx 14` shared chassis, centered `44×44u` symbol zone (`10u` margin), rising Steel→Beacon wash (no internal bar) | `>= 14u` clear space + `Ø 51.2u` (`80%`) maskable safe circle; crisp at `16×16px`; zero `RFS` cloning |
+| **`[dwg] rfs-06`** | Product & App Icon | `64×64u` `rx 14` shared chassis, centered `44×44u` symbol zone (`10u` margin), steel facets and a Beacon accent (no internal bar) | `>= 14u` clear space + `Ø 51.2u` (`80%`) maskable safe circle; crisp at `16×16px`; zero `RFS` cloning |
 
 ## 5. Product Icons, Favicons & App Mark Contract (Never `[RFS] + <NAME>`)
 
-- **Boundary:** Only org hubs (`Real-Fruit-Snacks`, `real-fruit-snacks.github.io`, `rfs.tools`, `rfs-brand`, `rfs-themes`) use `rfs-mark-*.svg` (and its internal horizon bar). Every standalone tool, web app, tray utility, or browser extension ships its own bespoke Product Icon and derives all favicons from that same SVG (canonical references: `open-file`'s chess rook, `screen-mark`'s capture brackets + diagonal Beacon arrow).
-- **Chassis DNA (Zero Bottom Bar):** Keep `64×64u rx 14`, `#050507` dark (`0.78` rising Steel→Beacon wash, `rgba(255,255,255,0.22)` hairline) or `#FFFFFF` light (`0.36` wash, `#CFD5DC` hairline), and place 1 bold concrete symbol filling the centered `44×44u` slot (`x 10..54, y 10..54`, never tiny UI mockups or full repo names). Omit the parent `rfs-01` bottom bar so the rising Cyclorama wash carries the family tie while giving `16×16px` favicons the full vertical canvas.
+- **Boundary:** Only org hubs (`Real-Fruit-Snacks`, `real-fruit-snacks.github.io`, `rfs.tools`, `rfs-brand`, `rfs-themes`) use `rfs-mark-*.svg` (and its segmented baseline). Every standalone tool, web app, tray utility, or browser extension ships its own bespoke Product Icon and derives all favicons from that same SVG (canonical references: `open-file`'s chess rook, `screen-mark`'s capture brackets + diagonal Beacon arrow).
+- **Product tile** uses a 64-unit square with a 14-unit corner radius, a 1.25-unit rim and a subtle steel wash over `#050507` or `#FFFFFF`. Center a distinctive silhouette in the 44-unit slot, use steel facets and one Beacon detail, and omit the organization bar. Check the 16 px version and the circular mask. See `#app-icons` for the six drawings.
 - **Header, Favicons & Multi-Surface Exports (`tools/make-app-icon.py`):** Render `[Product Tile] + APP-NAME` (`aria-hidden="true"` / `alt=""` when adjacent to visible text), keeping `Real-Fruit-Snacks` credit quietly in the footer/eyebrow. Generate the full kit from one `icon.svg` master with `python scripts/make-app-icon.py --svg icon.svg --out docs/` (bundled in this skill; `tools/make-app-icon.py` inside the `rfs-brand` repo): `icon.svg`, `favicon.ico` (`16/32/48`), full-bleed `rx 0` `apple-touch-icon.png` (`180×180`), `icon-192.png`, `icon-512.png`, full-bleed `rx 0` `icon-maskable-512.png` (`80%` / `Ø 51.2u` safe circle), and Windows `app.ico` (`16–256`, `--desktop-ico`). Link in `<head>` with `<link rel="icon" href="favicon.ico" sizes="32x32">`, `<link rel="icon" href="icon.svg" type="image/svg+xml">`, `<link rel="apple-touch-icon" href="apple-touch-icon.png">`, and `<link rel="manifest" href="manifest.webmanifest">`.
 
 ## 6. Three-Tier SVG Art Motion Contract (Static-First Invariant)
 
 1. **Static Standard (`0ms`, zero `<style>` keyframes):** social previews (`social-*.png`), avatars, favicons, print.
 2. **Animated One-Shot (`<= 1.4s` banners, `<= 3.5s` repo covers, plays once):** README covers and headers.
-3. **Ambient Showcase (`board-{dark,light}.svg` only):** multi-item cue boards with `0` flashes/sec and a keyboard-accessible **Pause / Play** button (WCAG 2.2.2).
+3. **Afterglow** (`afterglow-{dark,light}.svg`) uses an 18-second loop. Show the PNG by default, provide accessible play and stop controls, and respect reduced motion.
 - **Static-First Rule:** Base SVG DOM outside `@media (prefers-reduced-motion: no-preference)` must always render the complete finished still frame.

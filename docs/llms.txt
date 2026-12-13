@@ -1,4 +1,4 @@
-# rfs-brand — Real-Fruit-Snacks Cyclorama Dawn Brand System (v2.5.0)
+# rfs-brand — Real-Fruit-Snacks Cyclorama Dawn Brand System (v3.0.0)
 
 > Authoritative design system, agent skill, drop-in CSS/Tailwind/DTCG/TypeScript tokens, 60-icon Precision Silkscreen library, and deterministic SVG cover/mark generators for Real-Fruit-Snacks (RFS). Tagline: "Built local-first." World: Cyclorama Dawn (Glacial Steel & Maritime Beacon Orange). Modes: LX 263 Beacon Horizon (dark default, `#050507`) and LX 512 Alabaster Day (light opt-in, `#F5F7F9`).
 
@@ -8,7 +8,8 @@
 - **Palette & Gradients:** Glacial Steel (`#1F547A` / `#18496B` fill / `#74B8E8` dark ink / `#164669` light ink) + Maritime Beacon Orange (`#F06E2B` / `#FF9254` dark ink / `#AD3D0A` light ink). Always use Cartesian `in oklab` gradients—never polar `in oklch`. Status carries explicit words: Mint `[ok]` (`#3DDC97` / `#127247`), Amber `[!]` (`#FFC247` / `#885800`), Signal Crimson `[x]` (`#FF5C6C` / `#B91C2E`, fill `#C92438` / `#B91C2E` with `#FFFFFF`).
 - **Typography:** Self-hosted variable WOFF2 only (zero external CDNs): `Big Shoulders Stencil` (700–900 display, uppercase, `+0.055em`), `Albert Sans` (400–700 UI/prose), `Azeret Mono` (400–600 code/CLI/slugs).
 - **UI Chrome:** `D · Terminal Token` 4px badges only (zero 99px pills, zero status dots, zero macOS traffic lights). Scrollbars start strictly below top headers (`.rfs-shell` + `.rfs-shell-header` + `.rfs-scroll-region`). Zero `window.alert/confirm/prompt`—use branded `<dialog class="rfs-dialog is-destructive">` with `autofocus` on Cancel and `.rfs-btn-fault` confirm.
-- **Marks, Product Icons & Favicons:** Reserve the `RFS` monogram (`[dwg] rfs-01`, with internal bottom horizon bar) strictly for org hubs (`Real-Fruit-Snacks`, `real-fruit-snacks.github.io`, `rfs.tools`, `rfs-brand`, `rfs-themes`). Every standalone tool, web app, tray app, or extension MUST build its own bespoke **Product Icon (`[dwg] rfs-06`)** on the shared `64×64u rx 14` Cyclorama Dawn chassis (full centered `44×44u` symbol slot, **no bottom bar**—rising Steel→Beacon floor wash carries family DNA for crisp `16px` favicons) and export all favicons/PWA/desktop icons via `tools/make-app-icon.py`—never clone `[RFS] + <NAME>`.
+- [Favicon generator](https://real-fruit-snacks.github.io/rfs-brand/#favicons) builds product icons locally from a library symbol or transparent PNG. The separate Sunrise download is for organization sites.
+- **Marks, Product Icons & Favicons:** Reserve the `RFS` monogram (`[dwg] rfs-01`, Sunrise with segmented baseline) strictly for org hubs (`Real-Fruit-Snacks`, `real-fruit-snacks.github.io`, `rfs.tools`, `rfs-brand`, `rfs-themes`). Every standalone tool, web app, tray app, or extension MUST build its own bespoke **Product Icon (`[dwg] rfs-06`)** on the shared `64×64u rx 14` Cyclorama Dawn chassis (full centered `44×44u` symbol slot, **no bottom bar**—steel facets and a Beacon detail stay visible in `16px` favicons) and export all favicons/PWA/desktop icons via `tools/make-app-icon.py`—never clone `[RFS] + <NAME>`.
 - **CLI & Docs:** `NO_COLOR`-safe bracketed prefixes (`[ok]`, `[!]`, `[x]`, `[i]`, `$`), exit codes `0/1/2`. Ultra-minimal `README.md` (40–60 lines, `<= 60`-char no-period summary, `<picture>` covers, zero emoji/hype/shields.io walls); full docs in `docs/*.md` (no Wiki).
 
 ## Agent Skill & Contracts
@@ -25,6 +26,11 @@
 
 ## Machine-Readable Tokens & Drop-In Kits
 
+- [Developer starter](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-developer.zip) includes the [Theme check example](https://real-fruit-snacks.github.io/rfs-brand/starter.html), both Afterglow stills, tokens, fonts, templates, the skill and its repository verifier.
+- [Controls](https://real-fruit-snacks.github.io/rfs-brand/#controls) includes seven interactive examples with portable HTML.
+- [Motion](https://real-fruit-snacks.github.io/rfs-brand/#easing) compares five easing functions and durations taken from the published CSS tokens.
+- [Artwork](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-artwork.zip) includes Afterglow, the signature landscape, both themes and configurations for Afterglow, Flow, Terminal, Orbit and Contour covers. [From a cover to a tab](https://real-fruit-snacks.github.io/rfs-brand/#afterglow) shows how the valley becomes the profile mark and the letterless 16 px favicon.
+
 - [CSS Custom Properties (`rfs.css`)](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs.css): Full dark/light tokens, data-viz series, syntax roles, forced-colors, print, and `.rfs-shell` lock.
 - [Component Kit CSS (`rfs-components.css`)](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-components.css): Buttons, `D · Terminal Token` badges, custom animated hardware controls (checkboxes, switches, jumping radios, faders), 4 upgraded `<progress>` loaders (DMX Cue Meter, Alive Trace, LED Ladder, Precision Ring), opt-in 60-icon click motion, dialogs, semantic toasts, popovers, tabs, accordions, states.
 - [Motion Controller JS (`rfs-motion.js`)](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-motion.js): Zero-dependency drop-in progressive enhancer for `[data-rfs-radio-jump]`, `[data-rfs-segmented]`, `.rfs-fader`, `[data-rfs-arm]`, `[data-rfs-led-ladder]`, `.rfs-progress-ring`, and `[data-rfs-icon-click]`.
@@ -37,6 +43,7 @@
 
 ## Canonical Guides & Verification
 
+- [Artwork downloads](https://real-fruit-snacks.github.io/rfs-brand/#art-downloads) include the [dark](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-horizon-dark.svg) and [light](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-horizon-light.svg) Cyclorama Dawn landscapes, static and animated banners, social cards, and profile headers.
 - [Living Brand Manual](https://real-fruit-snacks.github.io/rfs-brand/): Interactive dual-theme specimen, contrast proofs, motion lab, icon browser, Do/Don't gallery.
 - [Authoritative Brand Guide (`BRAND.md`)](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/BRAND.md): Full human-readable specification.
 - [Design System Spec (`docs/DESIGN.md`)](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/docs/DESIGN.md): 9-section `DESIGN.md` with YAML frontmatter tokens.

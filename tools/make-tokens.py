@@ -7,6 +7,7 @@ Usage:
 import json
 import os
 import shutil
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -98,7 +99,7 @@ def build_dtcg(data: dict) -> dict:
                 },
             },
             "dataviz": {
-                "$description": "Ordered 6-series categorical data visualization palette (WCAG AA >= 5.8:1 in both modes).",
+                "$description": "Each of the six chart colors has at least 5.8:1 contrast against --rfs-surface in both themes.",
                 "dark": {
                     f"series-{item['series']}": {
                         "$value": item["dark"],
@@ -134,7 +135,7 @@ def build_dtcg(data: dict) -> dict:
         },
         "radius": {
             "$type": "dimension",
-            "token": {"$value": "4px", "$description": "D · Terminal Token badges, chips, and keycaps."},
+            "token": {"$value": data["radius"]["chip"], "$description": "D · Terminal Token badges, chips, and keycaps."},
             "sm": {"$value": data["radius"]["sm"], "$description": "Buttons, inputs, and compact controls."},
             "md": {"$value": data["radius"]["card"], "$description": "Cards, panels, and structural frames."},
         },
@@ -201,7 +202,7 @@ def build_tailwind(data: dict) -> str:
         lines.append(f"  --spacing-rfs-{k}: {v}px;")
     lines.append("")
     lines.append("  /* Technical corner radii */")
-    lines.append("  --radius-rfs-token: 4px;")
+    lines.append(f"  --radius-rfs-token: {data['radius']['chip']};")
     lines.append(f"  --radius-rfs-sm: {data['radius']['sm']};")
     lines.append(f"  --radius-rfs-md: {data['radius']['card']};")
     lines.append("")
@@ -261,6 +262,87 @@ def write_synced(filename: str, content: str):
     print(f"wrote brand/tokens/{filename} + docs/assets/{filename}")
 
 
+def write_manual_zip(name, files, *, icon_files=(), extras=()):
+    """Bundle the exact sources used by the manual, with stable timestamps."""
+    with ZipFile(os.path.join(DOCS_ASSETS, name), "w") as archive:
+        sources = [(filename, os.path.join(DOCS_ASSETS, filename)) for filename in files]
+        for filename in icon_files:
+            sources.append((f"icons/{filename}", os.path.join(ROOT, "brand", "icons", filename)))
+        sources.extend(extras)
+        for filename, path in sources:
+            entry = ZipInfo(filename)
+            entry.create_system = 3
+            entry.external_attr = 0o644 << 16
+            if isinstance(path, bytes):
+                data = path
+            else:
+                with open(path, "rb") as source:
+                    data = source.read()
+            archive.writestr(entry, data, compress_type=ZIP_DEFLATED)
+    print(f"[ok] Bundled {len(sources)} files in docs/assets/{name}")
+
+
+def write_manual_downloads():
+    write_manual_zip("rfs-tokens.zip", ["rfs.css", "rfs.tokens.json"])
+    fonts = [
+        f"fonts/{face}-{subset}.woff2"
+        for face in ("big-shoulders-stencil", "albert-sans", "azeret-mono")
+        for subset in ("latin", "latin-ext")
+    ]
+    font_kit = ["rfs-fonts.css", "fonts/OFL.txt", *fonts]
+    write_manual_zip("rfs-fonts.zip", font_kit)
+    # Ship the same starter, templates and local brand files as the manual.
+    starter = [
+        ("index.html", os.path.join(ROOT, "skills", "rfs-brand", "assets", "starter-page.html")),
+        ("LICENSE", os.path.join(ROOT, "LICENSE")),
+        ("BRAND-RULES.md", os.path.join(DOCS_ASSETS, "BRAND-RULES.md")),
+    ]
+    # Mirror the favicon generator's filenames so a new export can replace
+    # the entire example without editing the starter's head or header.
+    example = os.path.join(DOCS_ASSETS, "identity", "products", "theme-check-dark.zip")
+    with ZipFile(example) as kit:
+        for name in ("icon.svg", "favicon.ico", "apple-touch-icon.png", "icon-192.png",
+                     "icon-512.png", "icon-maskable-512.png", "manifest.webmanifest"):
+            data = kit.read(name)
+            if name == "manifest.webmanifest":
+                manifest = json.loads(data)
+                manifest["background_color"] = "#050507"
+                data = (json.dumps(manifest, indent=2) + "\n").encode()
+            starter.append((name, data))
+    web = ["rfs.css", "rfs-components.css", "rfs-motion.js", "rfs-icons.svg", "rfs.tokens.json",
+           "rfs.dtcg.json", "rfs-tailwind.css", "rfs-tokens.ts", *font_kit]
+    web.extend(["afterglow-dark-static.png", "afterglow-light-static.png"])
+    starter.extend(("assets/" + f, os.path.join(DOCS_ASSETS, f)) for f in web)
+    # The hosted preview and the ZIP share one template. The hosted copy
+    # uses the sample product assets without registering an app manifest.
+    with open(starter[0][1], encoding="utf-8") as src:
+        preview = "".join(line for line in src if 'rel="manifest"' not in line and 'rel="apple-touch-icon"' not in line)
+    for icon in ("icon.svg", "favicon.ico"):
+        preview = preview.replace('"' + icon + '"', '"assets/identity/products/theme-check-dark-' + icon + '"')
+    with open(os.path.join(DOCS_ASSETS, "..", "starter.html"), "w", encoding="utf-8", newline="\n") as out:
+        out.write(preview)
+    for relative in ("skills/rfs-brand", "templates/repo"):
+        for base, _, names in os.walk(os.path.join(ROOT, relative)):
+            for name in names:
+                source = os.path.join(base, name)
+                if name.endswith((".md", ".toml", ".py", ".yml", ".html", ".yaml")):
+                    starter.append((os.path.relpath(source, ROOT).replace(os.sep, "/"), source))
+    write_manual_zip("rfs-developer.zip", [], extras=sorted(starter))
+    write_manual_zip("rfs-text-styles.zip", ["rfs.css", "rfs-components.css", *font_kit])
+    write_manual_zip("rfs-controls.zip", [
+        "rfs.css", "rfs-components.css", "rfs-motion.js", "rfs-icons.svg",
+        "rfs-horizon-dark.svg", *font_kit,
+    ])
+    with open(os.path.join(DOCS_ASSETS, "icons.json"), encoding="utf-8") as manifest:
+        icons = json.load(manifest)["icons"]
+    write_manual_zip(
+        "rfs-icons.zip",
+        ["rfs.css", "rfs-components.css", "rfs-motion.js", "rfs-icons.svg", "icons.json",
+         "icon-motion.html", "icon.svg", *font_kit],
+        icon_files=[icon["name"] + ".svg" for icon in icons],
+    )
+
+
 def main():
     with open(SRC_PATH, encoding="utf-8") as fh:
         data = json.load(fh)
@@ -286,6 +368,7 @@ def main():
         os.path.join(skill_scripts, "verify-brand.py"),
     )
     print("synced tools/verify-brand.py -> skills/rfs-brand/scripts/verify-brand.py")
+    write_manual_downloads()
 
 
 if __name__ == "__main__":

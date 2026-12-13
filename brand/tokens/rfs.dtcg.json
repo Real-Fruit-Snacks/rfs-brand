@@ -1,6 +1,6 @@
 {
   "$schema": "https://tr.designtokens.org/format/",
-  "$description": "Real-Fruit-Snacks \u2014 Cyclorama Dawn (Steel & Beacon Orange, v2.5.0) \u2014 W3C Design Tokens Community Group (DTCG) export.",
+  "$description": "Real-Fruit-Snacks \u2014 Cyclorama Dawn (Steel & Beacon Orange, v3.0.0) \u2014 W3C Design Tokens Community Group (DTCG) export.",
   "color": {
     "$type": "color",
     "dark": {
@@ -226,7 +226,7 @@
       }
     },
     "dataviz": {
-      "$description": "Ordered 6-series categorical data visualization palette (WCAG AA >= 5.8:1 in both modes).",
+      "$description": "Each of the six chart colors has at least 5.8:1 contrast against --rfs-surface in both themes.",
       "dark": {
         "series-1": {
           "$value": "#74B8E8",

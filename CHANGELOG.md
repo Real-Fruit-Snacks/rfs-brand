@@ -1,6 +1,27 @@
 # Changelog
 
-Each release publishes `rfs-brand.zip` (everything below except `.github/` and `docs/`), `rfs.css`, `rfs-components.css`, `rfs-motion.js`, `rfs.tokens.json`, `rfs.dtcg.json`, `rfs-tailwind.css`, `rfs-tokens.ts`, `rfs-icons.svg`, and `BRAND-RULES.md`.
+The [latest release](https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest) includes the complete kit and individual files for existing projects.
+
+## 3.0.0 (2026-12-12)
+
+The [brand manual](https://real-fruit-snacks.github.io/rfs-brand/) now pairs the Sunrise mark with Afterglow artwork across eight interactive chapters.
+
+### For app maintainers
+
+- [Create a favicon](https://real-fruit-snacks.github.io/rfs-brand/#favicons) from eight product drawings, 60 library symbols or a transparent PNG. Preview the 16 px tab and app mask before exporting the browser, desktop and home screen files.
+- Start with the developer kit or copy individual styles, scripts and design tokens into an existing project. Theme check demonstrates both themes and verifies its local files.
+- Check palette contrast, compare chart colors and test type, controls, dialogs and 12 motion examples. The 60 redrawn interface icons keep their existing sprite IDs and motion names.
+
+### Identity and artwork
+
+- Sunrise replaces the previous organization artwork at the same mark URLs. Reserve it for RFS hubs. Give each app a distinct symbol.
+- The six lighting cues, profile banners and five repository covers share the Afterglow landscape. [Preview the covers](https://real-fruit-snacks.github.io/rfs-brand/#covers) in both themes and download README and social images.
+
+### Upgrading from 2.x
+
+- Replace references to `board-dark.svg` and `board-light.svg` with `afterglow-dark.svg` and `afterglow-light.svg`. For still PNGs, change `board-` to `afterglow-` and keep the `-static.png` suffix.
+- Update `rfs.css`, `rfs-components.css`, `rfs-motion.js` and `rfs-icons.svg` together. Keep each app’s existing icon until its replacement is ready.
+- The full `rfs-brand.zip` now includes `docs/` so you can run the manual offline. The smaller `rfs-developer.zip` contains the starter page and its local dependencies.
 
 ## 2.5.0 (2026-11-30)
 
@@ -29,7 +50,7 @@ Folded favicons directly into `#app-icons`, shipped `tools/make-app-icon.py` and
 
 Introduced the **Product & Application Icons** brand architecture (`[dwg] rfs-06`) so standalone Real-Fruit-Snacks tools, web apps, desktop utilities, and extensions build distinctive product marks on the shared Cyclorama Dawn tile chassis rather than cloning `[RFS] + <NAME>`.
 
-- **Product & Application Icons Architecture (`docs/index.html` `#app-icons`, `BRAND.md`, `brand/BRAND-RULES.md`):** Established the explicit boundary reserving `rfs-mark-*.svg` (`[dwg] rfs-01`, with internal bottom horizon bar) strictly for parent organization hubs (`Real-Fruit-Snacks`, `real-fruit-snacks.github.io`, `rfs.tools`, `rfs-brand`, `rfs-themes`), while every standalone app ships its own single-metaphor silhouette filling the centered `44×44u` zone (`10u` margin, zero bottom bar) on the shared `64×64u rx 14` Cyclorama Dawn rising-wash chassis for crisp `16×16px` favicon legibility.
+- **Product & Application Icons Architecture (`docs/index.html` `#app-icons`, `BRAND.md`, `brand/BRAND-RULES.md`):** Established the explicit boundary reserving `rfs-mark-*.svg` (`[dwg] rfs-01`, Sunrise with segmented baseline) strictly for parent organization hubs (`Real-Fruit-Snacks`, `real-fruit-snacks.github.io`, `rfs.tools`, `rfs-brand`, `rfs-themes`), while every standalone app ships its own single-metaphor silhouette filling the centered `44×44u` zone (`10u` margin, zero bottom bar) on the shared `64×64u rx 14` Cyclorama Dawn rising-wash chassis for crisp `16×16px` favicon legibility.
 - **Interactive CAD Sheet `[dwg] rfs-06`, Favicons & 6-App Live Specimen (`docs/index.html`, `docs/assets/brand.css`):** Added the 6th interactive CAD blueprint (Blueprint / Wireframe / Clear Space + `Ø 51.2u` 80% maskable safe circle) using the shipped `open-file` chess rook as canonical reference, a live dual-scale (`56px` + `16px` tab check) 6-app specimen gallery (`open-file`, `screen-mark`, `port-sync`, `identity-gen`, `shell-tunnel`, `certapi`), visual Header Identity & Browser Tab Favicon Do vs. Don't specimens, a multi-surface export matrix + canonical 4-line `<head>` wiring snippet, and a copy-ready 64×64 SVG starter chassis.
 - **Deterministic Multi-Surface Generator & Anti-Cloning Verifier (`tools/make-app-icon.py`, `tools/verify-brand.py`):** Added `tools/make-app-icon.py` to export `icon.svg`, multi-res `favicon.ico` (`16/32/48`), full-bleed square `apple-touch-icon.png` (`180`, `rx 0`), `icon-192/512.png`, `icon-maskable-512.png` (`rx 0`, foreground inside `80%` safe circle), optional `favicon-{16,32,48}.png`, and Windows `app.ico` (`16..256`) from one `64×64` SVG—and upgraded `verify-brand.py --repo` to automatically fail non-hub repos whose `icon.svg` or inline header still clones the parent `RFS` monogram.
 - **Skill, Rubric & Template Propagation (`skills/rfs-brand/`, `docs/DESIGN.md`, `docs/llms.txt`, `AGENTS.md`, `templates/repo/AGENTS.md`):** Updated `SKILL.md` (Invariant #6), `references/motion-and-icons.md` (`[dwg] rfs-01`–`rfs-06`), `references/audit-rubric.md` (`HIGH` check against `[RFS]` cloning), `assets/starter-page.html`, and canonical `AGENTS.md` templates.
@@ -48,7 +69,7 @@ Hardened `.rfs-shell` scroll locking, upgraded loader motion to 60/120fps `reque
 Upgraded all 60 Cyclorama Precision Silkscreen icons from generic fallback motion verbs to bespoke, part-level hardware animations.
 
 - **All 60 Icons with Bespoke Part-Level Choreography (`tools/make-icons.py`, `brand/tokens/rfs-components.css`, `docs/index.html`):** Replaced every remaining whole-icon fallback verb (including `seat`) with semantic `.rfs-p-*` SVG sub-parts and physically grounded `part-*` click/hover animations across all 6 categories—including `eye` lid blink, `eye-off` Crimson slash draw, `clock` 360° hand sweep, `globe` spinning meridian, `key` `-42°` turn, `unlock` shackle snap, `book` symmetric page fan, `code` `< / >` spread, `git-branch` Mint curve trace, `diff` Mint `+` / Crimson `-`, `cpu` core die + pin pulse, `server` alternating status LEDs, `link` chain lock, `image` mountain draw + sunrise, `volume` staggered sound arcs, `menu` 3-bar stagger, `close` 90° scissor swap, `sun` 8-ray 45° rotation, `calendar` ring lift + page flip, and exact path-length stroke draws (`check`, `check-circle`, `shield`, `shield-check`, `x-circle`, `share`).
-- **5-Sheet Interactive CAD Blueprint Suite (`[dwg] rfs-01`–`rfs-05`, `docs/index.html`, `brand.js`):** Expanded the interactive Blueprint / Wireframe / Clear Space drafting engine to five geometric sheets: Monogram Tile (`rfs-01`), Horizontal Lockup (`rfs-02`, exact `405×64u` vector outlines + `160px` collapse rule), `24×24u` Silkscreen Icon Grid (`rfs-03`, optical keylines + `2.5×` miter/square loupe + `44×44px` touch target), Repo Cover v2 (`rfs-04`, `1200×560` / `1280×640` social bleed + `400px` audit), and App-Shell & Control Anatomy (`rfs-05`, `64px` scrollbar isolation + focus ring + `44×44px` target).
+- **5-Sheet Interactive CAD Blueprint Suite (`[dwg] rfs-01`–`rfs-05`, `docs/index.html`, `brand.js`):** Expanded the interactive Blueprint / Wireframe / Clear Space drafting engine to five geometric sheets: Monogram Tile (`rfs-01`), Horizontal Lockup (`rfs-02`, exact `400×64u` vector outlines + `160px` collapse rule), `24×24u` Silkscreen Icon Grid (`rfs-03`, optical keylines + `2.5×` miter/square loupe + `44×44px` touch target), Repo Cover v2 (`rfs-04`, `1200×560` / `1280×640` social bleed + `400px` audit), and App-Shell & Control Anatomy (`rfs-05`, `64px` scrollbar isolation + focus ring + `44×44px` target).
 - **8-Chapter Living Manual Refactor & Sticky TOC Rail (`docs/index.html`, `brand.css`, `brand.js`):** Consolidated 14 flat top-nav links and the 750-line catch-all `§13` section into 8 logical chapters (`Identity`, `Color`, `Type`, `Icons`, `Components`, `Motion`, `Art & Covers`, `Kit & CLI`) with a compact hero Quick-Kit strip, desktop sticky left TOC rail (`scroll-target-group: auto` + `IntersectionObserver` fallback), mobile `<details>` jump index, and 100% preserved legacy `#hash` anchors.
 - **Self-Contained Agent Skill Bundle (`skills/rfs-brand/`):** Bundled byte-synced standalone `scripts/verify-brand.py`, `assets/starter-page.html`, and `references/motion-and-icons.md` (full 60-icon `part-*` verb table + 5 CAD sheets), added a 3-step execution workflow to `SKILL.md`, and synced `rfs.tokens.json` / `DESIGN.md` / `llms.txt` to `v2.3.1`.
 - **Full-Grid Cascade (`docs/assets/brand.js`):** Upgraded the `[live] Click Motion` `Cascade` trigger to ripple across all 60 visible icons (or the active filtered category).

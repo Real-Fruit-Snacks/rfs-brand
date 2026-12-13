@@ -36,7 +36,11 @@ SVG_NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", SVG_NS)
 
 # Fingerprint of the parent RFS stencil monogram (reserved for org hubs only).
-RFS_MONOGRAM_SIG = "M18.54 40 16.22 31.46"
+RFS_MONOGRAM_SIGNATURES = (
+    "M8 27h12l3.5 3.5v8",  # Sunrise
+    "M1 5h4v4H4l1 3H3.5",  # Sunrise at favicon sizes
+    "M18.54 40 16.22 31.46",  # Earlier releases
+)
 RX_ORG_ARIA = re.compile(r'aria-label\s*=\s*["\'](?:RFS|Real-Fruit-Snacks)["\']', re.I)
 
 
@@ -166,7 +170,7 @@ def main() -> int:
     with open(args.svg, encoding="utf-8") as fh:
         svg_src = fh.read().strip() + "\n"
 
-    if not args.allow_org_mark and (RFS_MONOGRAM_SIG in svg_src or RX_ORG_ARIA.search(svg_src)):
+    if not args.allow_org_mark and (any(sig in svg_src for sig in RFS_MONOGRAM_SIGNATURES) or RX_ORG_ARIA.search(svg_src)):
         print(
             f"{C_FAIL}[x]{C_RST} refused: {args.svg} clones the parent RFS monogram. "
             "Build a bespoke Product Icon ([dwg] rfs-06) or pass --allow-org-mark for org hubs.",
