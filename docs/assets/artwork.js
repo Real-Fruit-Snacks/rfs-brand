@@ -4,7 +4,7 @@
   const selected = name => document.querySelector('[name="' + name + '"]:checked').value;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const extension = file => file.split(".").pop().toUpperCase();
-  const artURL = name => "assets/" + name + "?v=alpine-2";
+  const artURL = name => "assets/" + name + (name.startsWith("identity/rfs-sunrise-small-") ? "?v=sunrise-2" : "?v=alpine-2");
   let playing = false;
   let revision = 0;
 

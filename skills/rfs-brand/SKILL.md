@@ -1,21 +1,33 @@
 ---
 name: rfs-brand
-description: Apply and audit the Real-Fruit-Snacks (RFS) Cyclorama Dawn (Steel & Beacon Orange) brand system across web UIs, GitHub Pages, CLIs, TUIs, Windows desktop apps, READMEs, and SVG covers. Use whenever building, styling, writing docs for, or reviewing any Real-Fruit-Snacks repository or branded asset.
+description: Apply the Real-Fruit-Snacks (RFS) brand to a repository, product or asset. Use for RFS branding, repository overhauls, rollouts, audits and continuing an existing review. Covers installed apps, CLIs, web UIs, GitHub Pages, icons, artwork, README, metadata and release verification.
 license: MIT
 metadata:
   author: Real-Fruit-Snacks
-  version: "3.0.0"
+  version: "3.1.0"
   palette: Cyclorama Dawn — Steel & Beacon Orange
   manual: https://real-fruit-snacks.github.io/rfs-brand/
 ---
 
-# RFS Brand Skill — Cyclorama Dawn (v3.0.0)
+# RFS Brand Skill — Cyclorama Dawn (v3.1.0)
 
 Self-contained agent skill for **Real-Fruit-Snacks** (**RFS**) — tagline **Built local-first.**  
 World: **Cyclorama Dawn** · Palette: **Glacial Steel & Maritime Beacon Orange**  
 Modes: **Beacon Horizon (`LX 263`, dark default)** · **Alabaster Day (`LX 512`, light opt-in)**
 
-## 3-Step Execution Workflow
+## Repository overhaul
+
+For a complete refresh, follow [the repository checklist](references/repository-overhaul.md) from start to finish. A request to roll out RFS branding to a repo includes improving and testing the actual product every time. Include the site, docs, favicons and GitHub presentation. Keep explicitly narrow fixes narrow.
+
+- Work on one named repo at a time. Resolve the skill folder from this file, then run `python scripts/overhaul.py --repo <checkout>` from that folder. Resume the saved review when asked to continue. Use `--new` to archive a finished run when starting a new overhaul.
+- Review every path in the private `public-files.md`, including previously tracked files. Trace actual consumers, document keep or exclude decisions in `inventory.md` and keep personal instructions and review materials local. Preserve user files. Verify the proposed source, site and package contents independently before publication and check the public result afterward.
+- Fix tracked `AGENTS.md` and `AGENTS.override.md` files during the review. Preserve each local copy, add ignore rules, remove only the Git entries with `git rm --cached -- <path>` and move useful contributor guidance into public docs. Repair links and verify the index, generated packages and published tree. A warning or a checklist entry alone does not resolve the issue.
+- Apply the user's current authorization. Use `--scope publish` for an authorized source, metadata and Pages rollout, or `--scope release` when authorized to ship builds too. Follow project-specific branch and distribution rules. Start release planning before publishing changes that depend on the new version. Use `--github` to check identity and metadata before remote work. Verify the effective push credentials and browser account separately. All RFS writes must use the maintainer's Real-Fruit-Snacks account.
+- Implement fixes as you go. Use `--record ID pass "observed result"`, `--record ID na "why absent"`, `--record ID blocked "what is missing"` or `--record ID open "what changed"`. Repeat the flag to batch results. Keep an inventory of actual controls, views and platforms alongside the report. Never infer visual or functional approval from the verifier alone.
+- Continue through all independent work. Resolve ordinary decisions yourself. When an action needs the user, explain the specific blocker and group remaining questions. No repeated approval for an already authorized action. Never use another repository's approval.
+- Run `--check` before final review, resolve remaining items, record J01 and J02, then rerun `--check`. It exits 1 for failures or an incomplete review. Report the achieved scope and evidence, with outstanding blockers or untested paths explicitly listed.
+
+## Individual design and audit tasks
 
 1. **Route & Choose Archetype:** Read only the reference doc(s) matching the task below. For web pages, pick 1 of the 5 bespoke archetypes in `references/page-archetypes.md` (never clone one template blindly) and start from `assets/starter-page.html` if creating a new page.
 2. **Build with Cyclorama Dawn Primitives:** Load `rfs.css` -> `rfs-components.css` -> `rfs-motion.js` (or `rfs-tailwind.css` / `rfs-tokens.ts`). Use `--rfs-ease-detent` hardware controls, the 4 upgraded `<progress>` loaders, `D · Terminal Token` 4px badges, `.rfs-shell` scroll locks, branded `<dialog>` modals, and opt-in `.rfs-icon-live` part-level icon motion from `references/motion-and-icons.md`.
@@ -44,6 +56,7 @@ Read **only** the reference doc(s) matching the current task:
 
 | Task | Read First | Bundled / Hosted Artifact |
 |---|---|---|
+| Full repository and product refresh or resuming a rollout | `references/repository-overhaul.md` | `scripts/overhaul.py` saves the per-checkout review and runs the verifier |
 | Choosing a GitHub Pages or web app layout (preventing clones) | `references/page-archetypes.md` | 5 bespoke RFS archetypes + `assets/starter-page.html` |
 | Building buttons, badges, controls, loaders, dialogs, toasts, charts | `references/web-ui-components.md` | `rfs.css`, `rfs-components.css`, `rfs-motion.js`, Tailwind v4, TS, DTCG |
 | Using `--rfs-ease-detent`, 60 icon names & `part-*` verbs, Product Icons & CAD (`rfs-01`–`rfs-06`) | `references/motion-and-icons.md` | Full 60-icon verb table + Product Icon chassis + 6 CAD sheets (`rfs-01`–`rfs-06`) |

@@ -324,6 +324,8 @@ def write_manual_downloads():
     for relative in ("skills/rfs-brand", "templates/repo"):
         for base, _, names in os.walk(os.path.join(ROOT, relative)):
             for name in names:
+                if name.casefold() in {"agents.md", "agents.override.md"}:
+                    continue
                 source = os.path.join(base, name)
                 if name.endswith((".md", ".toml", ".py", ".yml", ".html", ".yaml")):
                     starter.append((os.path.relpath(source, ROOT).replace(os.sep, "/"), source))
@@ -368,6 +370,10 @@ def main():
         os.path.join(skill_scripts, "verify-brand.py"),
     )
     print("synced tools/verify-brand.py -> skills/rfs-brand/scripts/verify-brand.py")
+    shutil.copy2(
+        os.path.join(ROOT, "skills", "rfs-brand", "references", "repository-overhaul.md"),
+        os.path.join(DOCS_ASSETS, "repository-overhaul.md"),
+    )
     write_manual_downloads()
 
 

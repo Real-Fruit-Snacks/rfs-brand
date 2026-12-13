@@ -1,6 +1,6 @@
 # RFS Brand Audit Rubric & Verification Workflow
 
-Run the automated verifier against any repository before pushing, then review the priority rubric below.
+For a full refresh, use the [repository overhaul checklist](repository-overhaul.md) to track the product, site, documentation, GitHub presence and distribution. This rubric helps triage findings. Run the automated verifier before pushing.
 
 ## Automated Audit Command
 
@@ -18,6 +18,7 @@ python tools/verify-brand.py --workspace <staging-parent-dir>
 ## Priority Review Rubric
 
 ### CRITICAL (Must Fail Build / Block Push)
+- **Local agent instructions** must stay out of Git and published files. Preserve `AGENTS.md` and `AGENTS.override.md` locally, remove tracked copies from the index and exclude both names before staging. Put contributor checks in `CONTRIBUTING.md`.
 - **Polar `in oklch` gradients:** Any `gradient(... in oklch ...)` causes hue drift between Glacial Steel and Beacon Orange. Replace with Cartesian `in oklab` (`var(--rfs-in-oklab)`).
 - **Native browser popups:** Any `window.alert()`, `window.confirm()`, or `window.prompt()` in app JS (vendored WASM/third-party engines excluded). Replace with `<dialog class="rfs-dialog">`.
 - **External CDN font/script calls:** Zero `fonts.googleapis.com`, `cdn.jsdelivr.net`, or analytics beacons. Self-host WOFF2 fonts locally.

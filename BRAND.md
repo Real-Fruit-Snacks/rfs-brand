@@ -21,18 +21,18 @@ Two canonical modes built on a neutral matte cyclorama ground (**Blackout `#0505
 | `line` | `rgba(255,255,255,0.14)` (`#27272E`) | `rgba(13,16,22,0.16)` (`#CFD5DC`) | Hairlines and structural dividers. |
 | `line-strong` | `#62646D` | `#6E7682` | Control borders (≥ 3.1:1 against `bg`, `surface`, `raised`, and `code-bg`). |
 | `text` | `#F4F5F8` | `#0D1016` | Primary copy and headlines. |
-| `mute` | `#B3B5C0` | `#474D59` | Secondary copy, metadata, captions (≥ 7:1 dark / ≥ 7.9:1 light). |
+| `mute` | `#B3B5C0` | `#474D59` | Secondary copy, metadata and captions. Contrast on raised surfaces is 8.99:1 in dark and 6.89:1 in light. |
 | `steel` | `#1F547A` | `#1F547A` | Glacial Steel physical cyclorama wash pole. |
 | `steel-fill` | `#18496B` | `#18496B` | Primary Steel fill (`#FFFFFF` text ≥ 9.5:1). |
 | `steel-ink` | `#74B8E8` | `#164669` | Text-safe Glacial Steel for labels, counts, and cue indices. |
 | `beacon` | `#F06E2B` | `#F06E2B` | Maritime Beacon Orange physical cyclorama wash pole (`#CC5016` deep wash). |
 | `beacon-ink` | `#FF9254` | `#AD3D0A` | Text-safe Maritime Beacon Orange for links, active indicators, and focus rings. |
 | `primary` | `#F06E2B` | `#AD3D0A` | Single-color brand accent (dark graphic/beacon; light accessible ink/fill). |
-| `on-primary` | `#050507` | `#FFFFFF` | Foreground on solid `primary` fills (≥ 7.5:1 dark / ≥ 6.7:1 light). |
+| `on-primary` | `#050507` | `#FFFFFF` | Text and icons on solid `primary` fills. Contrast is 6.76:1 in dark and 6.09:1 in light. |
 | `accent` · Amber | `#FFC247` | `#885800` | Terminal warnings (`!`), highlights, secondary tags. |
 | `signal` · Mint | `#3DDC97` | `#127247` | Terminal success (`ok`). Only ever means "succeeded". |
 | `fault` · Signal Crimson | `#FF5C6C` | `#B91C2E` | Error/failure ink (`x`), borders, `[fail]` tags, diff deletions. Distinct from Beacon Orange (`26°` separation). |
-| `fault-fill` | `#C92438` | `#B91C2E` | Destructive button fill (`#FFFFFF` text ≥ 5.54:1 dark / ≥ 6.43:1 light; hover `#E02E44` / `#991525`). |
+| `fault-fill` | `#C92438` | `#B91C2E` | Destructive button fill. White text has 5.54:1 contrast in dark and 6.43:1 in light. Hover uses `#E02E44` and `#991525`. |
 | `code-bg` | `#08080B` | `#EEF2F5` | Terminal and code block surface. |
 
 Machine-readable tokens, framework bridges & agent skill: [`brand/tokens/rfs.css`](brand/tokens/rfs.css), [`brand/tokens/rfs-components.css`](brand/tokens/rfs-components.css), [`brand/tokens/rfs.tokens.json`](brand/tokens/rfs.tokens.json), [`brand/tokens/rfs.dtcg.json`](brand/tokens/rfs.dtcg.json) (W3C DTCG), [`brand/tokens/rfs-tailwind.css`](brand/tokens/rfs-tailwind.css) (Tailwind v4 `@theme`), [`brand/tokens/rfs-tokens.ts`](brand/tokens/rfs-tokens.ts), [`brand/BRAND-RULES.md`](brand/BRAND-RULES.md), and [`skills/rfs-brand/SKILL.md`](skills/rfs-brand/SKILL.md).
@@ -269,7 +269,7 @@ Every Real-Fruit-Snacks CLI speaks the same plain, scannable console grammar—m
 - **Breakpoints:** `--rfs-bp-sm: 36em` (`576px`), `--rfs-bp-md: 56em` (`896px`), `--rfs-bp-lg: 72em` (`1152px`).
 - **Reduced Transparency & Print:** `rfs.css` automatically disables glass `backdrop-filter` under `@media (prefers-reduced-transparency: reduce)` (falling back to solid `--rfs-rail`) and forces clean `#FFFFFF` paper ground, `#0D1016` ink, and `break-inside: avoid` blocks under `@media print`.
 - **Drop-In App Primitives (`brand/tokens/rfs-components.css`):** Beyond buttons, badges, and states, the kit standardizes `.rfs-code-card` (language header + syntax-highlighted wrapped code), `.rfs-chip` (4px filter chips—zero 99px capsules), `.rfs-toast-region`/`.rfs-toast.is-{ok,warn,fail,info}` (bottom-right `popover="manual"` semantic colored notifications), `.rfs-popover-panel` (viewport-aware anchored action menus with `.is-fault` destructive items), `.rfs-tooltip` (`popover="hint"`), `.rfs-tabs`, native `<details>` `.rfs-accordion`, customizable `base-select` `.rfs-select`, `.rfs-switch`, `.rfs-card`, `.rfs-kv`, and `.rfs-skeleton`.
-- **Agent Contract (`brand/BRAND-RULES.md`):** Drop directly into any repo's `AGENTS.md` (or copy `templates/repo/AGENTS.md`) to enforce all Cyclorama Dawn rules automatically.
+- **Agent Contract (`brand/BRAND-RULES.md`)** gives agents the Cyclorama Dawn rules. Adapt `templates/repo/AGENTS.example.md` as a local, ignored `AGENTS.md`. Publish contributor instructions in `CONTRIBUTING.md`.
 
 ---
 

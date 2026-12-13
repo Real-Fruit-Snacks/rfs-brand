@@ -21,6 +21,7 @@ jobs:
       - name: Check committed SVGs match the generators
         run: |
           pip install fonttools brotli resvg-py pillow
+          python tools/test_overhaul.py
           python tools/check-manual.py
           python tools/make-marks.py
           python tools/make-icons.py

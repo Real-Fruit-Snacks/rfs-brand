@@ -1,9 +1,12 @@
-# AGENTS.md — Repository Guardrails (Real-Fruit-Snacks)
+# Local repository instructions for Real-Fruit-Snacks
 
-This repository is part of **Real-Fruit-Snacks** (**RFS**) and follows the **Cyclorama Dawn — Steel & Beacon Orange** brand system (`Real-Fruit-Snacks/rfs-brand` v3.0.0).
+Copy this example to an ignored `AGENTS.md` in the working checkout. Put public build and test steps in `CONTRIBUTING.md`.
+
+This repository is part of **Real-Fruit-Snacks** (**RFS**) and follows the **Cyclorama Dawn — Steel & Beacon Orange** brand system (`Real-Fruit-Snacks/rfs-brand` v3.1.0).
 
 ## Brand Skill & Machine-Readable References
-- **Installable Agent Skill:** `npx skills add Real-Fruit-Snacks/rfs-brand` (`skills/rfs-brand/SKILL.md` with 7 progressive-disclosure `references/`, `assets/starter-page.html`, and standalone `scripts/verify-brand.py`).
+- **Installable Agent Skill:** `npx skills add Real-Fruit-Snacks/rfs-brand` (`skills/rfs-brand/SKILL.md` with the repository overhaul checklist, local review runner, starter and verifier).
+- **Complete rollouts** use `skills/rfs-brand/references/repository-overhaul.md`. Run `python scripts/overhaul.py --repo <target>` from the skill directory. Resume saved progress, inspect and improve the real app alongside Pages and GitHub, and record evidence for every applicable check. Keep remote work within the approved scope and verify the Real-Fruit-Snacks identity before publishing.
 - **Live Index & Rules:** https://real-fruit-snacks.github.io/rfs-brand/llms.txt · `rfs-brand/brand/BRAND-RULES.md` · https://real-fruit-snacks.github.io/rfs-brand/
 
 ## Core Commitments
@@ -22,4 +25,4 @@ This repository is part of **Real-Fruit-Snacks** (**RFS**) and follows the **Cyc
 - **Scrollbars:** Never extend a vertical scrollbar to the top edge alongside a top header — use `.rfs-shell` (`position: fixed; inset: 0; overflow: clip`) + `.rfs-shell-header` + `.rfs-scroll-region` with `overflow: clip` on `html`.
 - **Modals & Toasts:** Strictly forbid `window.alert()`, `window.confirm()`, and `window.prompt()`. Use branded native `<dialog class="rfs-dialog">` modals, and always prompt destructive actions (delete/clear/reset/overwrite) with `<dialog class="rfs-dialog is-destructive">`, `autofocus` on **Cancel**, and `.rfs-btn-fault` confirm. Tint toasts by semantic status (`.rfs-toast.is-{ok,warn,fail,info}`).
 - **CLIs:** Respect `NO_COLOR` and non-TTY stdout, keep bracketed ASCII prefixes (`[ok]`, `[!]`, `[x]`, `[i]`), and exit `0` (ok), `1` (runtime), `2` (usage).
-- **README, Docs & Verification:** Keep `README.md` ultra-minimal (40–60 lines: title, `≤ 60`-char no-period one-liner, `<picture>` dark/light cover, quick install/run, 3–5 bullets, `docs/` links, license); put deep docs in `docs/*.md` (never GitHub Wiki). Run `python scripts/verify-brand.py --repo .` (exit `0`) before pushing.
+- **README, Docs & Verification:** Keep `README.md` ultra-minimal (40–60 lines with a title, `≤ 60`-character summary without a final period, adaptive cover, quick start, 3–5 bullets, docs and license). Keep details in `docs/*.md`. Run `python scripts/verify-brand.py --repo <target>` from the skill directory and require exit `0` before pushing.

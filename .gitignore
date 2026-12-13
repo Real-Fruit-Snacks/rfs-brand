@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Keep working instructions local. The kit ships an example for new checkouts.
+AGENTS.md
+AGENTS.override.md

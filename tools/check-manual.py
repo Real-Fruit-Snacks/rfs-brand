@@ -15,6 +15,37 @@ DOCS = ROOT / "docs"
 ASSETS = DOCS / "assets"
 
 
+def check_contrast():
+    """Check the same foreground and background pairs the controls render."""
+    colors = json.loads((ASSETS / "rfs.tokens.json").read_bytes())["color"]
+
+    def luminance(value):
+        channels = [int(value[i:i+2], 16) / 255 for i in (1, 3, 5)]
+        linear = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in channels]
+        return sum(c * w for c, w in zip(linear, (.2126, .7152, .0722)))
+
+    def check(ink, fill, minimum, label):
+        low, high = sorted((luminance(ink), luminance(fill)))
+        ratio = (high + .05) / (low + .05)
+        if ratio < minimum:
+            raise ValueError(f"{label} contrast {ratio:.3f} below {minimum} for {ink} on {fill}")
+
+    for theme in ("dark", "light"):
+        c = colors[theme]
+        for bg in ("bg", "surface", "raised", "code-bg"):
+            for fg in ("text", "mute", "steel-ink", "beacon-ink", "accent", "signal", "fault"):
+                check(c[fg], c[bg], 4.5, f"{theme} {fg} on {bg}")
+            check(c["line-strong"], c[bg], 3, f"{theme} control edge on {bg}")
+        for fg, states in [
+            ("on-primary", ("primary", "primary-hover", "primary-press")),
+            ("on-fault", ("fault-fill", "fault-fill-hover")),
+            ("on-steel", ("steel-fill",)),
+        ]:
+            for bg in states:
+                check(c[fg], c[bg], 4.5, f"{theme} {fg} on {bg}")
+    print("[ok] Both themes pass text, control edge and solid button contrast checks")
+
+
 class Manual(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -120,7 +151,37 @@ def check_identity():
         avatar = f"rfs-avatar-{theme}-512.png"
         if (ASSETS / avatar).read_bytes() != (ROOT / "brand" / "social" / avatar).read_bytes():
             raise ValueError(f"Outdated profile image {avatar}")
+    check_favicons(folder)
     print("[ok] Sunrise preview, 24 logo files, public URLs and profile images")
+
+
+def check_favicons(folder):
+    """Keep the tab icon, small identity proofs and older public file names in sync."""
+    marks = ROOT / "brand/mark"
+    if (folder / "rfs-sunrise-small-dark.svg").read_bytes() != (ASSETS / "icon.svg").read_bytes():
+        raise ValueError("The favicon preview differs from the manual's icon")
+    ico = (ASSETS / "favicon.ico").read_bytes()
+    if struct.unpack_from("<HHH", ico) != (0, 1, 3):
+        raise ValueError("Expected a three-frame organization favicon")
+    sizes = (16, 32, 48)
+    if {struct.unpack_from("BB", ico, 6 + i * 16) for i in range(3)} != {(s, s) for s in sizes}:
+        raise ValueError("Expected 16, 32 and 48 px in the organization ICO")
+    for theme in ("dark", "light"):
+        name = f"rfs-mark-small-{theme}"
+        preview = f"rfs-sunrise-small-{theme}"
+        if (marks / f"{name}.svg").read_bytes() != (folder / f"{preview}.svg").read_bytes():
+            raise ValueError(f"Outdated {name}.svg")
+        for size in sizes:
+            png = (marks / f"{name}-{size}.png").read_bytes()
+            copies = [marks / f"rfs-mark-{theme}-{size}.png"]
+            if size == 16:
+                copies.extend([ASSETS / f"{name}-16.png", ASSETS / f"rfs-mark-{theme}-16.png"])
+            if size == 48:
+                copies.append(folder / f"{preview}-48.png")
+            if theme == "dark":
+                copies.extend([base / f"favicon-{size}.png" for base in (ASSETS, ROOT / "brand/web")])
+            if struct.unpack_from(">II", png, 16) != (size, size) or any(path.read_bytes() != png for path in copies):
+                raise ValueError(f"Check small icon dimensions and copies for {theme} at {size} px")
 
 
 def check_studio():
@@ -192,9 +253,21 @@ def check_bundles():
             bad = kit.testzip()
             if bad:
                 raise ValueError(f"Unreadable entry {path.name} / {bad}")
+            for entry in kit.namelist():
+                if entry.rsplit("/", 1)[-1].casefold() in {"agents.md", "agents.override.md"}:
+                    raise ValueError(f"Local instructions in {path.name} / {entry}")
             if path.parent != ASSETS:
                 continue
             if path.name == "rfs-developer.zip":
+                example = "templates/repo/AGENTS.example.md"
+                if kit.read(example) != (ROOT / example).read_bytes():
+                    raise ValueError("Stale local instructions example")
+                skill = ROOT / "skills/rfs-brand"
+                for file in ("SKILL.md", "references/repository-overhaul.md", "scripts/overhaul.py"):
+                    if kit.read("skills/rfs-brand/" + file) != (skill / file).read_bytes():
+                        raise ValueError(f"Stale review kit file {file}")
+                if (ASSETS / "repository-overhaul.md").read_bytes() != (skill / "references/repository-overhaul.md").read_bytes():
+                    raise ValueError("The hosted checklist differs from the skill")
                 starter = ROOT / "skills/rfs-brand/assets/starter-page.html"
                 if kit.read("index.html") != starter.read_bytes():
                     raise ValueError("The starter download differs from the starter template")
@@ -238,6 +311,7 @@ def check_bundles():
 if __name__ == "__main__":
     try:
         check_page()
+        check_contrast()
         check_identity()
         check_bundles()
         check_studio()
