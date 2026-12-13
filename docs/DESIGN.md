@@ -1,6 +1,6 @@
 ---
 name: Real-Fruit-Snacks — Cyclorama Dawn
-version: "2.5.0"
+version: "3.0.0"
 description: Brand-wide Cyclorama Dawn design system (Steel & Beacon Orange) with LX 263 Beacon Horizon dark default and LX 512 Alabaster Day light opt-in.
 world: "stagecraft-theater-lighting-cyclorama-dawn"
 default_theme: dark
@@ -86,7 +86,7 @@ radius:
   token: "4px"
   sm: "6px"
   md: "10px"
-  tile: "14/64 (21.9%)"
+  tile: "14/64 (21.875%)"
 space:
   base: "4px"
   scale: [4, 8, 12, 16, 24, 32, 48, 64, 96]
@@ -113,17 +113,17 @@ breakpoints:
   lg: "72em"
 ---
 
-# Design System: Real-Fruit-Snacks — Cyclorama Dawn (v2.5.0)
+# Design System: Real-Fruit-Snacks — Cyclorama Dawn (v3.0.0)
 
 Authoritative `DESIGN.md` aligned with [`BRAND.md`](../BRAND.md), [`brand/BRAND-RULES.md`](../brand/BRAND-RULES.md), and [`skills/rfs-brand/SKILL.md`](../skills/rfs-brand/SKILL.md).
 
 ## 1. Visual Theme & Atmosphere
 
-**Creative North Star: "The Lighting-Desk Cyclorama"**
+**Cyclorama Dawn**
 
-Cyclorama Dawn frames Real-Fruit-Snacks (`RFS`) software as an architectural studio lighting console rather than a generic SaaS template or retro CRT terminal costume. Absorbent neutral matte black (`#050507`, zero blue-slate tint) holds dense technical content, while calibrated linear washes of **Glacial Steel** (`#1F547A`) sweeping into **Maritime Beacon Orange** (`#F06E2B`) establish depth and drive the six-cue lighting continuum from **LX 263 Beacon Horizon** (explicit dark default) to **LX 512 Alabaster Day** (opt-in light mode on `#F5F7F9`).
+The manual and RFS profile art show a striped Maritime Beacon Orange sun above six ridgelines. Fine Glacial Steel contours, crosshairs and a circular scale connect the landscape to the mark construction drawings. Use the matching [dark](assets/rfs-horizon-dark.svg) or [light](assets/rfs-horizon-light.svg) master. Place lettering beside the landscape on wide screens and above it on phones.
 
-Every surface is engineered for solo-authored credibility: local-first execution, zero external CDN requests, self-hosted variable WOFF2 typography, WCAG AA/AAA text contrast in both modes, and explicit `IN -> OUT` proofs.
+Product interfaces retain the physical controls of a lighting console. Neutral matte black (`#050507`) is the default ground. Calibrated washes of **Glacial Steel** (`#1F547A`) and **Maritime Beacon Orange** (`#F06E2B`) connect **LX 263 Beacon Horizon** with **LX 512 Alabaster Day**, the opt-in light mode on `#F5F7F9`.
 
 ## 2. Color Palette & Roles
 
@@ -134,7 +134,7 @@ Every surface is engineered for solo-authored credibility: local-first execution
   - Success `[ok]`: Mint `--rfs-signal` (`#3DDC97` / `#127247`)
   - Warning `[!]`: Amber `--rfs-accent` (`#FFC247` / `#885800`)
   - Failure / Destructive `[x]`: Signal Crimson `--rfs-fault` (`#FF5C6C` / `#B91C2E`) and `--rfs-fault-fill` (`#C92438` / `#B91C2E`, `#FFFFFF` text)
-- **Data Visualization (`--rfs-viz-1` through `--rfs-viz-6`):** Ordered categorical sequence (`Steel` → `Beacon` → `Mint` → `Amber` → `Crimson` → `Slate`), passing `>= 5.8:1` in both Dark and Light.
+- **Data visualization** uses `--rfs-viz-1` through `--rfs-viz-6` in order from Steel to Beacon, Mint, Amber, Crimson, and Slate. Each color reaches at least 5.8:1 against `--rfs-surface` in both themes. Use direct labels and distinct markers so the chart also works in grayscale.
 - **Focus Ring:** `2px solid var(--rfs-focus)` (`#FF9254` dark / `#AD3D0A` light) with `3px` `outline-offset` on `:focus-visible`.
 
 Machine-readable exports: [`brand/tokens/rfs.css`](../brand/tokens/rfs.css), [`brand/tokens/rfs.tokens.json`](../brand/tokens/rfs.tokens.json), [`brand/tokens/rfs.dtcg.json`](../brand/tokens/rfs.dtcg.json) (W3C DTCG), [`brand/tokens/rfs-tailwind.css`](../brand/tokens/rfs-tailwind.css) (Tailwind v4 `@theme`), and [`brand/tokens/rfs-tokens.ts`](../brand/tokens/rfs-tokens.ts).
@@ -154,7 +154,8 @@ Load `rfs.css`, then `rfs-components.css`, then optional zero-dependency `rfs-mo
 - **Upgraded Hardware Loaders (4 Native Systems):** `.rfs-progress-dmx-shell` (DMX Cue Meter with etched 10% ticks + Signal Mint `100%` lock), `.rfs-progress` (Horizon Alive Trace), `.rfs-led-ladder` (20-cell patch-bay LED bar), and `.rfs-progress-ring` / `.rfs-spinner` (hollow `border-area` conic ring using `background-image:` overrides).
 - **Badges & Filter Chips (`D · Terminal Token` only):** `4px` radius, `--rfs-code-bg` surface, `1px solid var(--rfs-line)` full perimeter, colored bracketed `.k` prefix (`[ok]`, `[!]`, `[x]`, `[steel]`, `[beacon]`) + neutral `--rfs-text`. Zero `99px` capsule pills or status dots.
 - **Framed Code Cards (`.rfs-code-card`):** Explicit language badge header + `.rfs-tok-*` syntax coloring + wrapped lines by default (`pre-wrap`, `overflow-wrap: anywhere`; `.rfs-code-scroll` opt-in for ASCII art/wide tables). Zero macOS traffic-light dots.
-- **Callouts & Quotes:** `.rfs-callout.is-{note,tip,warn,fail}` and `.rfs-quote` use a `3.5px` inline-start semantic rail paired with `1px` `--rfs-line` borders and explicit uppercase tone labels.
+- **Highlights and links** use `.rfs-mark-beacon` for a key point and `.rfs-mark-steel` for a technical detail. Use `.rfs-link-prose` for links in a sentence. Featured links (`.rfs-link-sweep`) keep a full-width 2.5 px Steel-to-Beacon underline on every line. Only the text color changes on hover or keyboard focus. The dotted underline on `.rfs-abbr` signals a definition.
+- **Callouts** use `.rfs-callout.is-{note,tip,warn,fail}` with a `3.5px` leading border, `1px` borders on the other sides, and a written label. **Quotations** use `.rfs-quote` with a `3.5px` Steel-to-Beacon rule. Preserve the source wording and include attribution.
 - **Branded Native `<dialog class="rfs-dialog">` & Semantic Toasts:** Zero `window.alert()`, `window.confirm()`, or `window.prompt()`. Destructive actions use `<dialog class="rfs-dialog is-destructive">` naming the target, `autofocus` on **Cancel**, and `.rfs-btn-fault` confirm. Non-blocking `popover="manual"` toasts tint via `.rfs-toast.is-{ok,warn,fail,info}`.
 - **Icons (`rfs-icons.svg` + `.rfs-icon-live`):** 60 monochrome `24×24` Precision Silkscreen stroke icons (`1.75px`, `square` caps, `miter` joins, `>= 44×44px` tap targets, recolorable via `.rfs-icon-*`). Calm by default; opt into bespoke part-level hover/click choreography on all 60 icons with `.rfs-icon-live` + `data-rfs-motion="part-*"` + `data-rfs-icon-click`.
 
@@ -173,7 +174,7 @@ Load `rfs.css`, then `rfs-components.css`, then optional zero-dependency `rfs-mo
 
 - **Flat Hairline-First Architecture:** Separate resting planes using `1px` full-perimeter hairlines (`--rfs-line`, `--rfs-line-strong` >= 3.11:1) and matte luminance steps (`--rfs-bg` → `--rfs-surface` → `--rfs-raised`)—never neon glows, glassmorphic floating pills, or heavy card drop shadows.
 - **Z-Index Scale:** `base: 0`, `sticky: 20`, `nav: 40`, `popover: 60`, `modal: 80`, `toast: 100`.
-- **Motion & CAD Geometry (`[dwg] rfs-01`–`rfs-06`):** Enabled by default on web UIs (`--rfs-ease`, `--rfs-ease-detent` 3.5% mechanical settle, `--rfs-ease-in-out`, `--rfs-ease-exit`, `--rfs-dur-fast: 150ms`, `--rfs-dur-base: 250ms`, `--rfs-dur-detent: 340ms`, `--rfs-dur-jump: 360ms`, `--rfs-dur-slow: 520ms`). SVG assets strictly follow the Static-First Invariant with keyframes guarded inside `@media (prefers-reduced-motion: no-preference)`. Geometric clear-space rules: `14u` (`1×rx`) on `64×64u` org tile (`rfs-01`), `16u` + `< 160px` collapse on `405×64u` lockup (`rfs-02`), `2u` inset + `44×44px` tap target on `24×24u` icons (`rfs-03`), `1200×560` + `40px` social bleed (`1280×640`) on Repo Cover v2 (`rfs-04`), `64px` shell header scrollbar lock (`rfs-05`), and bespoke **Product Icons & Favicons (`rfs-06`)** on the shared `64×64u rx 14` rising-wash chassis (centered `44×44u` symbol slot `10u` margin, zero internal bottom bar, `Ø 51.2u` 80% maskable safe circle, crisp at `16×16px`; exported via `tools/make-app-icon.py`; never clone `[RFS] + <NAME>` for standalone apps).
+- **Motion & CAD Geometry (`[dwg] rfs-01`–`rfs-06`):** Enabled by default on web UIs (`--rfs-ease`, `--rfs-ease-detent` 3.5% mechanical settle, `--rfs-ease-in-out`, `--rfs-ease-exit`, `--rfs-dur-fast: 150ms`, `--rfs-dur-base: 250ms`, `--rfs-dur-detent: 340ms`, `--rfs-dur-jump: 360ms`, `--rfs-dur-slow: 520ms`). SVG assets strictly follow the Static-First Invariant with keyframes guarded inside `@media (prefers-reduced-motion: no-preference)`. Geometric clear-space rules: `14u` (`1×rx`) on `64×64u` Sunrise tile (`rfs-01`), `16u` + `< 160px` collapse on `400×64u` lockup (`rfs-02`), `2u` inset + `44×44px` tap target on `24×24u` icons (`rfs-03`), `1200×560` + `40px` social bleed (`1280×640`) on Repo Cover v2 (`rfs-04`), `64px` shell header scrollbar lock (`rfs-05`), and bespoke **Product Icons & Favicons (`rfs-06`)** on the shared `64×64u rx 14` rising-wash chassis (centered `44×44u` symbol slot `10u` margin, zero internal bottom bar, `Ø 51.2u` 80% maskable safe circle, crisp at `16×16px`; exported via `tools/make-app-icon.py`; never clone `[RFS] + <NAME>` for standalone apps).
 
 ## 7. Do's and Don'ts
 

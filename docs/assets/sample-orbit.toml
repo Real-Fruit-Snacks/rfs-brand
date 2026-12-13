@@ -1,0 +1,5 @@
+name = "rfs-brand"
+description = "Create a shared identity for local tools"
+
+[panel]
+kind = "orbit"

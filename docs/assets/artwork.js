@@ -1,0 +1,135 @@
+/* 07 · Serve the generated files directly, including the 400 px proof. */
+(() => {
+  const get = id => document.getElementById(id);
+  const selected = name => document.querySelector('[name="' + name + '"]:checked').value;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const extension = file => file.split(".").pop().toUpperCase();
+  const artURL = name => "assets/" + name + "?v=alpine-2";
+  let playing = false;
+  let revision = 0;
+
+  function banners() {
+    const theme = selected("banner-theme");
+    const kind = selected("banner-kind");
+    const family = get("afterglow");
+    family.dataset.edition = theme;
+    family.querySelectorAll("[data-family]").forEach(image => {
+      const src = artURL(image.dataset.family.replace("THEME", theme));
+      if (image.getAttribute("src") !== src) image.src = src;
+    });
+    const live = playing && !reduced.matches && kind === "ambient";
+    for (const panel of get("art-standards-tabs").querySelectorAll("[data-art]")) {
+      panel.hidden = panel.id !== "art-panel-" + kind;
+      if (panel.hidden) continue;
+      const file = panel.dataset.art.replace("THEME", theme);
+      const artwork = kind === "ambient" ? file.replace("-static.png", ".svg") : file;
+      const image = panel.querySelector("img");
+      const animated = live || (kind === "oneshot" && !reduced.matches);
+      image.src = animated ? artURL(artwork) + "&play=" + ++revision : artURL(file.replace("-animated", ""));
+      panel.querySelector("a").href = artURL(artwork);
+      if (kind === "ambient") get("afterglow-still").href = artURL(file);
+    }
+    get("banner-replay").hidden = get("board-toggle-play").hidden = reduced.matches;
+    get("banner-help").textContent = reduced.matches
+      ? "[i] Reduced motion is on. The preview is still. You can download the animation."
+      : "Choose Dark or Light to preview this artwork and the examples below.";
+    get("board-toggle-play").textContent = live ? "Stop" : "Play Afterglow";
+    get("board-state-badge").textContent = live ? "[i] Playing · 18 s loop" : "[i] Still preview";
+  }
+  get("art-standards-tabs").addEventListener("change", () => {
+    playing = false;
+    banners();
+  });
+  get("board-toggle-play").addEventListener("click", () => {
+    playing = !playing;
+    banners();
+  });
+  get("banner-replay").addEventListener("click", banners);
+
+  const select = get("art-file");
+  const artwork = get("file-stage").querySelector("img");
+  const captions = [
+    "This crop centers the sun above the reflection. Keep text clear of both.",
+    "Use this banner at the top of an organization README.",
+    "The sunrise plays once. Use the still banner for a static preview.",
+    "Use the full frame for links to the organization.",
+    "The wide header fits a three-to-one crop.",
+    "Use this Sunrise avatar for RFS profiles. The inset keeps the artwork inside a circular crop.",
+    "Afterglow at 1600 × 800 px. Keep the reflection centered when cropping.",
+    "Afterglow loops every 18 seconds. Play the animation in Landscape & banners.",
+  ];
+  function downloads() {
+    const file = select.value.replace("THEME", selected("download-theme"));
+    const fallback = file.replace(/^(afterglow-\w+)\.svg$/, "$1-static.png");
+    const src = reduced.matches ? fallback.replace("-animated", "") : fallback;
+    const link = get("art-save");
+    link.href = artURL(file);
+    link.lastChild.textContent = " Download " + extension(file);
+    get("art-name").textContent = file;
+    get("where-cap").textContent = captions[select.selectedIndex];
+    get("art-size").textContent = "[i] Loading";
+    artwork.alt = select.selectedOptions[0].textContent;
+    artwork.src = artURL(src);
+  }
+  artwork.onload = () => {
+    get("art-size").textContent = artwork.naturalWidth + " × " + artwork.naturalHeight + " px · " + extension(select.value);
+  };
+  artwork.onerror = () => { get("art-size").textContent = "[x] Preview unavailable"; };
+  get("art-downloads").addEventListener("change", downloads);
+
+  const cover = get("cover-stage").querySelector("img");
+  const purposes = {
+    cover: "Use Afterglow for a project introduction. The lake and the sun share a vertical axis.",
+    "sample-flow": "Use Flow for a conversion. Show the input, the operation and the files it produces.",
+    "sample-terminal": "Use Terminal for a command-line tool. Show a real command and its result.",
+    "sample-orbit": "Use Orbit for related tools or services. The paths pass behind the sun and above the valley.",
+    "sample-contour": "Use Contour for maps, data and visual tools. The lines follow the slope of each ridge.",
+  };
+  const size = () => {
+    if (!cover.naturalWidth) return;
+    get("cover-result").textContent = "[i] " + cover.naturalWidth + " × " + cover.naturalHeight +
+      " px · shown at " + Math.round(cover.getBoundingClientRect().width) + " px";
+  };
+  const cmd = window.RFSManual.codeSample("cmd-gen", "cover generation", "command", (out, text) => {
+    out.replaceChildren(...text.split(" ").map((word, index) => {
+      const token = document.createElement("span");
+      token.className = "rfs-tok-" + (index === 0 ? "fn" : word.startsWith("--") ? "kw" : "str");
+      token.textContent = (index ? " " : "") + word;
+      return token;
+    }));
+  });
+  function covers() {
+    const kind = selected("cover-kind");
+    const theme = selected("cover-theme");
+    const format = get("cover-format").value;
+    const base = format === "social" ? (kind === "cover" ? "social" : kind + "-social") : kind;
+    const filename = base + "-" + theme + "." + (format === "social" ? "png" : format);
+    const src = artURL(filename);
+    cover.alt = "RFS brand " + (kind === "cover" ? "Afterglow" : kind.slice(7)) + " cover, " + theme + " theme";
+    cover.height = format === "social" ? 640 : 560;
+    cover.width = format === "social" ? 1280 : 1200;
+    get("cover-stage").toggleAttribute("data-social", format === "social");
+    get("cover-purpose").textContent = purposes[kind];
+    cover.src = src;
+    get("cover-save").href = src;
+    get("cover-save").lastChild.textContent = " Save " + extension(filename);
+    get("cover-config").href = artURL(kind + ".toml");
+    get("cover-config").textContent = "Download " + kind + ".toml";
+    get("cover-instructions").hidden = kind !== "cover";
+    cmd("python tools/make-cover.py docs/assets/" + kind + ".toml --out build/" + kind);
+    resize();
+  }
+  function resize() {
+    get("cover-stage").toggleAttribute("data-small", get("check-cover").checked);
+    get("cover-stage").toggleAttribute("data-guides", get("cover-guides").checked);
+    size();
+  }
+  get("covers").addEventListener("change", e => ["check-cover", "cover-guides"].includes(e.target.id) ? resize() : covers());
+  cover.onload = size;
+  cover.onerror = () => { get("cover-result").textContent = "[x] Cover unavailable"; };
+  new ResizeObserver(size).observe(cover);
+  reduced.addEventListener("change", () => { playing = false; banners(); downloads(); });
+  banners();
+  downloads();
+  covers();
+})();

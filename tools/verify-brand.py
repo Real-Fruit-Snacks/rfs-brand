@@ -15,6 +15,8 @@ import json
 import os
 import re
 import sys
+from html.parser import HTMLParser
+from zipfile import ZipFile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -35,7 +37,11 @@ RX_CDN_FONTS = re.compile(r"fonts\.googleapis\.com|fonts\.gstatic\.com|use\.type
 RX_BANNED_COPY = re.compile(r"\b(blazing|supercharge|seamless|awesome)\b", re.I)
 RX_SHIELDS = re.compile(r"img\.shields\.io", re.I)
 RX_EMOJI = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
-RFS_MONOGRAM_SIG = "M18.54 40 16.22 31.46"
+RFS_MONOGRAM_SIGNATURES = (
+    "M8 27h12l3.5 3.5v8",  # Sunrise
+    "M1 5h4v4H4l1 3H3.5",  # Sunrise at favicon sizes
+    "M18.54 40 16.22 31.46",  # Earlier releases
+)
 RX_RFS_ICON_ARIA = re.compile(r'aria-label\s*=\s*["\'](?:RFS|Real-Fruit-Snacks)["\']', re.I)
 ORG_HUB_REPOS = {
     ".github",
@@ -199,6 +205,16 @@ def audit_repo(repo_path: str, rep: Reporter, github: bool = False):
         rep.fail(f"[{name}] repository path does not exist: {repo_dir}")
         return
 
+    # Both GitHub source archives and the offline kit add a ref to the folder.
+    # Only the brand repository ships the canonical mark, tokens and its skill.
+    if re.fullmatch(r"rfs-brand-(?:main|v?\d+\.\d+\.\d+)", name) and all(
+        os.path.isfile(os.path.join(repo_dir, item)) for item in (
+            "brand/mark/rfs-mark-dark.svg", "brand/tokens/rfs.tokens.json",
+            "skills/rfs-brand/SKILL.md", "tools/make-marks.py",
+        )
+    ):
+        name = "rfs-brand"
+
     # 1. README checks (ultra-minimal landing page contract)
     readme_path = os.path.join(repo_dir, "README.md")
     summary = ""
@@ -269,9 +285,11 @@ def audit_repo(repo_path: str, rep: Reporter, github: bool = False):
     cover_dark = os.path.join(repo_dir, "docs", "assets", "cover-dark.svg")
     if os.path.exists(cover_light):
         svg_l = open(cover_light, encoding="utf-8", errors="ignore").read()
-        if 'opacity="0.14"' in svg_l:
+        # Inspect the floor wash itself. Artwork can contain independent translucent paths.
+        wash = re.findall(r'<rect\b(?=[^>]*\sfill="url\(#cyc-h\)")[^>]*\sopacity="([^"]+)"', svg_l)
+        if "0.14" in wash:
             rep.fail(f"[{name}] docs/assets/cover-light.svg still uses legacy 0.14 wash (regenerate for 0.32)")
-        elif 'opacity="0.32"' in svg_l:
+        elif "0.32" in wash:
             rep.ok(f"[{name}] docs/assets/cover-light.svg uses calibrated 0.32 light floor wash")
         if "@keyframes" in svg_l and "prefers-reduced-motion:no-preference" not in svg_l and "prefers-reduced-motion: no-preference" not in svg_l:
             rep.fail(f"[{name}] docs/assets/cover-light.svg has @keyframes outside prefers-reduced-motion guard")
@@ -364,13 +382,13 @@ def audit_repo(repo_path: str, rep: Reporter, github: bool = False):
             if os.path.isfile(cp):
                 checked_icons.append(cand.replace("\\", "/"))
                 itxt = open(cp, encoding="utf-8", errors="ignore").read()
-                if RFS_MONOGRAM_SIG in itxt or RX_RFS_ICON_ARIA.search(itxt):
+                if any(sig in itxt for sig in RFS_MONOGRAM_SIGNATURES) or RX_RFS_ICON_ARIA.search(itxt):
                     hits.append(
                         f"{cand.replace(os.sep, '/')} clones parent RFS monogram instead of a bespoke Product Icon ([dwg] rfs-06)"
                     )
         for rel, html in html_files:
             m_hdr = re.search(r"<header[\s\S]*?</header>", html, re.I)
-            if m_hdr and RFS_MONOGRAM_SIG in m_hdr.group(0):
+            if m_hdr and any(sig in m_hdr.group(0) for sig in RFS_MONOGRAM_SIGNATURES):
                 hits.append(
                     f"{rel} header inlines parent RFS monogram instead of a bespoke Product Icon ([dwg] rfs-06)"
                 )
@@ -388,6 +406,27 @@ def audit_repo(repo_path: str, rep: Reporter, github: bool = False):
         github_metadata_check(repo_dir, name, summary, rep)
 
 
+class LightingCues(HTMLParser):
+    """Collect the lighting controls used to build the preview and CSS download."""
+
+    def __init__(self):
+        super().__init__()
+        self.cues = []
+        self.label = None
+
+    def handle_starttag(self, tag, attrs):
+        fields = dict(attrs)
+        if tag == "label":
+            self.label = fields
+        elif tag == "input" and fields.get("name") == "cyc-cue":
+            label = self.label or {}
+            self.cues.append((fields.get("value"), label.get("data-mode"), label.get("data-stops", "").split()))
+
+    def handle_endtag(self, tag):
+        if tag == "label":
+            self.label = None
+
+
 def verify_brand_kit(args, rep: Reporter):
     # 1. Validate tokens JSON + CHANGELOG parity
     tok_path = os.path.join(ROOT, "brand", "tokens", "rfs.tokens.json")
@@ -400,6 +439,30 @@ def verify_brand_kit(args, rep: Reporter):
         version = None
 
     if version:
+        preview = LightingCues()
+        with open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8") as manual:
+            preview.feed(manual.read())
+        expected = [(c.get("lx"), c.get("mode"), c.get("stops")) for c in tokens.get("cyclorama", [])]
+        if len(expected) != 6 or preview.cues != expected:
+            rep.fail("Lighting cue order, modes or gradient stops in docs/index.html differ from rfs.tokens.json")
+        else:
+            rep.ok("All six lighting cues match rfs.tokens.json")
+
+        # The manual measures gaps in CSS. The token download also includes JSON.
+        with open(os.path.join(ROOT, "brand", "tokens", "rfs.css"), encoding="utf-8") as sheet:
+            layout = dict(re.findall(r"--rfs-(space-\d+|radius-sm|radius-md):\s*(\d+)px;", sheet.read()))
+        gaps = {str(i): int(layout.get(f"space-{i}", -1)) for i in range(1, 10)}
+        radii = {
+            "sm": layout.get("radius-sm", "") + "px",
+            "card": layout.get("radius-md", "") + "px",
+            "chip": "4px",
+            "tile": f"{14 / 64:.3%}",
+        }
+        if gaps != tokens.get("space") or any(tokens.get("radius", {}).get(k) != v for k, v in radii.items()):
+            rep.fail("Check the spacing and corner radii in rfs.tokens.json against rfs.css, the 4px badge and the 14/64 tile")
+        else:
+            rep.ok("All nine spacing steps and four corner radii match rfs.tokens.json")
+
         cl_path = os.path.join(ROOT, "CHANGELOG.md")
         cl = open(cl_path, encoding="utf-8").read() if os.path.exists(cl_path) else ""
         if re.search(rf"^## {re.escape(version)} ", cl, re.M):
@@ -463,6 +526,39 @@ def verify_brand_kit(args, rep: Reporter):
             rep.fail(f"icon library incomplete: {', '.join(missing[:6])}")
         else:
             rep.ok(f"icon library complete ({len(idata['icons'])} standalone SVGs + sprite symbols)")
+
+        # Static artwork and live examples share geometry. Only the live copy
+        # button includes its confirmation check.
+        assets = os.path.join(ROOT, "docs", "assets")
+        with open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8") as page:
+            tiles = dict(re.findall(r'data-icon-name="([^"]+)"[^>]*>\s*<svg[^>]*>(.*?)</svg>', page.read(), re.S))
+        with open(os.path.join(assets, "icon-motion.html"), encoding="utf-8") as page:
+            sheet = page.read()
+        symbols = dict(re.findall(r'<symbol id="rfs-i-([^"]+)"[^>]*>(.*?)</symbol>', sprite, re.S))
+        names = {item["name"] for item in idata["icons"]}
+        if len(names) != 60 or names != set(tiles) or names != set(symbols):
+            rep.fail("Expected the same 60 icon names in the manifest, sprite and manual")
+        mismatches = []
+        with ZipFile(os.path.join(assets, "rfs-icons.zip")) as kit:
+            for item in idata["icons"]:
+                name = item["name"]
+                live = item.get("innerLive", item["inner"])
+                with open(os.path.join(ROOT, "brand", "icons", name + ".svg"), "rb") as f:
+                    svg = f.read()
+                if (item["inner"] != symbols.get(name) or live != tiles.get(name)
+                        or f'{live}</svg>{name}</button>' not in sheet
+                        or item["inner"].encode() not in svg
+                        or kit.read("icons/" + name + ".svg").splitlines() != svg.splitlines()):
+                    mismatches.append(name)
+            for filename in ("rfs-icons.svg", "icons.json", "rfs.css", "rfs-components.css",
+                             "rfs-motion.js", "icon-motion.html", "rfs-fonts.css"):
+                with open(os.path.join(assets, filename), "rb") as source:
+                    if kit.read(filename).splitlines() != source.read().splitlines():
+                        mismatches.append(filename)
+        if mismatches:
+            rep.fail(f"Icon previews or download out of sync: {', '.join(mismatches)}")
+        else:
+            rep.ok("Icon drawings, sprite, motion sheet and downloadable kit match")
     except Exception as e:
         rep.fail(f"icon library check failed: {e}")
 
@@ -478,6 +574,8 @@ def verify_brand_kit(args, rep: Reporter):
         ("brand/BRAND-RULES.md", "docs/assets/BRAND-RULES.md"),
         ("brand/icons/rfs-icons.svg", "docs/assets/rfs-icons.svg"),
         ("brand/icons/icons.json", "docs/assets/icons.json"),
+        ("assets/rfs-horizon-dark.svg", "docs/assets/rfs-horizon-dark.svg"),
+        ("assets/rfs-horizon-light.svg", "docs/assets/rfs-horizon-light.svg"),
         ("assets/rfs-banner-dark.svg", "docs/assets/rfs-banner-dark.svg"),
         ("assets/rfs-banner-light.svg", "docs/assets/rfs-banner-light.svg"),
         ("assets/rfs-banner-dark-animated.svg", "docs/assets/rfs-banner-dark-animated.svg"),

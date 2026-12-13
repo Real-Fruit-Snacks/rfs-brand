@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="sketchbook">
+  <defs>
+    <linearGradient id="app-ico-cyc-rise" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#FFFFFF" />
+      <stop offset=".52" stop-color="#FFFFFF" />
+      <stop offset="1" stop-color="#82BCD9" stop-opacity=".24" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#FFFFFF" />
+  <rect width="64" height="64" rx="14" fill="url(#app-ico-cyc-rise)" opacity=".72" />
+  <rect x=".625" y=".625" width="62.75" height="62.75" rx="13.375" fill="none" stroke="#BDC9D3" stroke-width="1.25" />
+  <g id="app-sym-sketchbook">
+    <path fill="#0D1823" d="M14 10h35l5 5v34l-5 5H14V44h6v4h28V16H20v4h-6Zm0 17h6v10h-6Z" />
+    <path fill="#23628C" d="M10 19h12v6H10Zm0 20h12v6H10Z" />
+    <circle fill="#CA4812" cx="38" cy="25" r="6" />
+    <path fill="#23628C" d="m25 44 7-13 5 7 4-4 5 10Z" />
+    <path fill="#82BCD9" d="m32 31 5 7-5 6Z" />
+  </g>
+</svg>

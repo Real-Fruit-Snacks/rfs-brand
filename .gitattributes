@@ -1,5 +1,11 @@
-# Left out of the release zip (git archive): repo plumbing and this repo's own cover.
+# Ship the runnable manual and the source artwork needed by the generators.
+# Keep text in generated downloads identical on Windows and Linux.
+*               text=auto eol=lf
+*.png           binary
+*.ico           binary
+*.zip           binary
+*.woff2         binary
+*.ttf           binary
 .github/        export-ignore
-docs/           export-ignore
 .gitattributes  export-ignore
 .gitignore      export-ignore

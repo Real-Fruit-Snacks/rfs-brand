@@ -9,14 +9,14 @@ Writes (next to cover.toml unless --out is given):
     cover-dark.png   cover-light.png     1200x560  docs site og:image (finished frame)
     social-dark.png  social-light.png    1280x640  GitHub Settings > Social preview
 
-World: Cyclorama Dawn (Steel & Beacon Orange).
+Flow, Terminal, Orbit and Contour use make-afterglow.py beside this script.
 Typography: Big Shoulders Stencil (display), Albert Sans (UI/prose), Azeret Mono (code/meta).
-All glyphs are outlined from self-hosted variable .woff2 files in tools/fonts/, so SVGs
+All glyphs are outlined from self-hosted variable .woff2 files, so SVGs
 render identically on GitHub, browsers, and image viewers with zero font dependencies.
 
 Requires Python 3.11+, fonttools, brotli, resvg-py (or cairosvg), and pillow (for --preview).
 """
-import argparse, base64, io, json, math, os, re, struct, sys, tempfile, tomllib
+import argparse, importlib.util, base64, io, json, math, os, re, struct, sys, tempfile, tomllib
 from xml.sax.saxutils import escape
 
 try:
@@ -458,7 +458,11 @@ ATTR = re.compile(r'([\w-]+)="([^"]*)"')
 
 
 def panel_art(cfg, c, base):
-    p = os.path.join(base, cfg.get("file", "cover-art.svg"))
+    # A single source still works for existing tokenized artwork.
+    file = cfg.get("file", "cover-art.svg")
+    if c is THEMES["light"]:
+        file = cfg.get("file_light", file)
+    p = os.path.join(base, file)
     try:
         with open(p, encoding="utf-8") as fh:
             src = fh.read()
@@ -575,7 +579,7 @@ def compose_v1(cfg, theme, base, social=False):
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {fw} {fh}" width="{fw}" height="{fh}" '
         f'role="img" aria-label="{label}">\n{defs}\n<g clip-path="url(#c)">{field}\n'
-        f'<g transform="translate({dx} {dy})">\n{body}\n</g>\n{mark}</g></svg>\n'
+        f'<g transform="translate({dx} {dy})">\n{body}\n</g>\n</g></svg>\n'
     )
 
 
@@ -607,6 +611,12 @@ class Motion:
             f"animation:rfs-draw-{axis} {dur:g}s {EASE} {start:g}s both}}"
         )
         self.end = max(self.end, start + dur)
+        return cls
+
+    def fade(self, at, duration=.34):
+        cls = self._cls()
+        self.rules.append(f".{cls}{{animation:rfs-appear {duration:g}s {EASE} {at:g}s both}}")
+        self.end = max(self.end, at + duration)
         return cls
 
     def appear(self, at):
@@ -642,6 +652,7 @@ class Motion:
             "<style>@media (prefers-reduced-motion:no-preference){"
             "@keyframes rfs-draw-x{from{transform:scaleX(0)}}"
             "@keyframes rfs-draw-y{from{transform:scaleY(0)}}"
+            "@keyframes rfs-appear{from{opacity:0}}"
             "@keyframes rfs-hidden{from,to{opacity:0}}"
             "@keyframes rfs-shown{from,to{opacity:1}}"
             "@keyframes rfs-blink{0%{opacity:1}50%{opacity:0}}"
@@ -674,215 +685,112 @@ def name_lines(name):
 def status_token(ln, c):
     """Parse status prefix into (bracket_tag, tag_color, body_text, body_color)."""
     for pre, tag, key in (("ok ", "[ok]", "mint"), ("! ", "[!]", "amber"), ("x ", "[x]", "fault")):
-        if ln.startswith(pre):
-            return tag, c[key], ln[len(pre) :], c["text"]
+        if ln.startswith((pre, tag + " ")):
+            return tag, c[key], ln.split(" ", 1)[1], c["text"]
     return "", c["mute"], ln, c["mute"]
 
 
-FL_LABEL, FL_NOTE, FL_VALUE, FL_CHIP, FL_TOOL = 21, 16, 46, 17, 17.5
-FL_INSET = 30
-FL_GAP = 10
+def fit_panel(face, text, width, size):
+    while size >= 12:
+        if advance(face, text, size) <= width:
+            return size
+        size -= 1
+    sys.exit(f"cover panel: shorten {text!r} to fit the frame")
 
 
-def flow_end(node, c, cx, y, w, which, below=False):
-    label, note = node.get("label", ""), node.get("note", "")
-    value, chips = node.get("value"), node.get("chips")
-    tone = node.get("tone", "text")
-    if not label:
-        sys.exit(f"flow panel: {which} needs a label")
-    if tone not in TONES:
-        sys.exit(f"flow panel: {which} tone must be one of {', '.join(TONES)}, not {tone!r}")
-    if (value is None) == (chips is None):
-        sys.exit(f"flow panel: {which} needs a value or chips (one of them)")
-    is_in = which == "input"
-    fill, room = c[tone], w - 2 * FL_INSET - 44
-    lw = advance("sans-semibold", label, FL_LABEL)
-    nw = advance("mono", note, FL_NOTE) if note else 0
-    gap = 10 if note else 0
-    if lw + gap + nw > room:
-        sys.exit(f"flow panel: {which} label and note too long for one line: {label!r} {note!r}")
-    cap = 0.70 * FL_LABEL
-    head_h = cap + 0.22 * FL_LABEL
-
-    def head(y_top):
-        hx, L = cx - (lw + gap + nw) / 2, y_top + cap
-        return (
-            text_el("sans-semibold", label, hx, L, FL_LABEL, c["text"])
-            + (text_el("mono", note, hx + lw + gap, L, FL_NOTE, c["mute"]) if note else "")
-        )
-
-    chip_border = c["steel-border"] if is_in else c["mint-border"]
-    chip_bg = c["steel-tint"] if is_in else c["mint-tint"]
-
-    if value is not None:
-        size = FL_VALUE
-        while advance("mono-semibold", value, size) > room and size > 30:
-            size -= 2
-        if advance("mono-semibold", value, size) > room:
-            sys.exit(f"flow panel: {which} value too long: {value!r}")
-        body_h = 0.698 * size
-
-        def body(y_top):
-            return text_el("mono-semibold", value, cx, y_top + body_h, size, fill, 0, "middle")
+def landscape_field(c, theme, w, h, kind, supplied=""):
+    """Fill the cover with the same uncropped source as the profile banner."""
+    scale = h / V2_PH
+    if supplied:
+        # Custom bleed artwork uses the 528 x 448 artwork coordinate system.
+        canvas = supplied
     else:
-        if not 1 <= len(chips) <= 3:
-            sys.exit(f"flow panel: {which} takes 1-3 chips")
-        pad, cg, body_h = 11, 9, 35
-        ws = [advance("mono-semibold", t, FL_CHIP) + 2 * pad for t in chips]
-        total = sum(ws) + cg * (len(ws) - 1)
-        if total > room + 24:
-            sys.exit(f"flow panel: {which} chips too wide ({total:.0f}px of {room + 24}): {chips!r}")
-
-        def body(y_top):
-            out, x = [], cx - total / 2
-            for t, cw in zip(chips, ws):
-                out.append(
-                    f'<rect x="{x + 0.6:.2f}" y="{y_top + 0.6:.1f}" width="{cw - 1.2:.2f}" height="{body_h - 1.2}" '
-                    f'rx="4" fill="{chip_bg}" stroke="{chip_border}" stroke-width="1.2"/>'
-                )
-                out.append(text_el("mono-semibold", t, x + cw / 2, y_top + body_h / 2 + 5.8, FL_CHIP, fill, 0, "middle"))
-                x += cw + cg
-            return "".join(out)
-
-    content_h = head_h + FL_GAP + body_h - (0 if below else 0.22 * FL_LABEL)
-    pad_y = 14
-    box_h = content_h + 2 * pad_y
-    box_x, box_w = 22, w - 44
-    tag_txt = "[in]" if is_in else "[out]"
-    idx_txt = "01" if is_in else "02"
-    accent = c["steel-ink"] if is_in else c["mint"]
-    border = c["steel-border"] if is_in else c["mint-border"]
-    tint = c["steel-tint"] if is_in else c["mint-tint"]
-    tag_w = advance("mono-semibold", tag_txt, 10.5) + 12
-    frame = (
-        f'<rect x="{box_x}" y="{y:.1f}" width="{box_w}" height="{box_h:.1f}" rx="8" fill="{c["code-bg"]}" stroke="{border}" stroke-width="1.25"/>'
-        f'<rect x="{box_x + 0.75}" y="{y + 10:.1f}" width="3.5" height="{box_h - 20:.1f}" rx="1.75" fill="{accent}"/>'
-        f'<rect x="{box_x + 12}" y="{y + 9:.1f}" width="{tag_w:.1f}" height="19" rx="3.5" fill="{tint}" stroke="{border}" stroke-width="0.9"/>'
-        + text_el("mono-semibold", tag_txt, box_x + 18, y + 22, 10.5, accent)
-        + text_el("mono", idx_txt, box_x + box_w - 13, y + 21.5, 10, c["mute"], 0.6, "end")
-    )
-    inner_y = y + pad_y
-    if below:
-        svg = frame + body(inner_y) + head(inner_y + body_h + FL_GAP)
-    else:
-        svg = frame + head(inner_y) + body(inner_y + head_h + FL_GAP - 0.22 * FL_LABEL)
-    return svg, box_h
+        spec = importlib.util.spec_from_file_location("afterglow", os.path.join(HERE, "make-afterglow.py"))
+        art = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(art)
+        canvas = art.crop(art.fragment(theme, kind), V2_PW, V2_PH)
+    axis = w * (.861 if kind == "flow" else .741)
+    sky = ""
+    if kind == "terminal":
+        # Leave a clear sky above the transcript.
+        scale *= .66
+        sky = (f'<defs><linearGradient id="shore" x2="0%" y2="100%">'
+               f'<stop offset=".42" stop-color="{c["bg"]}" stop-opacity="0"/>'
+               f'<stop offset=".65" stop-color="{c["bg"]}"/></linearGradient></defs>'
+               f'<rect width="{w}" height="{h}" fill="url(#shore)"/>')
+    bg = c["bg"]
+    stops = [(0, 1), (.29, 1), (.43, .87), (.54, .36), (.625, 0)]
+    if kind == "terminal":
+        stops = [(0, 1), (.43, 1), (.51, .68), (.62, 0)]
+    if kind == "flow":
+        stops = [(0, 1), (.37, 1), (.51, .98), (.68, .9), (.745, .74), (.80, .1), (.85, 0)]
+    gradient = "".join(f'<stop offset="{pos}" stop-color="{bg}" stop-opacity="{alpha}"/>' for pos,alpha in stops)
+    return (f'<defs><linearGradient id="reading-field">{gradient}</linearGradient></defs>'
+            f'<rect width="{w}" height="{h}" fill="{bg}"/>'
+            f'<g transform="translate({axis-scale*V2_PW/2:.3f} 0) scale({scale:.9f})">{canvas}</g>{sky}'
+            f'<rect width="{w}" height="{h}" fill="url(#reading-field)"/>'
+            f'<defs><linearGradient id="wash-edge"><stop offset=".28" stop-color="white"/>'
+            f'<stop offset=".65" stop-color="black"/></linearGradient>'
+            f'<mask id="shore-light"><rect width="{w}" height="{h}" fill="url(#wash-edge)"/></mask></defs>'
+            f'<g mask="url(#shore-light)"><rect width="{w}" height="{h}" fill="url(#cyc-h)" opacity="{c["wash-op"]}" mask="url(#cyc-mask)"/></g>')
 
 
 def panel_flow(cfg, c, mo, t0):
-    for k in ("input", "tool", "output"):
-        if not isinstance(cfg.get(k), dict):
-            sys.exit(f"flow panel needs a [panel.{k}] table")
+    """One continuous route. Station labels and symbols share a baseline."""
+    for name in ("input", "tool", "output"):
+        if not cfg.get(name, {}).get("label"):
+            sys.exit(f"flow panel: {name} needs a label")
     status = cfg.get("status") or []
     if isinstance(status, str):
         status = [status]
     if len(status) > 2:
         sys.exit("flow panel: at most 2 status lines")
-    tool = cfg["tool"]
-    w, h = V2_PW, V2_PH
-    cx = w / 2
-    hdr_h = 38
-    st_lh = 28
-    strip = 20 + st_lh * len(status) if status else 0
-    stage_h = h - hdr_h - strip
-    tok_hdr = "[flow]"
-    tok_hdr_w = advance("mono-semibold", tok_hdr, 11.5) + 14
-    o = [
-        f'<rect width="{w}" height="{h}" fill="{c["stage"]}"/>',
-        f'<rect y="{hdr_h}" width="{w}" height="{stage_h}" fill="url(#panel-grid)"/>',
-        f'<rect y="{hdr_h}" width="{w}" height="{stage_h}" fill="url(#flow-glow-in)"/>',
-        f'<rect y="{hdr_h}" width="{w}" height="{stage_h}" fill="url(#flow-glow-out)"/>',
-        f'<rect width="{w}" height="{hdr_h}" fill="{c["surface"]}"/>',
-        f'<rect width="{w}" height="3" fill="url(#rfs-rule)"/>',
-        f'<rect y="{hdr_h}" width="{w}" height="1" fill="{c["line"]}"/>',
-        f'<rect x="18" y="9" width="{tok_hdr_w:.1f}" height="21" rx="4" fill="{c["code-bg"]}" stroke="{c["line"]}"/>',
-        text_el("mono-semibold", tok_hdr, 25, 23, 11.5, c["steel-ink"]),
-        text_el("mono", "DATA PIPELINE", 25 + tok_hdr_w + 2, 23, 10.5, c["mute"], 0.9),
-        text_el("mono", "LOCAL · ZERO CLOUD", w - 18, 23, 10, c["mute"], 0.9, "end"),
-    ]
-    _, h_in = flow_end(cfg["input"], c, cx, 0, w, "input")
-    _, h_out = flow_end(cfg["output"], c, cx, 0, w, "output", below=True)
-    tok_h, edge = 40, 16
-    mid = stage_h - 2 * edge - h_in - h_out
-    if mid < tok_h + 2 * 18:
-        sys.exit("flow panel: too much in it; drop a status line or use a value instead of chips")
-    y_in = hdr_h + edge
-    y_out = y_in + h_in + mid
-
-    # D · Terminal Token active processor core in Beacon Orange
-    tl, tn = tool.get("label", ""), tool.get("note", "")
-    if not tl:
-        sys.exit("flow panel: [panel.tool] needs a label")
-    tl_tok = f"[{tl}]"
-    lw = advance("mono-semibold", tl_tok, FL_TOOL)
-    nw = advance("mono", tn, FL_NOTE) if tn else 0
-    g = 11 if tn else 0
-    pw = 34 + lw + g + nw
-    if pw > w - 2 * FL_INSET:
-        sys.exit(f"flow panel: tool label and note too long: {tl!r} {tn!r}")
-    y0, y1 = y_in + h_in + 2, y_out - 2
-    head_w, head_h, bar_w = 14, 10, 3.5
-    px0, py0 = cx - pw / 2, (y0 + y1 - head_h) / 2 - tok_h / 2
-    py1 = py0 + tok_h
-
-    # Two-stage matched conduit: Steel -> Beacon (upper), Beacon -> Mint (lower)
-    o.append(
-        f'<rect class="{mo.draw("y", t0, DUR_SLOW * 0.55)}" x="{cx - bar_w / 2}" y="{y0:.1f}" width="{bar_w}" '
-        f'height="{max(4, py0 - y0):.1f}" fill="url(#rfs-rule-v1)"/>'
-    )
-    o.append(
-        f'<rect class="{mo.draw("y", t0 + DUR_SLOW * 0.45, DUR_SLOW * 0.55)}" x="{cx - bar_w / 2}" y="{py1:.1f}" width="{bar_w}" '
-        f'height="{max(4, y1 - head_h + 1 - py1):.1f}" fill="url(#rfs-rule-v2)"/>'
-    )
-    o.append(
-        f'<path class="{mo.appear(t0 + DUR_SLOW * 0.9)}" d="M{cx - head_w / 2} {y1 - head_h:.1f} '
-        f'H{cx + head_w / 2} L{cx} {y1:.1f} Z" fill="{c["mint"]}"/>'
-    )
-    o.append(flow_end(cfg["input"], c, cx, y_in, w, "input")[0])
-    o.append(flow_end(cfg["output"], c, cx, y_out, w, "output", below=True)[0])
-
-    # Terminal port docks on [in] bottom and [tool] top/bottom
-    o.append(f'<circle cx="{cx}" cy="{y_in + h_in:.1f}" r="4" fill="{c["code-bg"]}" stroke="{c["steel-ink"]}" stroke-width="1.8"/>')
-    o.append(f'<circle cx="{cx}" cy="{py0:.1f}" r="3.5" fill="{c["code-bg"]}" stroke="{c["beacon-ink"]}" stroke-width="1.6"/>')
-    o.append(f'<circle cx="{cx}" cy="{py1:.1f}" r="3.5" fill="{c["code-bg"]}" stroke="{c["beacon-ink"]}" stroke-width="1.6"/>')
-
-    # Beacon-framed active processor block
-    o.append(
-        f'<rect x="{px0:.2f}" y="{py0:.1f}" width="{pw:.2f}" height="{tok_h}" rx="6" fill="{c["code-bg"]}"/>'
-        f'<rect x="{px0 + 0.75:.2f}" y="{py0 + 0.75:.1f}" width="{pw - 1.5:.2f}" height="{tok_h - 1.5}" '
-        f'rx="5.25" fill="{c["beacon-tint"]}" stroke="{c["beacon-border"]}" stroke-width="1.5"/>'
-        f'<line x1="{px0 - 8:.1f}" y1="{py0 + tok_h / 2:.1f}" x2="{px0:.1f}" y2="{py0 + tok_h / 2:.1f}" stroke="{c["beacon-border"]}" stroke-width="1.2"/>'
-        f'<line x1="{px0 + pw:.1f}" y1="{py0 + tok_h / 2:.1f}" x2="{px0 + pw + 8:.1f}" y2="{py0 + tok_h / 2:.1f}" stroke="{c["beacon-border"]}" stroke-width="1.2"/>'
-    )
-    o.append(text_el("mono-semibold", tl_tok, px0 + 17, py0 + tok_h / 2 + 6, FL_TOOL, c["beacon-ink"]))
-    if tn:
-        o.append(text_el("mono", tn, px0 + 17 + lw + g, py0 + tok_h / 2 + 6, FL_NOTE, c["text"]))
-
-    if status:
-        o.append(
-            f'<rect y="{h - strip}" width="{w}" height="{strip}" fill="{c["code-bg"]}"/>'
-            f'<rect y="{h - strip}" width="{w}" height="1" fill="{c["line"]}"/>'
-        )
-        parsed = [status_token(ln, c) for ln in status]
-        room = w - 2 * 22
-        ss = 15.5
-        while ss > 12.0 and max(advance("mono", (f"{tag} " if tag else "") + body, ss) for tag, _, body, _ in parsed) > room:
-            ss -= 0.5
-        sy, at = h - strip + 10 + 19.5, t0 + DUR_SLOW + 0.15
-        for tag, tag_col, body, body_col in parsed:
-            row_svg = ""
-            bx = 22.0
-            if tag:
-                row_svg += text_el("mono-semibold", tag, bx, sy, ss, tag_col)
-                bx += advance("mono-semibold", tag + " ", ss)
-            row_svg += text_el("mono", body, bx, sy, ss, body_col)
-            o.append(f'<g class="{mo.appear(at)}">{row_svg}</g>')
-            sy += st_lh
-            at += LINE_GAP
-    return "\n".join(o), ""
+    blue, orange = c["steel-ink"], c["beacon-ink"]
+    marks = ["M-14-19H4L15-8V19H-14Z M4-18V-8H14 M-7 0H8 M-7 8H5",
+             "M-16-11L-5 0-16 11 M1 11H17",
+             "M-19-9 0-18 19-9 0 0Z M-19 0 0 9 19 0 M-19 9 0 18 19 9"]
+    o = []
+    shift = 16 if not status else (0 if len(status) == 1 else -14)
+    for i, key in enumerate(("input", "tool", "output")):
+        node = cfg[key]
+        label, value, chips = node["label"], node.get("value"), node.get("chips")
+        if key == "tool":
+            label, value = node.get("note", ""), label
+        elif bool(value) == bool(chips) or (chips and len(chips) > 3):
+            sys.exit(f"flow panel: {key} needs a value or one to three chips")
+        elif node.get("note"):
+            label += " · " + node["note"]
+        tone = node.get("tone", "text")
+        if tone not in TONES:
+            sys.exit(f"flow panel: invalid tone {tone!r}")
+        ink = orange if i == 1 else blue
+        y = 70 + 133*i + shift
+        if i:
+            o.append(f'<g class="{mo.draw("y",t0+i*.34-.26,.32)}">'
+                     f'<path d="M51 {y-93}v52" stroke="{ink}" stroke-width="2.5"/>'
+                     f'<path d="M44 {y-58}l7 8 7-8" stroke="{ink}" stroke-width="3" fill="none"/></g>')
+        o.append(f'<g transform="translate(51 {y})"><g class="{mo.fade(t0+i*.34)}">'
+                 f'<circle r="40" stroke="{ink}" stroke-width="1.5" fill="{c["bg"]}"/>'
+                 f'<circle r="34" fill="{ink}" opacity=".13"/>'
+                 f'<path d="{marks[i]}" fill="none" stroke="{ink}" stroke-width="3.5"/></g></g>')
+        o.append(f'<g class="{mo.fade(t0+i*.34+.06)}">')
+        if label:
+            o.append(text_el("sans-semibold", label, 105, y-13, fit_panel("sans-semibold", label, 223, 20), ink))
+        text = value or " · ".join(chips)
+        size = fit_panel("mono-semibold", text, 227, 29)
+        o.append(text_el("mono-semibold", text, 104, y+(28 if label else 12), size, c[tone]))
+        o.append("</g>")
+    for i, line in enumerate(status):
+        tag, ink, body, fg = status_token(line, c)
+        size = fit_panel("mono", line, 346, 17)
+        y = V2_PH - 16 - 23*(len(status)-1-i)
+        o.append(f'<g class="{mo.fade(t0+1+i*.15)}">' +
+                 text_el("mono-semibold",tag,12,y,size,ink) +
+                 text_el("mono",body,12+advance("mono-semibold", tag+" " if tag else "",size),y,size,fg) + '</g>')
+    return "".join(o), ""
 
 
-TM_SIZES = (19, 18, 17, 16, 15, 14.5)
+TM_SIZES = (23, 22, 21, 20, 19, 18, 17, 16, 15, 14.5)
 TM_MAX_LINES = 6
 
 
@@ -915,8 +823,7 @@ def panel_terminal_v2(cfg, c, mo, t0):
         sys.exit(f"terminal panel (v2): at most {TM_MAX_LINES} lines")
     w = V2_PW
     win_h = V2_PH
-    gutter_w = 48
-    pad_l = gutter_w + 18
+    pad_l = 30
     pad_r = 22
     room = w - pad_l - pad_r
     rows = []
@@ -938,30 +845,16 @@ def panel_terminal_v2(cfg, c, mo, t0):
     size = next((s for s in TM_SIZES if widest(s) <= room), None)
     if size is None:
         sys.exit(f"terminal line too long at {TM_SIZES[-1]}px")
-    lh = round(size * 2.05)
-    bar = 44
-    foot_h = 42
-    body_h = win_h - bar - foot_h
+    lh = 32
+    win_h = 93 + len(rows) * lh
     cw = advance("mono", "M", size)
-    tok_txt = f"[{title}]"
-    tok_w = advance("mono-semibold", tok_txt, 12.5) + 16
-    exit_tok = "[ok]"
-    exit_w = advance("mono-semibold", exit_tok, 11.5) + 12
-
     o = [
-        f'<rect width="{w}" height="{win_h}" fill="{c["code-bg"]}"/>',
-        f'<rect y="{bar}" width="{w}" height="{body_h}" fill="url(#panel-grid)" opacity="0.55"/>',
-        f'<rect y="{bar}" width="{gutter_w}" height="{body_h}" fill="{c["surface"]}" opacity="0.55"/>',
-        f'<line x1="{gutter_w}" y1="{bar}" x2="{gutter_w}" y2="{win_h - foot_h}" stroke="{c["line"]}" stroke-width="1"/>',
-        # Console Header Bar
-        f'<rect width="{w}" height="{bar}" fill="{c["surface"]}"/>',
-        f'<rect width="{w}" height="3" fill="url(#rfs-rule)"/>',
-        f'<rect y="{bar}" width="{w}" height="1" fill="{c["line"]}"/>',
-        f'<rect x="18" y="10" width="{tok_w:.1f}" height="24" rx="4" fill="{c["code-bg"]}" stroke="{c["steel-border"]}" stroke-width="1"/>',
-        text_el("mono-semibold", tok_txt, 26, 26.5, 12.5, c["steel-ink"]),
-        text_el("mono", "TTY · LOCAL SHELL", w - 18, 26, 10.5, c["mute"], 1.0, "end"),
+        f'<rect width="{w}" height="{win_h}" rx="15" fill="{c["bg"]}" fill-opacity=".95" stroke="{c["line-strong"]}"/>',
+        f'<path d="M30 22L41 33 30 44M45 44H61" stroke="{c["beacon-ink"]}" stroke-width="4" fill="none"/>',
+        text_el("sans-semibold", title, 79, 41, fit_panel("sans-semibold", title, w-108, 24), c["text"]),
+        f'<rect x="26" y="61" width="{w-52}" height="1.5" fill="url(#rfs-rule)"/>',
     ]
-    cur_h, cur_w = round(size * 1.15), round(cw * 0.85, 1)
+    cur_h, cur_w = size * 1.06, max(cw * .85, 1)
 
     def cursor(x, base, cls, hidden=False):
         extra = ' opacity="0"' if hidden else ""
@@ -971,19 +864,7 @@ def panel_terminal_v2(cfg, c, mo, t0):
         )
 
     t, first = t0, True
-    total_rows = len(rows) + 1
-    y_start = bar + 24
-    y = y_start + 0.72 * lh
-
-    # Line numbers starting cleanly from top of console down to footer
-    max_visible_lines = max(total_rows, int((body_h - 32) // lh))
-    for ln_i in range(max_visible_lines):
-        ly = y_start + 0.72 * lh + ln_i * lh
-        if ly > win_h - foot_h - 14:
-            break
-        num_op = "0.78" if ln_i < total_rows else "0.28"
-        o.append(f'<g opacity="{num_op}">{text_el("mono", f"{ln_i + 1:02d}", gutter_w - 12, ly, 11.5, c["mute"], 0, "end")}</g>')
-
+    y = 91 + size*.15
     for kind, tag, tag_col, body, fill in rows:
         if kind == "cmd":
             shown = 0.0 if first else t
@@ -1004,12 +885,6 @@ def panel_terminal_v2(cfg, c, mo, t0):
             t, first = done + 0.25, False
         else:
             row_svg = ""
-            if tag in ("[ok]", "[!]", "[x]"):
-                strip_fill = c["mint-tint"] if tag == "[ok]" else c["beacon-tint"]
-                row_svg += (
-                    f'<rect x="{gutter_w + 1}" y="{y - size * 0.98:.1f}" width="{w - gutter_w - 1}" '
-                    f'height="{size * 1.48:.1f}" fill="{strip_fill}" opacity="0.62"/>'
-                )
             bx = float(pad_l)
             if tag:
                 row_svg += text_el("mono-semibold", tag, bx, y, size, tag_col)
@@ -1020,18 +895,6 @@ def panel_terminal_v2(cfg, c, mo, t0):
                 o.append(f'<g class="{mo.appear(t)}">{row_svg}</g>')
             t += LINE_GAP
         y += lh
-    o.append(cursor(pad_l, y, mo.cursor_blinks(t - LINE_GAP + 0.1)))
-
-    # Bottom Console Telemetry Footer Bar
-    fy = win_h - foot_h
-    o.extend([
-        f'<rect y="{fy}" width="{w}" height="{foot_h}" fill="{c["surface"]}"/>',
-        f'<rect y="{fy}" width="{w}" height="1" fill="{c["line"]}"/>',
-        f'<rect x="18" y="{fy + 10}" width="{exit_w:.1f}" height="21" rx="4" fill="{c["mint-tint"]}" stroke="{c["mint-border"]}" stroke-width="0.9"/>',
-        text_el("mono-semibold", exit_tok, 24, fy + 24.5, 11.5, c["mint"]),
-        text_el("mono", "exit 0", 24 + exit_w + 2, fy + 24.5, 11.5, c["text"]),
-        text_el("mono", "NO_COLOR SAFE · LOCAL ONLY", w - 18, fy + 24.5, 10, c["mute"], 0.9, "end"),
-    ])
     return "\n".join(o), "", win_h
 
 
@@ -1127,18 +990,12 @@ def compose_v2(cfg, theme, base, social=False):
         widest = max(widest, bx1 - bx0)
         top = by0 if top is None else top
 
-    # Top monospaced eyebrow kicker above the Stencil title
-    kicker_txt = cfg.get("kicker") or "LOCAL-FIRST · OPEN SOURCE"
-    ktok = "[rfs]"
-    ktok_w = advance("mono-semibold", ktok, 12.5) + 14
-    ky = top - 28
-    col.insert(
-        0,
-        f'<rect x="{V2_LEFT}" y="{ky - 16:.1f}" width="{ktok_w:.1f}" height="23" rx="4" '
-        f'fill="{c["code-bg"]}" stroke="{c["steel-border"]}" stroke-width="1"/>'
-        + text_el("mono-semibold", ktok, V2_LEFT + 7, ky, 12.5, c["steel-ink"])
-        + text_el("mono-semibold", kicker_txt.upper(), V2_LEFT + ktok_w + 12, ky, 12, c["steel-ink"], 1.5),
-    )
+    # The signature sits with the title, clear of the horizon.
+    kicker = (cfg.get("kicker") or "Real-Fruit-Snacks").upper()
+    ky = top - 30
+    col.insert(0,
+        f'<path transform="translate({V2_LEFT} {ky:.1f})" d="M0 0l8-16h7L7 0Zm12 0 8-16h7L19 0Zm12 0 8-16h7L31 0Z" fill="{c["beacon"]}"/>'
+        + text_el("mono-semibold", kicker, V2_LEFT + 54, ky, fit_panel("mono-semibold", kicker, 360, 17), c["steel-ink"], 1.7))
     top = ky - 16
 
     last = (len(lines) - 1) * pitch
@@ -1166,39 +1023,44 @@ def compose_v2(cfg, theme, base, social=False):
         inner, ontop = panel_flow(pcfg, c, mo, 0.45)
     elif kind == "terminal":
         inner, ontop, ph = panel_terminal_v2(pcfg, c, mo, 0.3)
+    elif kind in ("orbit", "contour"):
+        inner, ontop = "", ""
     elif kind == "art":
         inner, ontop = panel_art_v2(pcfg, c, base)
     elif kind == "screenshot":
         inner, ontop = panel_screenshot_v2(pcfg, theme, base, c)
     else:
-        sys.exit(f"panel kind must be 'flow', 'terminal', 'art' or 'screenshot', not {kind!r}")
+        sys.exit(f"panel kind must be 'flow', 'terminal', 'orbit', 'contour', 'art' or 'screenshot', not {kind!r}")
     if mo.end > COVER_MOTION_MAX + 1e-9:
         sys.exit(
             f"{name}: entrance runs {mo.end:.2f} s; cover motion must end by {COVER_MOTION_MAX:g} s "
             f"(BRAND.md section 8)."
         )
-    py = V2_PY + (V2_PH - ph) / 2
-    o.append(f'<rect x="{V2_PX + 2}" y="{py + 8:g}" width="{V2_PW - 4}" height="{ph:g}" rx="14" fill="{c["panel-shadow"]}"/>')
-    o.append(f'<rect x="{V2_PX}" y="{py:g}" width="{V2_PW}" height="{ph:g}" rx="12" fill="{c["desk"]}"/>')
-    o.append(f'<g transform="translate({V2_PX} {py:g})"><g clip-path="url(#m)">{inner}</g>{ontop}</g>')
-    o.append(
-        f'<rect x="{V2_PX + 0.75}" y="{py + 0.75:g}" width="{V2_PW - 1.5}" height="{ph - 1.5:g}" rx="11.25" '
-        f'fill="none" stroke="{c["line-strong"]}" stroke-opacity="0.55" stroke-width="1.5"/>'
-    )
-
     fw, fh = (SW, SH) if social else (W, H)
     dx, dy = ((SW - W) / 2, (SH - H) / 2) if social else (0, 0)
     rx = 0 if social else 12
     label = escape(f"{name}: {desc.rstrip('.')}", {'"': "&quot;"})
     defs = f"<defs>{cyclorama_defs(c, fw, fh, rx, theme, (V2_PW, ph, 12))}</defs>"
-    field = cyclorama_field(c, fw, fh, rx, theme)
-    m = 40 if social else 32
-    mark = corner_mark(c, theme, dx + V2_LEFT, fh - m - 28, 40)
+    bleed = kind == "art" and pcfg.get("bleed", False)
+    if bleed or kind in ("terminal", "flow", "orbit", "contour"):
+        field = landscape_field(c, theme, fw, fh, kind, inner if bleed else "")
+        if kind in ("flow", "terminal"):
+            y = H - ph - 40 if kind == "terminal" else V2_PY
+            x = V2_PX - 40 if kind == "flow" else V2_PX
+            o.append(f'<g transform="translate({x} {y})">{inner}</g>')
+        if ontop:
+            o.append(ontop)
+    else:
+        # Keep user-supplied screenshots and framed drawings inside the safe area.
+        field = cyclorama_field(c, fw, fh, rx, theme)
+        py = V2_PY + (V2_PH - ph) / 2
+        o.append(f'<g transform="translate({V2_PX} {py:g})"><rect width="{V2_PW}" height="{ph}" rx="12" fill="{c["desk"]}"/>'
+                 f'<g clip-path="url(#m)">{inner}</g>{ontop}</g>')
     body = "\n".join(x for x in o if x)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {fw} {fh}" width="{fw}" height="{fh}" '
         f'role="img" aria-label="{label}">\n{mo.css()}\n{defs}\n<g clip-path="url(#c)">{field}\n'
-        f'<g transform="translate({dx} {dy})">\n{body}\n</g>\n{mark}</g></svg>\n'
+        f'<g transform="translate({dx} {dy})">\n{body}\n</g>\n</g></svg>\n'
     )
 
 

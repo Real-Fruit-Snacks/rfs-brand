@@ -2,7 +2,7 @@
 """Generate the canonical Real-Fruit-Snacks (RFS) Cyclorama Dawn Icon Library (60 icons).
 
 Design grammar ("Cyclorama Precision Silkscreen"):
-  - Strict 24x24 viewBox, 2px optical inset (2..22 live frame), pixel-aligned geometry.
+  - Strict 24x24 viewBox, 2px optical inset (2..22 live frame), optically aligned geometry.
   - Consistent 1.75px stroke weight, fill="none", stroke="currentColor".
   - Crisp industrial linecap="square" and linejoin="miter" matching Big Shoulders Stencil
     and DMX console hardware engraving.
@@ -17,6 +17,7 @@ Outputs (relative to repo root):
 import argparse
 import json
 import os
+from pathlib import Path
 import shutil
 import sys
 
@@ -29,516 +30,320 @@ SVG_ATTRS = (
     'stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"'
 )
 
-# 60 icons = 6 balanced categories x 10 icons each
-# Each tuple: (name, category, tags, motion_verb, inner_svg_elements)
-ICONS = [
-    # ---- 1. UI & Navigation (10) ----
-    (
-        "arrow-right",
-        "ui",
-        ["next", "forward", "go", "direction"],
-        "part-arrow-r",
-        '<path class="rfs-p rfs-p-shaft" d="M4 12h15"/>'
-        '<path class="rfs-p rfs-p-head" d="M13.5 6.5L19 12l-5.5 5.5"/>',
+# The two clipped corners echo the RFS lettering. Leave real gaps between
+# strokes so the cuts stay open when the artwork is drawn at 16 CSS pixels.
+def part(name, accent=False):
+    if not name:
+        return ""
+    extra = " rfs-p-accent" if accent else ""
+    return f' class="rfs-p rfs-p-{name}{extra}"'
+
+
+def path(d, name="", accent=False):
+    return f'<path{part(name, accent)} d="{d}"/>'
+
+
+def group(name, *children, accent=False):
+    return f'<g{part(name, accent)}>{"".join(children)}</g>'
+
+
+def circle(cx, cy, r, name="", accent=False):
+    return f'<circle{part(name, accent)} cx="{cx}" cy="{cy}" r="{r}"/>'
+
+
+def contact(name, x, y, width=2.5, height=2.5, accent=False):
+    return (f'<rect{part(name, accent)} x="{x}" y="{y}" width="{width}" height="{height}" '
+            'fill="currentColor" stroke="none"/>')
+
+
+CHECK = "M4 12.25 9.25 17.5 20 6.75"
+FOLD = "M13.5 3.5V9H19"
+SHEET = "M5 3.5H13.5L19 9V20.5H7.5L5 18Z"
+TRAY = "M3.5 16V18L5.5 20H18.5L20.5 18V16"
+SHIELD = "M12 3 20 6V11.5L18 16 12 20.75 6 16 4 11.5V6Z"
+LOCK_BODY = group("body", path("M4.5 10.5H17L19.5 13V20.5H7L4.5 18Z"), path("M12 14.5V16.5", "slot"))
+# A single cut at one o'clock keeps the direction of the stencil consistent.
+RING = "M18.65 6.7A8.5 8.5 0 1 1 14.2 3.79"
+
+
+ART = {
+    # Navigation · The detached tail gives the arrow a short run-up.
+    "arrow-right": (
+        path("M3.5 12H4.25", "tail", True) + path("M8.25 12H19", "shaft")
+        + path("M13.5 5.5 20 12 13.5 18.5", "head")
     ),
-    (
-        "arrow-left",
-        "ui",
-        ["back", "previous", "return", "direction"],
-        "part-arrow-l",
-        '<path class="rfs-p rfs-p-shaft" d="M20 12H5"/>'
-        '<path class="rfs-p rfs-p-head" d="M10.5 6.5L5 12l5.5 5.5"/>',
+    "arrow-left": (
+        path("M20.5 12H19.75", "tail", True) + path("M15.75 12H5", "shaft")
+        + path("M10.5 5.5 4 12 10.5 18.5", "head")
     ),
-    (
-        "arrow-up-right",
-        "ui",
-        ["external", "open", "link", "launch"],
-        "part-launch",
-        '<g class="rfs-p rfs-p-launch"><path d="M6.5 17.5L17.5 6.5"/><path d="M9 6.5h8.5V15"/></g>',
+    "arrow-up-right": (
+        path("M5 19 5.6 18.4", "tail", True)
+        + group("launch", path("M8.4 15.6 18.5 5.5"), path("M8.5 5H19V15.5"))
     ),
-    (
-        "chevron-down",
-        "ui",
-        ["expand", "dropdown", "accordion", "more"],
-        "part-chev-d",
-        '<path class="rfs-p rfs-p-chev" d="M6 9.5l6 6 6-6"/>',
+    "chevron-down": path("M5 9 11.25 15.25H12.75L19 9", "chev", True),
+    "chevron-right": path("M9 5 15.25 11.25V12.75L9 19", "chev", True),
+    "menu": (
+        path("M3.5 6H20.5", "m1") + path("M3.5 12H14.5", "m2")
+        + contact("switch", 18.5, 10.75, accent=True) + path("M3.5 18H20.5", "m3")
     ),
-    (
-        "chevron-right",
-        "ui",
-        ["next", "breadcrumb", "disclosure", "step"],
-        "part-chev-r",
-        '<path class="rfs-p rfs-p-chev" d="M9.5 6l6 6-6 6"/>',
+    "close": path("M5 5 19 19", "x1") + path("M19 5 5 19", "x2", True),
+    "search": (
+        group("glass", circle(10, 10, 6.75, "lens"), path("M15 15 20 20"))
+        + path("M7.25 10A2.75 2.75 0 0 1 10 7.25", "glint", True)
     ),
-    (
-        "menu",
-        "ui",
-        ["hamburger", "nav", "drawer", "lines"],
-        "part-menu",
-        '<path class="rfs-p rfs-p-m1" d="M4 6.5h16"/>'
-        '<path class="rfs-p rfs-p-m2" d="M4 12h16"/>'
-        '<path class="rfs-p rfs-p-m3" d="M4 17.5h16"/>',
+    "filter": (
+        path("M3.5 4.5H20.5V7L14 13.5V18L10 20V13.5L3.5 7Z", "funnel")
+        + path("M10 8.5H14", "gate", True)
     ),
-    (
-        "close",
-        "ui",
-        ["x", "dismiss", "cancel", "clear"],
-        "part-close",
-        '<path class="rfs-p rfs-p-x1" d="M6 6l12 12"/>'
-        '<path class="rfs-p rfs-p-x2" d="M18 6L6 18"/>',
-    ),
-    (
-        "search",
-        "ui",
-        ["find", "filter", "lookup", "magnifier"],
-        "part-scan",
-        '<g class="rfs-p rfs-p-glass"><circle class="rfs-p rfs-p-lens" cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></g>',
-    ),
-    (
-        "filter",
-        "ui",
-        ["funnel", "sort", "query", "refine"],
-        "part-funnel",
-        '<path class="rfs-p rfs-p-funnel" d="M3.5 5h17l-6.5 7.5V19l-4-2v-4.5L3.5 5z"/>',
-    ),
-    (
-        "sliders",
-        "ui",
-        ["dmx", "faders", "controls", "console", "tune"],
-        "part-faders",
-        '<path d="M5 4v16"/><path d="M12 4v16"/><path d="M19 4v16"/>'
-        '<rect class="rfs-p rfs-p-f1" x="3" y="8" width="4" height="3.5" fill="currentColor" stroke="none"/>'
-        '<rect class="rfs-p rfs-p-f2" x="10" y="13.5" width="4" height="3.5" fill="currentColor" stroke="none"/>'
-        '<rect class="rfs-p rfs-p-f3" x="17" y="6.5" width="4" height="3.5" fill="currentColor" stroke="none"/>',
+    "sliders": (
+        path("M5 3.5V20.5M12 3.5V20.5M19 3.5V20.5")
+        + contact("f1", 2.5, 6, 5, 3.5) + contact("f2", 9.5, 13.5, 5, 3.5, True)
+        + contact("f3", 16.5, 9, 5, 3.5)
     ),
 
-    # ---- 2. Actions & Controls (10) ----
-    (
-        "plus",
-        "actions",
-        ["add", "new", "create", "insert"],
-        "part-plus",
-        '<g class="rfs-p rfs-p-cross"><path d="M12 5v14"/><path d="M5 12h14"/></g>',
+    # Actions · The tray stays planted, the arrow moves independently.
+    "plus": group("cross", path("M4 12H20", "bar"), path("M12 4V20", "stem", True)),
+    "minus": path("M4 12H20", "bar", True),
+    "edit": (
+        group("pen", path("M3.5 20.5 4.5 15.5 16.5 3.5 20.5 7.5 8.5 19.5Z"), path("M13.5 6.5 17.5 10.5"))
+        + path("M13 20.5H20.5", "line", True)
     ),
-    (
-        "minus",
-        "actions",
-        ["remove", "subtract", "collapse"],
-        "part-compress",
-        '<path class="rfs-p rfs-p-bar" d="M5 12h14"/>',
+    "trash": (
+        group("lid", path("M3.5 6.5H20.5M9 6.5V3.5H15V6.5"), accent=True)
+        + group("bin", path("M5.5 7V18L8 20.5H16L18.5 18V7"), path("M10 11V16M14 11V16"))
     ),
-    (
-        "edit",
-        "actions",
-        ["pencil", "write", "rename", "modify"],
-        "part-write",
-        '<g class="rfs-p rfs-p-pen"><path d="M4 20h4.5L19.5 9 15 4.5 4 15.5V20z"/><path d="M12.5 7l4.5 4.5"/></g>',
+    "copy": (
+        path("M8.5 8.5H18L20.5 11V20.5H8.5Z", "front", True)
+        + path("M15.5 4.5V3.5H3.5V15.5H4.5", "back")
     ),
-    (
-        "trash",
-        "actions",
-        ["delete", "remove", "destroy", "confirm"],
-        "part-lid",
-        '<g class="rfs-p rfs-p-lid"><path d="M4 6.5h16"/><path d="M9 6.5V4h6v2.5"/></g>'
-        '<g class="rfs-p rfs-p-bin"><path d="M6.5 6.5l1 13.5h9l1-13.5"/><path d="M10.25 10.5v6"/><path d="M13.75 10.5v6"/></g>',
-    ),
-    (
-        "copy",
-        "actions",
-        ["clipboard", "duplicate", "clone"],
-        "part-copy",
-        '<rect class="rfs-p rfs-p-front" x="8.5" y="8.5" width="11.5" height="11.5" rx="1"/>'
-        '<path class="rfs-p rfs-p-back" d="M15.5 8.5V4.5A0.5 0.5 0 0 0 15 4H4.5A0.5 0.5 0 0 0 4 4.5V15a0.5 0.5 0 0 0 0.5 0.5h4"/>',
-    ),
-    (
-        "check",
-        "actions",
-        ["ok", "done", "confirm", "valid"],
-        "part-draw-ok",
-        '<path class="rfs-p rfs-p-stroke" d="M4.5 12.5L9.5 17.5L19.5 6.5"/>',
-    ),
-    (
-        "refresh",
-        "actions",
-        ["sync", "reload", "retry", "port-sync"],
-        "part-spin",
-        '<g class="rfs-p rfs-p-spin">'
-        '<path d="M19.5 10A7.5 7.5 0 0 0 6.2 7.2L4.5 9"/>'
-        '<path d="M4.5 4.5V9H9"/>'
-        '<path d="M4.5 14A7.5 7.5 0 0 0 17.8 16.8L19.5 15"/>'
-        '<path d="M19.5 19.5V15H15"/></g>',
-    ),
-    (
-        "download",
-        "actions",
-        ["save", "export", "install", "fetch"],
-        "part-plunge",
-        '<g class="rfs-p rfs-p-arrow"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/></g>'
-        '<path d="M4 19.5h16"/>',
-    ),
-    (
-        "upload",
-        "actions",
-        ["import", "push", "publish", "send"],
-        "part-upload",
-        '<g class="rfs-p rfs-p-arrow"><path d="M12 15.5V4.5"/><path d="M7.5 9L12 4.5 16.5 9"/></g>'
-        '<path d="M4 19.5h16"/>',
-    ),
-    (
-        "share",
-        "actions",
-        ["export", "forward", "distribute"],
-        "part-share",
-        '<circle class="rfs-p rfs-p-n2" cx="17.5" cy="5.5" r="2.25"/>'
-        '<circle class="rfs-p rfs-p-n1" cx="6.5" cy="12" r="2.25"/>'
-        '<circle class="rfs-p rfs-p-n3" cx="17.5" cy="18.5" r="2.25"/>'
-        '<path class="rfs-p rfs-p-ray" d="M8.5 10.8l7-4.1"/>'
-        '<path class="rfs-p rfs-p-ray" d="M8.5 13.2l7 4.1"/>',
+    "check": path(CHECK, "stroke", True),
+    "refresh": group("spin",
+        path("M20 10A8.25 8.25 0 0 0 6 6.25L4 8.5M4 4V9H9", "upper", True),
+        path("M4 14A8.25 8.25 0 0 0 18 17.75L20 15.5M20 20V15H15", "lower")),
+    "download": group("arrow", path("M12 3.5V14M7 10 12 15 17 10"), accent=True) + path(TRAY, "tray"),
+    "upload": group("arrow", path("M12 15V4.5M7 9 12 4 17 9"), accent=True) + path(TRAY, "tray"),
+    "share": (
+        path("M8.2 10.9 15.8 7.1", "ray-top") + path("M8.2 13.1 15.8 16.9", "ray-bottom")
+        + circle(5.75, 12, 2.5, "n1", True) + circle(18.25, 5.75, 2.5, "n2")
+        + circle(18.25, 18.25, 2.5, "n3")
     ),
 
-    # ---- 3. Files & Code (10) ----
-    (
-        "file",
-        "code",
-        ["document", "note", "markdown", "page"],
-        "part-page",
-        '<g class="rfs-p rfs-p-sheet"><path d="M5.5 3.5h8.5L18.5 8v12.5h-13V3.5z"/>'
-        '<path class="rfs-p rfs-p-fold" d="M13.5 3.5V8.5h5"/></g>',
+    # Files and code · Folds, hinged lids, and a console with a cut corner.
+    "file": (
+        path(SHEET, "sheet") + path(FOLD, "fold", True) + path("M9 14H15", "line")
     ),
-    (
-        "file-code",
-        "code",
-        ["source", "script", "toml", "json", "config"],
-        "part-brackets",
-        '<path d="M4.5 3.5h9.5L19.5 9v11.5h-15V3.5z"/><path d="M14 3.5V9h5.5"/>'
-        '<path class="rfs-p rfs-p-bl" d="M10.25 13L8.25 15l2 2"/>'
-        '<path class="rfs-p rfs-p-br" d="M13.75 13l2 2-2 2"/>',
+    "file-code": (
+        path("M4 3.5H14.5L20 9V20.5H6.5L4 18Z") + path("M14.5 3.5V9H20", "fold")
+        + path("M10 11.5 7.75 13.75 10 16", "bl", True)
+        + path("M14 11.5 16.25 13.75 14 16", "br", True)
     ),
-    (
-        "folder",
-        "code",
-        ["directory", "workspace", "path", "project"],
-        "part-folder",
-        '<path class="rfs-p rfs-p-folder" d="M3.5 5.5h6l2 2.5h9v11h-17V5.5z"/>',
+    "folder": (
+        path("M3 17.5V5H10L12.5 7.5H20.5V11", "tab")
+        + path("M3 11H21V17L18.5 19.5H5.5L3 17Z", "folder", True)
     ),
-    (
-        "archive",
-        "code",
-        ["zip", "tar", "retired", "box", "bundle"],
-        "part-box-lid",
-        '<rect class="rfs-p rfs-p-cap" x="3.5" y="4.5" width="17" height="4"/>'
-        '<g class="rfs-p rfs-p-box"><path d="M5 8.5v11h14v-11"/><path d="M9.5 13h5"/></g>',
+    "archive": (
+        path("M3.25 4H20.75V8.5H3.25Z", "cap", True)
+        + group("box", path("M5 9V17.5L7.5 20H19V9"), path("M10 13H14", "pull"))
     ),
-    (
-        "terminal",
-        "code",
-        ["cli", "shell", "console", "pwsh", "zsh"],
-        "part-prompt",
-        '<rect x="3" y="4" width="18" height="16" rx="1"/>'
-        '<path class="rfs-p rfs-p-prompt" d="M7 9.5l3 2.5-3 2.5"/>'
-        '<path class="rfs-p rfs-p-cur" d="M12.5 14.5h4.5"/>',
+    "terminal": (
+        path("M3 4.5H18.5L21 7V19.5H5.5L3 17Z", "frame")
+        + path("M7 9 10.25 12 7 15", "prompt") + path("M13.5 15H17", "cur", True)
     ),
-    (
-        "code",
-        "code",
-        ["brackets", "syntax", "html", "dev"],
-        "part-code",
-        '<path class="rfs-p rfs-p-bl" d="M8 7.5L3.5 12 8 16.5"/>'
-        '<path class="rfs-p rfs-p-br" d="M16 7.5L20.5 12 16 16.5"/>'
-        '<path class="rfs-p rfs-p-slash" d="M13.5 5.5l-3 13"/>',
+    "code": (
+        path("M7.25 7.5 3.5 11.25V12.75L7.25 16.5", "bl")
+        + path("M16.75 7.5 20.5 11.25V12.75L16.75 16.5", "br")
+        + path("M14 4.5 10 19.5", "slash", True)
     ),
-    (
-        "git-branch",
-        "code",
-        ["repo", "branch", "version", "vcs"],
-        "part-branch",
-        '<circle cx="7" cy="6" r="2.25"/><circle cx="7" cy="18" r="2.25"/>'
-        '<circle class="rfs-p rfs-p-bnode" cx="17" cy="9" r="2.25"/>'
-        '<path d="M7 8.5v7"/>'
-        '<path class="rfs-p rfs-p-bpath" d="M17 11.5v1a4.5 4.5 0 0 1-4.5 4.5H9.5"/>',
+    "git-branch": (
+        path("M6 8V16", "rail") + path("M8.5 18H12L18 12V8.5", "bpath", True)
+        + circle(6, 5.75, 2.5, "root") + circle(6, 18.25, 2.5, "tip") + circle(18, 6, 2.5, "bnode")
     ),
-    (
-        "diff",
-        "code",
-        ["compare", "patch", "changes", "plus-minus"],
-        "part-diff",
-        '<rect x="3.5" y="3.5" width="17" height="17" rx="1"/>'
-        '<g class="rfs-p rfs-p-add"><path d="M12 7.25v4.5"/><path d="M9.75 9.5h4.5"/></g>'
-        '<path class="rfs-p rfs-p-del" d="M9.75 15.75h4.5"/>',
+    "diff": (
+        path("M3.5 3.5H18L20.5 6V20.5H6L3.5 18Z")
+        + path("M12 7V11.5M9.75 9.25H14.25", "add", True) + path("M9.75 16H14.25", "del")
     ),
-    (
-        "package",
-        "code",
-        ["release", "crate", "pwn-shop", "artifact"],
-        "part-crate",
-        '<g class="rfs-p rfs-p-crate"><path d="M12 3L20 7.5v9L12 21 4 16.5v-9L12 3z"/>'
-        '<path d="M4 7.5L12 12l8-4.5"/><path d="M12 12v9"/>'
-        '<path class="rfs-p rfs-p-tape" d="M8 5.25l8 4.5"/></g>',
+    "package": group("crate",
+        path("M12 3.25 20.5 7.75V16.25L12 20.75 3.5 16.25V7.75Z"),
+        path("M4.25 8.1 12 12.25 19.75 8.1M12 12.5V20"),
+        path("M8.25 5.75 16.25 10V13", "tape", True)),
+    "book": (
+        path("M12 20 9 18H3V4.5H9L12 6.5Z", "pg-l")
+        + path("M12 20 15 18H21V4.5H15L12 6.5Z", "pg-r")
+        + path("M17 5V10", "bookmark", True)
     ),
-    (
-        "book",
-        "code",
-        ["docs", "manual", "playbook", "guide"],
-        "part-book",
-        '<path class="rfs-p rfs-p-pg-l" d="M3.5 5h6.5a2 2 0 0 1 2 2v12.5a1.5 1.5 0 0 0-1.5-1.5h-7V5z"/>'
-        '<path class="rfs-p rfs-p-pg-r" d="M20.5 5H14a2 2 0 0 0-2 2v12.5a1.5 1.5 0 0 1 1.5-1.5h7V5z"/>',
+    # Security and system · Lock and unlock share a left-hand pivot at (8, 10.5).
+    "shield": path(SHIELD, "armor") + path("M12 7.5V15.75", "rib", True),
+    "shield-check": path(SHIELD, "shield") + path("M8.5 11.75 11 14.25 15.75 9.5", "mark", True),
+    "lock": path("M8 10.5V6L10.5 3.5H13.5L16 6V10.5", "shackle", True) + LOCK_BODY,
+    "unlock": path("M8 10.5V6L10.5 3.5H13.5L16 6V6.5", "shackle", True) + LOCK_BODY,
+    "key": group("key",
+        path("M10.5 10.5 17.5 3.5H20.5V7H18V10H15L13.5 11.5V14.5", "teeth", True),
+        path("M10.5 10.5H6.5L3.5 13.5V17.5L6.5 20.5H10.5L13.5 17.5V14.5", "bow"),
+        contact("hole", 6.5, 15, 2, 2)),
+    "certificate": (
+        path("M9 17H3.5V4H18L20.5 6.5V9M7.5 8.5H13.5", "paper")
+        + group("seal", circle(16, 14, 3.5), path("M13 16.5V20.5L16 19 19 20.5V16.5"), accent=True)
+    ),
+    "eye": (
+        path("M3.25 12 7 7.5 10 6.25H14L17 7.5 20.75 12 17 16.5 14 17.75H10L7 16.5Z", "eye")
+        + circle(12, 12, 2.75, "pupil", True)
+    ),
+    "eye-off": (
+        path("M10.75 6.25H14L17 7.5 20.75 12 18.75 14.5M13.25 17.75H10L7 16.5 3.25 12 5.25 9.5", "eye")
+        + path("M4 4 20 20", "redact", True)
+    ),
+    "cpu": (
+        path("M6 6H15.5L18 8.5V18H6Z", "chip") + contact("die", 10, 10, 4, 4, True)
+        + path("M9 3V5.75M14 3V5.75M10 18V21M15 18V21", "pins-v")
+        + path("M3 9H6M3 14H6M18 10H21M18 15H21", "pins-h")
+    ),
+    # Six teeth, one 60 degree index per click.
+    "settings": (
+        path("M10 3H14L14.5 5.5 16.4 6.6 18.8 5.75 20.8 9.2 18.75 10.85V13.15"
+             "L20.8 14.8 18.8 18.25 16.4 17.4 14.5 18.5 14 21H10L9.5 18.5 7.6 17.4 "
+             "5.2 18.25 3.2 14.8 5.25 13.15V10.85L3.2 9.2 5.2 5.75 7.6 6.6 9.5 5.5Z", "gear")
+        + circle(12, 12, 3, "hub", True)
     ),
 
-    # ---- 4. Security & System (10) ----
-    (
-        "shield",
-        "security",
-        ["privacy", "local", "protect", "firewall"],
-        "part-armor",
-        '<path class="rfs-p rfs-p-armor" d="M12 3.25L19.5 6v6c0 4.6-3.1 7.7-7.5 9.25C7.6 19.7 4.5 16.6 4.5 12V6L12 3.25z"/>',
+    # Network and media · Square contacts and the two peaks from Sunrise.
+    "globe": (
+        circle(12, 12, 8.75, "rim") + path("M3.5 12H20.5", "equator")
+        + path("M12 3.25C6 8 6 16 12 20.75 18 16 18 8 12 3.25Z", "meridian", True)
     ),
-    (
-        "shield-check",
-        "security",
-        ["verified", "sha256", "signed", "trusted"],
-        "part-verify",
-        '<path class="rfs-p rfs-p-shield" d="M12 3.25L19.5 6v6c0 4.6-3.1 7.7-7.5 9.25C7.6 19.7 4.5 16.6 4.5 12V6L12 3.25z"/>'
-        '<path class="rfs-p rfs-p-mark" d="M8.75 12.25l2.25 2.25 4.5-4.75"/>',
+    "wifi": (
+        path("M3.5 8.75Q12 1.5 20.5 8.75", "w3") + path("M6.5 12.25Q12 7.5 17.5 12.25", "w2")
+        + path("M9.5 15.75Q12 13.5 14.5 15.75", "w1") + contact("source", 10.75, 18, accent=True)
     ),
-    (
-        "lock",
-        "security",
-        ["private", "encrypted", "mtls", "secure"],
-        "part-shackle",
-        '<path class="rfs-p rfs-p-shackle" d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>'
-        '<g class="rfs-p rfs-p-body"><rect x="5" y="10.5" width="14" height="9.5" rx="1"/><path d="M12 14v2.5"/></g>',
+    "server": (
+        path("M3.25 3.75H18.75L20.75 5.75V10H3.25ZM3.25 14H20.75V20.25H5.25L3.25 18.25Z")
+        + contact("led1", 6, 5.75, 2.25, 2.25, True) + contact("led2", 6, 16, 2.25, 2.25, True)
+        + path("M12 7H17", "bus1") + path("M12 17H17", "bus2")
     ),
-    (
-        "unlock",
-        "security",
-        ["open", "public", "access"],
-        "part-unlatch",
-        '<path class="rfs-p rfs-p-shackle" d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5"/>'
-        '<g class="rfs-p rfs-p-body"><rect x="5" y="10.5" width="14" height="9.5" rx="1"/><path d="M12 14v2.5"/></g>',
+    "link": (
+        path("M9 15 15 9", "join", True)
+        + path("M10 8 14.5 3.5H18L20.5 6V9.5L16 14", "l1")
+        + path("M14 16 9.5 20.5H6L3.5 18V14.5L8 10", "l2")
     ),
-    (
-        "key",
-        "security",
-        ["token", "auth", "credentials", "passphrase"],
-        "part-key-turn",
-        '<g class="rfs-p rfs-p-key"><circle cx="7.75" cy="12" r="3.75"/><path d="M11.5 12H20.5"/><path d="M17 12v3"/><path d="M20 12v2.25"/></g>',
+    "capture": (
+        path("M3.5 8.5V3.5H8.5M15.5 20.5H20.5V15.5", "frame-a")
+        + path("M15.5 3.5H20.5V8.5M8.5 20.5H3.5V15.5", "frame-b")
+        + circle(12, 12, 3.75, "dot", True)
     ),
-    (
-        "certificate",
-        "security",
-        ["certapi", "x509", "store", "badge"],
-        "part-seal",
-        '<path d="M12 16.5H3.5V4.5h17v6.25"/><path d="M7 8.5h7.5"/><path d="M7 12h4"/>'
-        '<g class="rfs-p rfs-p-seal"><circle cx="16.5" cy="14" r="2.75"/><path d="M15 16.5V21l1.5-1.15L18 21v-4.5"/></g>',
+    "image": (
+        path("M3 4.5H18.5L21 7V19.5H5.5L3 17Z")
+        + path("M4 16.5 8.25 12.25 11 15 15.5 10.5 20.5 15.5", "hills")
+        + contact("sun", 7.5, 7.5, 2.5, 2.5, True)
     ),
-    (
-        "eye",
-        "security",
-        ["view", "preview", "visible", "inspect"],
-        "part-blink",
-        '<g class="rfs-p rfs-p-eye"><path d="M2.5 12S6 6.25 12 6.25 21.5 12 21.5 12 18 17.75 12 17.75 2.5 12 2.5 12z"/>'
-        '<circle class="rfs-p rfs-p-pupil" cx="12" cy="12" r="2.75"/></g>',
+    "video": (
+        path("M3.25 5.5H13L15.5 8V18.5H5.75L3.25 16Z", "cam")
+        + path("M16 10.5 20.75 7.75V16.25L16 13.5", "cone", True)
+        + contact("rec", 6.5, 8.75)
     ),
-    (
-        "eye-off",
-        "security",
-        ["hide", "mask", "redact", "secret"],
-        "part-slash",
-        '<path class="rfs-p rfs-p-redact" d="M3.5 3.5l17 17"/>'
-        '<path d="M10.2 6.45A10 10 0 0 1 12 6.25C18 6.25 21.5 12 21.5 12a16.5 16.5 0 0 1-3.1 3.7"/>'
-        '<path d="M6.4 8.2A16.5 16.5 0 0 0 2.5 12s3.5 5.75 9.5 5.75a10 10 0 0 0 3.7-.7"/>',
-    ),
-    (
-        "cpu",
-        "security",
-        ["hardware", "local", "rust", "native", "chip"],
-        "part-cpu",
-        '<rect x="6.5" y="6.5" width="11" height="11"/>'
-        '<rect class="rfs-p rfs-p-die" x="10" y="10" width="4" height="4"/>'
-        '<path class="rfs-p rfs-p-pins" d="M9 3.5v3M15 3.5v3M9 17.5v3M15 17.5v3M3.5 9h3M3.5 15h3M17.5 9h3M17.5 15h3"/>',
-    ),
-    (
-        "settings",
-        "security",
-        ["gear", "config", "preferences", "options"],
-        "part-ratchet",
-        '<g class="rfs-p rfs-p-gear"><circle cx="12" cy="12" r="3"/>'
-        '<path d="M10.4 3.25h3.2l.55 2.1 1.65.7 1.85-1.05 2.25 2.25-1.05 1.85.7 1.65 2.1.55v3.2l-2.1.55-.7 1.65 1.05 1.85-2.25 2.25-1.85-1.05-1.65.7-.55 2.1h-3.2l-.55-2.1-1.65-.7-1.85 1.05-2.25-2.25 1.05-1.85-.7-1.65-2.1-.55v-3.2l2.1-.55.7-1.65-1.05-1.85 2.25-2.25 1.85 1.05 1.65-.7.55-2.1z"/></g>',
+    "play": path("M6 4.5H7.5L19.5 12 7.5 19.5H6Z", "tri", True),
+    "pause": path("M5 4.5H9.5V17.5L7.5 19.5H5Z", "pl") + path("M14.5 6.5 16.5 4.5H19V19.5H14.5Z", "pr", True),
+    "volume": (
+        path("M3 9H7L12 4.5V19.5L7 15H3Z", "speaker")
+        + path("M15.75 9Q18 12 15.75 15", "v1", True) + path("M19 5.75Q23 12 19 18.25", "v2")
     ),
 
-    # ---- 5. Network, Media & Tools (10) ----
-    (
-        "globe",
-        "tools",
-        ["web", "browser", "offline", "dns"],
-        "part-globe",
-        '<circle cx="12" cy="12" r="8.5"/>'
-        '<ellipse class="rfs-p rfs-p-meridian" cx="12" cy="12" rx="3.75" ry="8.5"/>'
-        '<path d="M3.75 12h16.5"/>',
+    # Status · The same ring and check angles carry across states.
+    "check-circle": path(RING, "ring") + path("M8.25 12 10.75 14.5 15.75 9.5", "stroke", True),
+    "alert-triangle": (
+        path("M11.25 4H12.75L20.75 18V19.5H3.25V18Z", "tri-w")
+        + group("bang", path("M12 9V12.25"), contact("point", 10.875, 14.75, 2.25, 2.25), accent=True)
     ),
-    (
-        "wifi",
-        "tools",
-        ["network", "signal", "vpn", "port"],
-        "part-arcs",
-        '<path class="rfs-p rfs-p-w3" d="M3.5 9a12.5 12.5 0 0 1 17 0"/>'
-        '<path class="rfs-p rfs-p-w2" d="M6.8 12.5a8 8 0 0 1 10.4 0"/>'
-        '<path class="rfs-p rfs-p-w1" d="M10.1 16a3.2 3.2 0 0 1 3.8 0"/>'
-        '<rect x="11.15" y="18.25" width="1.7" height="1.7" fill="currentColor" stroke="none"/>',
+    "x-circle": path(RING, "ring") + path("M9.25 9.25 14.75 14.75", "xs1", True) + path("M14.75 9.25 9.25 14.75", "xs2"),
+    "info": (
+        path(RING, "ring") + path("M10.75 11.25H12V16H13.5", "stem")
+        + contact("idot", 10.75, 6.5, accent=True)
     ),
-    (
-        "server",
-        "tools",
-        ["daemon", "localhost", "host", "node"],
-        "part-rack",
-        '<rect x="3.5" y="4" width="17" height="6.5" rx="1"/>'
-        '<rect x="3.5" y="13.5" width="17" height="6.5" rx="1"/>'
-        '<rect class="rfs-p rfs-p-led1" x="6.25" y="6.35" width="1.8" height="1.8" fill="currentColor" stroke="none"/>'
-        '<rect class="rfs-p rfs-p-led2" x="6.25" y="15.85" width="1.8" height="1.8" fill="currentColor" stroke="none"/>'
-        '<path d="M11 7.25h6M11 16.75h6"/>',
+    "sun": (
+        circle(12, 12, 4, "core", True)
+        + path("M12 3V5M12 19V21M3 12H5M19 12H21M5.75 5.75 7 7M17 17 18.25 18.25M18.25 5.75 17 7M7 17 5.75 18.25", "rays")
     ),
-    (
-        "link",
-        "tools",
-        ["url", "chain", "connect", "anchor"],
-        "part-link",
-        '<path class="rfs-p rfs-p-join" d="M9.5 14.5l5-5"/>'
-        '<path class="rfs-p rfs-p-l1" d="M11.5 7.5l1.75-1.75a3.5 3.5 0 0 1 5 5L16.5 12.5"/>'
-        '<path class="rfs-p rfs-p-l2" d="M12.5 16.5l-1.75 1.75a3.5 3.5 0 0 1-5-5L7.5 11.5"/>',
+    "moon": path("M20.25 14A8 8 0 0 1 10 3.75 8.5 8.5 0 1 0 20.25 14Z", "moon", True),
+    "clock": (
+        path(RING, "ring") + path("M12 12V7", "minute", True) + path("M12 12 15.25 14.25", "hour")
     ),
-    (
-        "capture",
-        "tools",
-        ["screenshot", "screen-mark", "crop", "crosshair"],
-        "part-shutter",
-        '<path class="rfs-p rfs-p-frame" d="M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5"/>'
-        '<circle class="rfs-p rfs-p-dot" cx="12" cy="12" r="2.75"/>',
+    "calendar": (
+        path("M3.5 5.5H20.5V18L18 20.5H3.5ZM4 10H20", "cal-body")
+        + path("M8 3V7M16 3V7", "rings") + contact("day", 12.75, 13, 4, 4, True)
     ),
-    (
-        "image",
-        "tools",
-        ["png", "svg", "photo", "cover", "artwork"],
-        "part-photo",
-        '<rect x="3.5" y="4.5" width="17" height="15" rx="1"/>'
-        '<path class="rfs-p rfs-p-hills" d="M4 16.5l5-5 3.5 3.5 2.5-2.5 5 4"/>'
-        '<circle class="rfs-p rfs-p-sun" cx="9" cy="9" r="1.25"/>',
+    "bell": (
+        path("M4.5 17V15.5L6 14V10A6 6 0 0 1 18 10V14L19.5 15.5V17Z", "bell")
+        + path("M10.5 20.5H13.5", "clapper", True)
     ),
-    (
-        "video",
-        "tools",
-        ["carify", "ffmpeg", "usb", "media", "encode"],
-        "part-rec",
-        '<rect class="rfs-p rfs-p-cam" x="3" y="6" width="13" height="12" rx="1"/>'
-        '<path class="rfs-p rfs-p-cone" d="M16 10l5-3v10l-5-3"/>',
+    "pin": (
+        group("pin", path("M6 3.5H18M8 4V10L5.5 12.5V14H18.5V12.5L16 10V4"))
+        + path("M12 14.5V21", "needle", True)
     ),
-    (
-        "play",
-        "tools",
-        ["start", "run", "replay", "motion"],
-        "part-play",
-        '<path class="rfs-p rfs-p-tri" d="M7 5l12 7-12 7V5z"/>',
-    ),
-    (
-        "pause",
-        "tools",
-        ["stop", "freeze", "wcag", "board"],
-        "part-pause",
-        '<rect class="rfs-p rfs-p-pl" x="6" y="5" width="4" height="14"/>'
-        '<rect class="rfs-p rfs-p-pr" x="14" y="5" width="4" height="14"/>',
-    ),
-    (
-        "volume",
-        "tools",
-        ["audio", "aac", "sound", "speaker"],
-        "part-waves",
-        '<path d="M4 9.5h4l5-4.5v14l-5-4.5H4V9.5z"/>'
-        '<path class="rfs-p rfs-p-v1" d="M16.5 9a4.5 4.5 0 0 1 0 6"/>'
-        '<path class="rfs-p rfs-p-v2" d="M19.2 6.5a8 8 0 0 1 0 11"/>',
-    ),
+}
 
-    # ---- 6. Status, Theme & Time (10) ----
-    (
-        "check-circle",
-        "status",
-        ["ok", "success", "synced", "pass"],
-        "part-draw-ok",
-        '<circle cx="12" cy="12" r="8.5"/>'
-        '<path class="rfs-p rfs-p-mark" d="M8.5 12.25l2.25 2.25 4.75-5"/>',
-    ),
-    (
-        "alert-triangle",
-        "status",
-        ["warn", "warning", "caution", "destructive"],
-        "part-warn",
-        '<path class="rfs-p rfs-p-tri-w" d="M12 4L21 19.5H3L12 4z"/>'
-        '<g class="rfs-p rfs-p-bang"><path d="M12 10v4"/>'
-        '<rect x="11.15" y="16" width="1.7" height="1.7" fill="currentColor" stroke="none"/></g>',
-    ),
-    (
-        "x-circle",
-        "status",
-        ["error", "fail", "fault", "blocked"],
-        "part-draw-x",
-        '<circle cx="12" cy="12" r="8.5"/>'
-        '<path class="rfs-p rfs-p-xs1" d="M9 9l6 6"/>'
-        '<path class="rfs-p rfs-p-xs2" d="M15 9l-6 6"/>',
-    ),
-    (
-        "info",
-        "status",
-        ["note", "help", "details", "stdout"],
-        "part-info",
-        '<circle cx="12" cy="12" r="8.5"/>'
-        '<path d="M12 11.25V16"/>'
-        '<rect class="rfs-p rfs-p-idot" x="11.15" y="7.75" width="1.7" height="1.7" fill="currentColor" stroke="none"/>',
-    ),
-    (
-        "sun",
-        "status",
-        ["light", "day", "lx512", "alabaster"],
-        "part-sun",
-        '<circle cx="12" cy="12" r="4"/>'
-        '<path class="rfs-p rfs-p-rays" d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
-    ),
-    (
-        "moon",
-        "status",
-        ["dark", "night", "lx263", "blackout"],
-        "part-moon",
-        '<path class="rfs-p rfs-p-moon" d="M19.5 14.25A7.75 7.75 0 0 1 9.75 4.5a8 8 0 1 0 9.75 9.75z"/>',
-    ),
-    (
-        "clock",
-        "status",
-        ["time", "timer", "dwell", "schedule", "interval"],
-        "part-clock",
-        '<circle cx="12" cy="12" r="8.5"/>'
-        '<path class="rfs-p rfs-p-hand" d="M12 7.5V12l3.25 2"/>',
-    ),
-    (
-        "calendar",
-        "status",
-        ["date", "changelog", "release", "orders"],
-        "part-cal",
-        '<g class="rfs-p rfs-p-cal-body"><rect x="3.5" y="5" width="17" height="15.5" rx="1"/><path d="M3.5 9.5h17"/></g>'
-        '<path class="rfs-p rfs-p-rings" d="M8 3.25V6.5M16 3.25V6.5"/>',
-    ),
-    (
-        "bell",
-        "status",
-        ["notify", "alert", "webhook", "status"],
-        "part-chime",
-        '<path class="rfs-p rfs-p-bell" d="M6 16.5V10a6 6 0 0 1 12 0v6.5L20 18.5H4l2-2z"/>'
-        '<path class="rfs-p rfs-p-clapper" d="M10 18.5a2 2 0 0 0 4 0"/>',
-    ),
-    (
-        "pin",
-        "status",
-        ["featured", "fixed", "bookmark", "lock"],
-        "part-pin",
-        '<g class="rfs-p rfs-p-pin"><path d="M8.5 4h7v2L14 7.75v3.5l2.75 2.75H7.25L10 11.25v-3.5L8.5 6V4z"/><path d="M12 14v6.25"/></g>',
-    ),
+
+# Stable public names and motion verbs for existing consumers.
+CATALOG = [
+    ("arrow-right", "ui", ["next", "forward", "go", "direction"], "part-arrow-r"),
+    ("arrow-left", "ui", ["back", "previous", "return", "direction"], "part-arrow-l"),
+    ("arrow-up-right", "ui", ["external", "open", "link", "launch"], "part-launch"),
+    ("chevron-down", "ui", ["expand", "dropdown", "accordion", "more"], "part-chev-d"),
+    ("chevron-right", "ui", ["next", "breadcrumb", "disclosure", "step"], "part-chev-r"),
+    ("menu", "ui", ["hamburger", "nav", "drawer", "lines"], "part-menu"),
+    ("close", "ui", ["x", "dismiss", "cancel", "clear"], "part-close"),
+    ("search", "ui", ["find", "filter", "lookup", "magnifier"], "part-scan"),
+    ("filter", "ui", ["funnel", "sort", "query", "refine"], "part-funnel"),
+    ("sliders", "ui", ["dmx", "faders", "controls", "console", "tune"], "part-faders"),
+    ("plus", "actions", ["add", "new", "create", "insert"], "part-plus"),
+    ("minus", "actions", ["remove", "subtract", "collapse"], "part-compress"),
+    ("edit", "actions", ["pencil", "write", "rename", "modify"], "part-write"),
+    ("trash", "actions", ["delete", "remove", "destroy", "confirm"], "part-lid"),
+    ("copy", "actions", ["clipboard", "duplicate", "clone"], "part-copy"),
+    ("check", "actions", ["ok", "done", "confirm", "valid"], "part-draw-ok"),
+    ("refresh", "actions", ["sync", "reload", "retry", "port-sync"], "part-spin"),
+    ("download", "actions", ["save", "export", "install", "fetch"], "part-plunge"),
+    ("upload", "actions", ["import", "push", "publish", "send"], "part-upload"),
+    ("share", "actions", ["export", "forward", "distribute"], "part-share"),
+    ("file", "code", ["document", "note", "markdown", "page"], "part-page"),
+    ("file-code", "code", ["source", "script", "toml", "json", "config"], "part-brackets"),
+    ("folder", "code", ["directory", "workspace", "path", "project"], "part-folder"),
+    ("archive", "code", ["zip", "tar", "retired", "box", "bundle"], "part-box-lid"),
+    ("terminal", "code", ["cli", "shell", "console", "pwsh", "zsh"], "part-prompt"),
+    ("code", "code", ["brackets", "syntax", "html", "dev"], "part-code"),
+    ("git-branch", "code", ["repo", "branch", "version", "vcs"], "part-branch"),
+    ("diff", "code", ["compare", "patch", "changes", "plus-minus"], "part-diff"),
+    ("package", "code", ["release", "crate", "pwn-shop", "artifact"], "part-crate"),
+    ("book", "code", ["docs", "manual", "playbook", "guide"], "part-book"),
+    ("shield", "security", ["privacy", "local", "protect", "firewall"], "part-armor"),
+    ("shield-check", "security", ["verified", "sha256", "signed", "trusted"], "part-verify"),
+    ("lock", "security", ["private", "encrypted", "mtls", "secure"], "part-shackle"),
+    ("unlock", "security", ["open", "public", "access"], "part-unlatch"),
+    ("key", "security", ["token", "auth", "credentials", "passphrase"], "part-key-turn"),
+    ("certificate", "security", ["certapi", "x509", "store", "badge"], "part-seal"),
+    ("eye", "security", ["view", "preview", "visible", "inspect"], "part-blink"),
+    ("eye-off", "security", ["hide", "mask", "redact", "secret"], "part-slash"),
+    ("cpu", "security", ["hardware", "local", "rust", "native", "chip"], "part-cpu"),
+    ("settings", "security", ["gear", "config", "preferences", "options"], "part-ratchet"),
+    ("globe", "tools", ["web", "browser", "offline", "dns"], "part-globe"),
+    ("wifi", "tools", ["network", "signal", "vpn", "port"], "part-arcs"),
+    ("server", "tools", ["daemon", "localhost", "host", "node"], "part-rack"),
+    ("link", "tools", ["url", "chain", "connect", "anchor"], "part-link"),
+    ("capture", "tools", ["screenshot", "screen-mark", "crop", "crosshair"], "part-shutter"),
+    ("image", "tools", ["png", "svg", "photo", "cover", "artwork"], "part-photo"),
+    ("video", "tools", ["carify", "ffmpeg", "usb", "media", "encode"], "part-rec"),
+    ("play", "tools", ["start", "run", "replay", "motion"], "part-play"),
+    ("pause", "tools", ["stop", "freeze", "wcag", "board"], "part-pause"),
+    ("volume", "tools", ["audio", "aac", "sound", "speaker"], "part-waves"),
+    ("check-circle", "status", ["ok", "success", "synced", "pass"], "part-draw-ok"),
+    ("alert-triangle", "status", ["warn", "warning", "caution", "destructive"], "part-warn"),
+    ("x-circle", "status", ["error", "fail", "fault", "blocked"], "part-draw-x"),
+    ("info", "status", ["note", "help", "details", "stdout"], "part-info"),
+    ("sun", "status", ["light", "day", "lx512", "alabaster"], "part-sun"),
+    ("moon", "status", ["dark", "night", "lx263", "blackout"], "part-moon"),
+    ("clock", "status", ["time", "timer", "dwell", "schedule", "interval"], "part-clock"),
+    ("calendar", "status", ["date", "changelog", "release", "orders"], "part-cal"),
+    ("bell", "status", ["notify", "alert", "webhook", "status"], "part-chime"),
+    ("pin", "status", ["featured", "fixed", "bookmark", "lock"], "part-pin"),
 ]
+ICONS = [(*row, ART[row[0]]) for row in CATALOG]
 
 
 def make_standalone_svg(inner):
@@ -619,6 +424,33 @@ def render_preview(preview_dir):
         print(f"wrote preview {out_path}")
 
 
+def write_motion_sheet(assets, manifest):
+    sheet = Path(assets, "icon-motion.html")
+    if not sheet.is_file():
+        return
+    html = sheet.read_text(encoding="utf-8")
+    start = html.index("\n", html.index("<!-- begin icon rows -->")) + 1
+    end = html.index("      <!-- end icon rows -->", start)
+    categories = dict(ui="Navigation", actions="Actions", code="Code",
+                      security="Security", tools="Tools", status="Status")
+    rows = []
+    for number, (category, title) in enumerate(categories.items(), 1):
+        rows.append(f'      <section>\n        <h2><span>{number:02d}</span>{title}</h2>\n        <div class="row">\n')
+        for item in manifest:
+            if item["category"] != category:
+                continue
+            artwork = item.get("innerLive", item["inner"])
+            rows.append(
+                f'          <button type="button" class="rfs-icon-live" data-rfs-motion="{item["motion"]}" '
+                f'data-rfs-icon-click><svg class="rfs-icon rfs-icon-xl rfs-icon-text" viewBox="0 0 24 24" '
+                f'aria-hidden="true">{artwork}</svg>{item["name"]}</button>\n'
+            )
+        rows.append("        </div>\n      </section>\n")
+    updated = html[:start] + "".join(rows) + html[end:]
+    if updated != html:
+        sheet.write_text(updated, encoding="utf-8", newline="\n")
+
+
 def main():
     ap = argparse.ArgumentParser(description="Generate the 60-icon RFS Cyclorama Dawn SVG library.")
     ap.add_argument("--preview", metavar="DIR", help="Render dark & light QA contact sheets into DIR")
@@ -626,10 +458,8 @@ def main():
 
     os.makedirs(OUT_DIR, exist_ok=True)
 
-    expected = {f"{n}.svg" for n, _, _, _, _ in ICONS} | {"rfs-icons.svg"}
-    for fn in os.listdir(OUT_DIR):
-        if fn.endswith(".svg") and fn not in expected:
-            os.remove(os.path.join(OUT_DIR, fn))
+    if len(CATALOG) != 60 or set(ART) != {row[0] for row in CATALOG}:
+        sys.exit("[x] Drawing names and icon catalog differ")
 
     manifest = []
     for name, cat, tags, motion, inner in ICONS:
@@ -644,7 +474,7 @@ def main():
             "inner": inner,
         }
         if name == "copy":
-            entry["innerLive"] = inner + '<path class="rfs-p rfs-p-chk" d="M4.5 12.5L9.5 17.5L19.5 6.5"/>'
+            entry["innerLive"] = inner + path(CHECK, "chk")
         manifest.append(entry)
 
     sprite_path = os.path.join(OUT_DIR, "rfs-icons.svg")
@@ -674,8 +504,29 @@ def main():
     if os.path.isdir(docs_assets):
         shutil.copy2(sprite_path, os.path.join(docs_assets, "rfs-icons.svg"))
         shutil.copy2(json_path, os.path.join(docs_assets, "icons.json"))
+        write_motion_sheet(docs_assets, manifest)
 
-    print(f"wrote {len(ICONS)} icons + rfs-icons.svg + icons.json (synced to docs/assets) -> {OUT_DIR}")
+        # Keep the two interactive views usable from a local copy of the manual.
+        manual = Path(ROOT, "docs", "index.html")
+        if manual.is_file():
+            html = manual.read_text(encoding="utf-8")
+            start = html.index('\n', html.index('id="icon-specimen-grid"')) + 1
+            end = html.index('              </div>', start)
+            rows = []
+            for item in manifest:
+                name = item["name"]
+                artwork = item.get("innerLive", item["inner"])
+                rows.append(
+                    f'                <button type="button" class="icon-tile" data-icon-name="{name}" '
+                    f'data-icon-cat="{item["category"]}" data-icon-tags="{" ".join(item["tags"])}" '
+                    f'data-rfs-motion="{item["motion"]}"><svg class="rfs-icon" viewBox="0 0 24 24" '
+                    f'aria-hidden="true">{artwork}</svg><span class="icon-lbl">{name}</span></button>\n'
+                )
+            updated = html[:start] + "".join(rows) + html[end:]
+            if updated != html:
+                manual.write_text(updated, encoding="utf-8", newline="\n")
+
+    print(f"[ok] Wrote {len(ICONS)} icons + rfs-icons.svg + icons.json (synced to docs/assets) -> {OUT_DIR}")
     if args.preview:
         render_preview(args.preview)
 
