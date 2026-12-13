@@ -44,6 +44,26 @@ def check_contrast():
             for bg in states:
                 check(c[fg], c[bg], 4.5, f"{theme} {fg} on {bg}")
     print("[ok] Both themes pass text, control edge and solid button contrast checks")
+    check_contrast_themes()
+
+
+def check_contrast_themes():
+    """Catch a foreground covered by the browser's forced-color backing plate."""
+    css = (ASSETS / "rfs-components.css").read_text(encoding="utf8")
+    system = css.partition("@media (forced-colors: active)")[2]
+    pairs = {"highlighttext": "highlight", "marktext": "mark"}
+    found = set()
+    for declarations in re.findall(r"\{([^{}]+)\}", system.lower()):
+        styles = dict(re.findall(r"(?:^|;)\s*([\w-]+)\s*:\s*([^;]+)", declarations))
+        ink = styles.get("color", "").strip()
+        if ink in pairs:
+            fill = styles.get("background", styles.get("background-color", "")).strip()
+            if fill != pairs[ink] or styles.get("forced-color-adjust", "").strip() != "none":
+                raise ValueError(f"Check the system backing and fill for {ink}")
+            found.add(ink)
+    if found != set(pairs):
+        raise ValueError("Check the contrast theme styles for buttons and marks")
+    print("[ok] System foregrounds and backings are paired on buttons and marks")
 
 
 class Manual(HTMLParser):

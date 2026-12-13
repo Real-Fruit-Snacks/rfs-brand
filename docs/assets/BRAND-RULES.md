@@ -50,6 +50,7 @@ Source of truth: `rfs-brand/BRAND.md` · Agent Skill: `skills/rfs-brand/SKILL.md
 - **Z-index scale:** `base: 0`, `sticky: 20`, `nav: 40`, `popover: 60`, `modal: 80`, `toast: 100`.
 - **Breakpoints:** `sm: 36em` (576px), `md: 56em` (896px), `lg: 72em` (1152px).
 - **Media contracts:** Keep UI animations enabled by default; honor `prefers-reduced-transparency: reduce` (disable blur/glass), `forced-colors: active` (system color tokens), and `@media print` (clean `#FFFFFF` ground, `#0D1016` ink, wrapped code).
+- **Contrast themes** — Use `ButtonFace` with `ButtonText` on ordinary controls. Solid actions use `Highlight` with `HighlightText`. Keep labels readable on hover and focus, including nested text and keyboard hints. Check rendered screenshots in both light and dark Windows contrast themes.
 
 ## 7. README & Documentation
 - **Ultra-minimal `README.md` (40–60 lines):** Keep every repo README scannable as a landing page: `# repo-name`, `≤ 60`-char one-liner (no period), adaptive `<picture>` cover (`docs/assets/cover-{dark,light}.svg`), shortest install/run snippet, 3–5 concise bullets, `## Documentation` links (ending with an Issues link), and `## License` last ("Free to use, modify, and share under the [MIT License](LICENSE).").
