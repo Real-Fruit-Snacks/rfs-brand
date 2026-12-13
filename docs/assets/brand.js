@@ -231,6 +231,15 @@
     if (event.target.closest("a")) search.close();
   });
   search.addEventListener("keydown", (event) => {
+    if (event.isComposing) return;
+    // Search fields can consume Escape to clear their text before the
+    // dialog sees it. Always dismiss in one step, even with a query.
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      search.close();
+      return;
+    }
     if (event.target === query && event.key === "Enter") results.firstElementChild?.click();
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       if (event.target !== query && !results.contains(event.target)) return;

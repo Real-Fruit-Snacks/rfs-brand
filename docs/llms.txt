@@ -1,4 +1,4 @@
-# rfs-brand — Real-Fruit-Snacks Cyclorama Dawn Brand System (v3.0.0)
+# rfs-brand — Real-Fruit-Snacks Cyclorama Dawn Brand System (v3.1.0)
 
 > Authoritative design system, agent skill, drop-in CSS/Tailwind/DTCG/TypeScript tokens, 60-icon Precision Silkscreen library, and deterministic SVG cover/mark generators for Real-Fruit-Snacks (RFS). Tagline: "Built local-first." World: Cyclorama Dawn (Glacial Steel & Maritime Beacon Orange). Modes: LX 263 Beacon Horizon (dark default, `#050507`) and LX 512 Alabaster Day (light opt-in, `#F5F7F9`).
 
@@ -15,7 +15,8 @@
 ## Agent Skill & Contracts
 
 - [Agent Brand Rules (1-page contract)](https://real-fruit-snacks.github.io/rfs-brand/assets/BRAND-RULES.md): Concise rules block for `AGENTS.md` / `CLAUDE.md`.
-- [Installable Agent Skill (SKILL.md)](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/SKILL.md): Self-contained `agentskills.io` skill (`npx skills add Real-Fruit-Snacks/rfs-brand`) bundling 7 references, `scripts/verify-brand.py`, `scripts/make-app-icon.py` (app icon + favicon kit generator), and `assets/starter-page.html`.
+- [Installable Agent Skill (SKILL.md)](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/SKILL.md) bundles the references, verifier, favicon generator, repository review runner and starter.
+- [Repository overhaul checklist](https://real-fruit-snacks.github.io/rfs-brand/assets/repository-overhaul.md) covers public file selection, product UI, CLI, identity, artwork, Pages, docs, GitHub, distribution and live checks. Use `python skills/rfs-brand/scripts/overhaul.py --repo <checkout>` to start or resume a private evidence record. Inspect `public-files.md` for the full index, identical copies and possible additions. Add `--check` to verify completion.
 - [Page Archetypes Reference](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/references/page-archetypes.md): 5 bespoke layout archetypes and decision tree.
 - [Web UI & Data Viz Reference](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/references/web-ui-components.md): Copy-ready HTML patterns, `--rfs-viz-1..6` chart palette, Tailwind v4 & TS bridges.
 - [Motion, 60-Icon Verbs, Product Icons & CAD Geometry Reference](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/references/motion-and-icons.md): Full 60-icon `part-*` verb table, `--rfs-ease-detent` hardware controls, 4 loaders, Product & App Icon contract, and `[dwg] rfs-01`–`rfs-06` clear-space specs.

@@ -31,6 +31,8 @@ Open [the local manual](http://127.0.0.1:8263/). Press `/` to search all eight c
 
 ## Reference
 
+[Run a repository overhaul](docs/USAGE.md#repository-overhaul) · [Review the full checklist](skills/rfs-brand/references/repository-overhaul.md)
+
 [Setup and generators](docs/USAGE.md) · [Design system](docs/DESIGN.md) · [Brand guide](BRAND.md) · [Agent skill](skills/rfs-brand/SKILL.md) · [Brand rules](brand/BRAND-RULES.md)
 
 See the [changelog](CHANGELOG.md) for migration notes or [report an issue](https://github.com/Real-Fruit-Snacks/rfs-brand/issues).

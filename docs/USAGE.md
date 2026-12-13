@@ -8,8 +8,8 @@ Complete download links, repository layout, asset regeneration commands, and new
 |---|---|---|
 | [`assets/`](../assets/) | Landscape artwork, banners, lockups, and marks | Profile README, external docs |
 | [`brand/`](../brand/) | Full asset kit — marks, lockups, social previews, web icons, CSS/DTCG/Tailwind/TS/JSON tokens, component stylesheet, and `BRAND-RULES.md` | Any repo or site in the org |
-| [`skills/rfs-brand/`](../skills/rfs-brand/) | Installable `agentskills.io` skill (`SKILL.md` + 7 progressive-disclosure `references/`) | Claude Code, Codex, Cursor, Antigravity |
-| [`templates/repo/`](../templates/repo/) | Ultra-minimal README template, `AGENTS.md`, `cover.toml` starter, `SECURITY.md`, GitHub templates, and settings checklist | Starting or updating a repository |
+| [`skills/rfs-brand/`](../skills/rfs-brand/) | Installable skill with references, the overhaul checklist and local review tools | Claude Code, Codex, Cursor, Antigravity |
+| [`templates/repo/`](../templates/repo/) | Ultra-minimal README template, `AGENTS.example.md`, `cover.toml` starter, `SECURITY.md`, GitHub templates, and settings checklist | Starting or updating a repository |
 | [`tools/`](../tools/) | `make-marks.py`, `make-icons.py`, `make-cover.py`, `make-org-art.py`, `make-afterglow.py`, `make-avatar.py`, `make-tokens.py`, `make-app-icon.py`, and `verify-brand.py` | Regenerating and verifying all vector, icon, token, and raster brand art |
 | [`BRAND.md`](../BRAND.md) | Authoritative guide: color, typography, mark, principles, covers, motion, data viz, and README/docs rules | Anyone touching the brand |
 
@@ -159,9 +159,39 @@ python tools/verify-brand.py
 python tools/verify-brand.py --repo ../<target-repo> --json
 ```
 
+## Repository overhaul
+
+Use the [full checklist](../skills/rfs-brand/references/repository-overhaul.md) with the installed RFS skill. A single request can start or resume the work.
+
+> Use $rfs-brand to overhaul screen-mark. Work through every applicable check, including the app. Fix and retest issues, record evidence and finish the local review.
+
+Replace the name with the target checkout. For a rollout, specify whether to publish the repository and Pages or to also release builds after checks pass. The agent handles the design, implementation and verification. The runner only tracks work and performs read-only checks.
+
+From the brand checkout or extracted developer kit, run these commands with Python 3 and Git. Use the first command to start or resume. The last command checks the evidence and returns a nonzero status until the scope is complete.
+
+```sh
+python skills/rfs-brand/scripts/overhaul.py --repo ../screen-mark
+python skills/rfs-brand/scripts/overhaul.py --repo ../screen-mark --preview --github
+python skills/rfs-brand/scripts/overhaul.py --repo ../screen-mark --check
+```
+
+| Scope | Coverage |
+|---|---|
+| `local` | Product, identity, site, docs, metadata preparation, local checks and final report |
+| `publish` | Local work plus GitHub author, repository settings, Pages and live verification |
+| `release` | Publishing plus packaging, upgrades, update manifests and public downloads |
+
+Choose `--scope publish` or `--scope release` for the corresponding approved work. Scope persists. Use `--record ID pass "evidence"` once per observation, `na` for an absent surface, `blocked` for missing access or untested behavior, or `open` for a regression. Several records can share a command. Save supporting material locally using synthetic data.
+
+The runner keeps `rfs-overhaul/state.json`, an editable `inventory.md` for evidence and generated reports under the checkout's Git directory, outside the files you commit. Open `review.md` for progress and `public-files.md` for the full Git index, identical files, staged removals and untracked candidates. Filename flags suggest where to look first. Record decisions and exceptions in `inventory.md`. Review Pages and distribution files separately. The runner never removes files or changes the index.
+
+The terminal names the next open check. Run `--new` to archive progress before starting over. Index changes reopen the public file check. Changes to the checkout or inventory after sign-off reopen the final checks. Revisit affected items after each fix and rerun the checks. Use `--preview` to inspect without writing and `--json` to print the record. The GitHub CLI is needed for `--github` and final checks of published work.
+
+The verifier blocks tracked or unignored `AGENTS.md` and `AGENTS.override.md` files, including nested copies. Keep each local copy, ignore it and use `git rm --cached -- <path>` if it was already tracked. Move useful public instructions to contributor docs and repair any links. For publish and release reviews, `--check` compares the GitHub default branch’s full tree with the reviewed commit.
+
 ## Starting a New Repo
 
 1. Copy [`templates/repo/README.md`](../templates/repo/README.md), keep `README.md` at 40–60 lines, move deeper reference material into `docs/*.md`, and remove HTML comments.
-2. Copy [`templates/repo/AGENTS.md`](../templates/repo/AGENTS.md) and [`templates/repo/SECURITY.md`](../templates/repo/SECURITY.md).
+2. Adapt [`SECURITY.md`](../templates/repo/SECURITY.md). Add `AGENTS.md` and `AGENTS.override.md` to `.gitignore` before copying the [local example](../templates/repo/AGENTS.example.md). Put shared instructions in `CONTRIBUTING.md`.
 3. Check off [`templates/repo/SETTINGS-CHECKLIST.md`](../templates/repo/SETTINGS-CHECKLIST.md) (including disabling GitHub Wiki).
 4. Copy [`templates/repo/cover.toml`](../templates/repo/cover.toml) to `<repo>/docs/assets/cover.toml`, run `python tools/make-cover.py ../<repo>/docs/assets/cover.toml`, commit `cover-*`, and upload `social-dark.png` in GitHub Settings -> Social preview.

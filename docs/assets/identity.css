@@ -57,7 +57,7 @@
   background-image: linear-gradient(90deg in oklab, var(--grid) 1px, transparent 1px),
                     linear-gradient(0deg in oklab, var(--grid) 1px, transparent 1px);
 }
-.logo-toolbar, .proof-baseline, .logo-toolbar label, .size-proof, .size-proof span {
+.logo-toolbar, .proof-baseline, .logo-toolbar label {
   display: flex;
   align-items: center;
 }
@@ -89,12 +89,13 @@
 .logo-canvas[data-variant="horizontal"] #proof-image { width: 96%; }
 .logo-canvas[data-variant="stacked"] #proof-image { width: 84%; }
 .size-proof {
-  gap: clamp(1.25rem, 4vw, 3.25rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 7.5rem));
   border-top: 1px solid var(--divider);
   justify-content: center;
-  padding: .85rem;
+  padding: .85rem .5rem;
 }
-.size-proof span { gap: .65rem; white-space: nowrap; }
+.size-proof span { display: grid; grid-template-rows: 64px auto; place-items: center; gap: .65rem; white-space: nowrap; }
 .logo-settings {
   display: grid;
   padding: 1.25rem;
@@ -953,8 +954,7 @@
 }
 @media (max-width: 23em) {
   .logo-options:has(input[name="variant"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .size-proof { gap: .85rem; }
-  .size-proof span { flex-direction: column; }
+  .size-proof { padding-inline: 0; }
 }
 @media (forced-colors: active) {
   .logo-options label:has(:checked) { outline: 2px solid Highlight; outline-offset: -4px; }

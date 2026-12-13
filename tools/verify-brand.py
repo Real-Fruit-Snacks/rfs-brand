@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from html.parser import HTMLParser
 from zipfile import ZipFile
@@ -37,6 +38,7 @@ RX_CDN_FONTS = re.compile(r"fonts\.googleapis\.com|fonts\.gstatic\.com|use\.type
 RX_BANNED_COPY = re.compile(r"\b(blazing|supercharge|seamless|awesome)\b", re.I)
 RX_SHIELDS = re.compile(r"img\.shields\.io", re.I)
 RX_EMOJI = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+LOCAL_INSTRUCTIONS = {"agents.md", "agents.override.md"}
 RFS_MONOGRAM_SIGNATURES = (
     "M8 27h12l3.5 3.5v8",  # Sunrise
     "M1 5h4v4H4l1 3H3.5",  # Sunrise at favicon sizes
@@ -104,8 +106,37 @@ def sha256(path: str) -> str:
         return hashlib.sha256(fh.read()).hexdigest()
 
 
+def check_agent_files(repo_dir: str, rep: Reporter):
+    """Check the proposed Git tree, or the actual contents of an unpacked distribution."""
+    name = os.path.basename(repo_dir)
+    if os.path.exists(os.path.join(repo_dir, ".git")):
+        try:
+            # --cached includes tracked files even if they now match .gitignore.
+            # --others catches new files that a bulk add would publish.
+            result = subprocess.run(
+                ["git", "-C", repo_dir, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                capture_output=True, check=True, timeout=30,
+            )
+        except (OSError, subprocess.SubprocessError):
+            rep.fail(f"[{name}] Cannot inspect the Git index for local agent files.")
+            return
+        paths = result.stdout.decode("utf-8", "replace").split("\0")
+    else:
+        paths = (os.path.relpath(os.path.join(root, fn), repo_dir).replace(os.sep, "/")
+                 for root, _, files in os.walk(repo_dir) for fn in files)
+    found = sorted({p for p in paths if p.rsplit("/", 1)[-1].casefold() in LOCAL_INSTRUCTIONS})
+    if found:
+        for path in found:
+            rep.fail(f"[{name}] Local instructions would be published at {path!r}. Preserve the local copy, "
+                     "remove it from the index or distribution, and add an ignore rule.")
+    else:
+        rep.ok(f"[{name}] No local agent instructions in the files selected for publication")
+
+
 def should_skip_file(rel_path: str) -> bool:
     norm = rel_path.replace("\\", "/").lower()
+    if norm.rsplit("/", 1)[-1] in LOCAL_INSTRUCTIONS:
+        return True
     if any(seg in norm.split("/") for seg in (".git", "node_modules", "dist", "target", ".venv", "__pycache__")):
         return True
     if "stockfish" in norm:
@@ -145,8 +176,6 @@ def manifest_descriptions(repo_dir: str):
 
 def github_metadata_check(repo_dir: str, name: str, readme_summary: str, rep: "Reporter"):
     """Warn-only live GitHub metadata audit (description, topics, homepage, social preview)."""
-    import subprocess
-
     try:
         url = subprocess.run(
             ["git", "-C", repo_dir, "remote", "get-url", "origin"], capture_output=True, text=True, timeout=10
@@ -204,6 +233,7 @@ def audit_repo(repo_path: str, rep: Reporter, github: bool = False):
     if not os.path.isdir(repo_dir):
         rep.fail(f"[{name}] repository path does not exist: {repo_dir}")
         return
+    check_agent_files(repo_dir, rep)
 
     # Both GitHub source archives and the offline kit add a ref to the folder.
     # Only the brand repository ships the canonical mark, tokens and its skill.
@@ -428,6 +458,7 @@ class LightingCues(HTMLParser):
 
 
 def verify_brand_kit(args, rep: Reporter):
+    check_agent_files(ROOT, rep)
     # 1. Validate tokens JSON + CHANGELOG parity
     tok_path = os.path.join(ROOT, "brand", "tokens", "rfs.tokens.json")
     try:

@@ -145,23 +145,137 @@
     toml('[panel]\nkind = "terminal"\ntitle = "shell"\nlines = [\n  ' + lines.map(line => JSON.stringify(line)).join(",\n  ") + "\n]");
   });
 
-  const checks = Array.from(get("kit-checks").querySelectorAll("input"));
-  listen("kit-checks", () => {
-    const n = checks.filter(el => el.checked).length;
-    status(get("kit-count"), n === checks.length ? "ok" : "i", n + " of " + checks.length + " reviewed");
-  });
   const audit = codeSample("cmd-audit", "brand audit", "command", shell);
   const folder = get("audit-name");
-  const hint = get("audit-hint").textContent;
-  function prepare() {
-    const valid = folder.validity.valid;
-    get("audit-hint").textContent = valid ? hint : "[x] Use lowercase letters, numbers and single hyphens between words.";
-    folder.setAttribute("aria-invalid", String(!valid));
-    card("cmd-audit").hidden = !valid;
-    if (valid) audit("python skills/rfs-brand/scripts/verify-brand.py --repo ../" + folder.value + (get("audit-json").checked ? " --json" : ""));
+  const scope = get("audit-scope"), mode = get("audit-mode"), prompt = get("audit-prompt");
+  const checklist = get("kit-checks"), save = get("export-review");
+  const cache = new Map();
+  const storageKey = () => "rfs:overhaul:" + folder.value.toLowerCase();
+  const plans = {
+    local: "Keep the work local. Report what is ready to publish.",
+    publish: "After checks pass, publish the approved changes to the repository and Pages as Real-Fruit-Snacks. Verify the live results. Do not release new builds.",
+    release: "After checks pass, publish the repository, Pages and a new release for supported platforms as Real-Fruit-Snacks. Verify the live results and distributed builds.",
+  };
+  get("prompt-action").append(copyButton("repository overhaul", () => prompt.textContent, "prompt", get("templates")));
+  function offline() {
+    get("review-storage").textContent = "Browser storage is unavailable. Use Save progress to keep a Markdown copy of your review.";
   }
-  get("templates").addEventListener("input", prepare);
+  function progress() {
+    const key = storageKey();
+    if (!cache.has(key)) {
+      let notes;
+      try { notes = JSON.parse(localStorage.getItem(key)); } catch { offline(); }
+      cache.set(key, notes && typeof notes === "object" && !Array.isArray(notes) ? notes : {});
+    }
+    return cache.get(key);
+  }
+  const groups = [];
+  function countChecks() {
+    let total = 0, checked = 0;
+    for (const group of groups) {
+      if (group.box.hidden) continue;
+      const n = group.rows.filter(row => row.input.checked).length;
+      total += group.rows.length;
+      checked += n;
+      group.count.textContent = n + " / " + group.rows.length;
+      group.count.dataset.state = n === group.rows.length ? "ok" : "i";
+    }
+    if (!total) return;
+    get("kit-progress").value = 100 * checked / total;
+    status(get("kit-count"), checked === total ? "ok" : "i", checked + " of " + total + " reviewed");
+  }
+  function loadChecks() {
+    const valid = folder.validity.valid;
+    const notes = valid ? progress() : {};
+    for (const group of groups) {
+      const id = group.rows[0].id[0];
+      group.box.hidden = (id === "H" && scope.value === "local") || (id === "I" && scope.value !== "release");
+      for (const { id, input, text } of group.rows) {
+        input.checked = notes[id] === text;
+        input.disabled = !valid;
+      }
+    }
+    save.disabled = !valid || !groups.length;
+    countChecks();
+  }
+  function addReview(source) {
+    const content = document.createDocumentFragment();
+    for (const part of source.split(/^## (?=\d\d · )/m).slice(1)) {
+      const title = part.split("\n")[0].trim();
+      const box = document.createElement("details"), summary = document.createElement("summary");
+      const count = document.createElement("span");
+      count.className = "wk-status";
+      summary.append(title, count);
+      box.append(summary);
+      const rows = [];
+      for (const [, id, text] of part.matchAll(/^- \[ \] \*\*([A-Z]\d\d)\*\* (.+)$/gm)) {
+        const input = document.createElement("input"), label = document.createElement("label");
+        const number = document.createElement("span"), body = document.createElement("span");
+        input.type = "checkbox";
+        input.className = "rfs-check";
+        label.className = "rfs-check-label";
+        number.className = "wk-mono";
+        number.textContent = id;
+        body.textContent = text;
+        label.append(input, number, body);
+        box.append(label);
+        rows.push({id, input, text});
+        input.addEventListener("change", () => {
+          const notes = progress();
+          if (input.checked) notes[id] = text;
+          else delete notes[id];
+          try { localStorage.setItem(storageKey(), JSON.stringify(notes)); } catch { offline(); }
+          countChecks();
+        });
+      }
+      if (!rows.length) throw new Error("Incomplete section");
+      groups.push({box, count, title, rows});
+      content.append(box);
+    }
+    if (!groups.length) throw new Error("Missing sections");
+    checklist.replaceChildren(content);
+    loadChecks();
+  }
+  save.addEventListener("click", () => {
+    const lines = ["# " + folder.value + " · " + scope.selectedOptions[0].textContent, "", "Manual review only. See the local runner for verification evidence."];
+    for (const group of groups.filter(item => !item.box.hidden)) {
+      lines.push("", "## " + group.title, "");
+      for (const {id, input, text} of group.rows) lines.push("- [" + (input.checked ? "x" : " ") + "] **" + id + "** " + text);
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type:"text/markdown;charset=utf-8"}));
+    a.download = folder.value + "-" + scope.value + "-review.md";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  function prepare() {
+    folder.setCustomValidity(/^\.+$/.test(folder.value) ? "Enter a folder name." : "");
+    const valid = folder.validity.valid;
+    folder.setAttribute("aria-invalid", String(!valid));
+    const isPrompt = mode.value === "prompt";
+    get("agent-request").hidden = !valid || !isPrompt;
+    get("audit-format").hidden = isPrompt;
+    card("cmd-audit").hidden = !valid || isPrompt;
+    get("audit-hint").textContent = !valid ? "[x] Enter a folder name using letters, numbers, dots, underscores or hyphens." :
+      isPrompt ? "Use this prompt with the installed RFS skill. Choose a publishing scope only when you want live changes." :
+      "Run this from the developer kit beside the target folder. The command never publishes changes.";
+    if (valid) {
+      prompt.textContent = "Use $rfs-brand to overhaul " + folder.value + ". Run the " + scope.value +
+        " checklist. Review every tracked file and proposed addition for a public purpose. Check site and release contents separately. Improve the actual product, icons, site, README and repository presentation. Fix and retest each issue, record evidence and continue through every applicable check. " + plans[scope.value];
+      const fileOnly = mode.value === "audit";
+      const script = fileOnly ? "verify-brand.py" : "overhaul.py";
+      audit("python skills/rfs-brand/scripts/" + script + " --repo ../" + folder.value +
+        (fileOnly ? "" : " --scope " + scope.value) + (mode.value === "check" ? " --check" : "") +
+        (get("audit-json").checked ? " --json" : ""));
+    }
+    loadChecks();
+  }
+  for (const el of [folder, scope, mode, get("audit-json")]) el.addEventListener("input", prepare);
   prepare();
+  fetch("assets/repository-overhaul.md", { cache: "no-cache" })
+    .then(response => { if (!response.ok) throw new Error(); return response.text(); })
+    .then(addReview)
+    .catch(() => status(get("kit-count"), "x", "Cannot load checks. Download the full checklist above."));
   codeSample("cmd-skill", "published brand skill", "command", shell)("npx skills add Real-Fruit-Snacks/rfs-brand");
   const rules = codeSample("cmd-brand-rules", "brand rules", "Markdown", (el, text) =>
     mark(el, text, /^(#+ .+)$|(\x60[^\x60\n]+\x60)|(\*\*.+?\*\*)/gm, ["kw","str","fn"]));

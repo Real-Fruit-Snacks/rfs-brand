@@ -21,7 +21,7 @@ def load(name):
 
 def icons():
     identity = load("make-identity")
-    raster = load("make-app-icon")
+    raster = identity.app_icon
     small = identity.sunrise("dark", "small")
     tile = identity.sunrise("dark", "tile")
     square = identity.sunrise("dark", "square")

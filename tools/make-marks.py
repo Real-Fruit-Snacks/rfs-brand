@@ -55,13 +55,15 @@ def main():
             # Use the pixel-aligned drawing even for existing 16–48 px URLs.
             layout = "small" if size <= 48 else "tile"
             target = MARK / f"rfs-mark-{theme}-{size}.png"
-            identity.cover.render_png(identity.sunrise(theme, layout), target, width=size)
             if layout == "small":
+                target.write_bytes(identity.small_png(identity.sunrise(theme, layout), size))
                 small = MARK / f"rfs-mark-small-{theme}-{size}.png"
                 small.write_bytes(target.read_bytes())
                 if size == 16:
                     (DOCS / small.name).write_bytes(target.read_bytes())
                     (DOCS / target.name).write_bytes(target.read_bytes())
+            else:
+                identity.cover.render_png(identity.sunrise(theme, layout), target, width=size)
             if size == 512 and theme == "dark":
                 for folder in (DOCS, PUBLIC):
                     (folder / target.name).write_bytes(target.read_bytes())

@@ -16,10 +16,11 @@
       small: [64, 64, 48, 48],
     };
     const [w, h, width, height] = dimensions[variant] || [64, 64, 1024, 1024];
+    const version = variant === "small" ? "?v=sunrise-2" : "?v=afterglow";
     return {
       aspect: w / h,
-      svg: "assets/identity/" + name + ".svg?v=afterglow",
-      png: "assets/identity/" + name + "-" + width + ".png?v=afterglow",
+      svg: "assets/identity/" + name + ".svg" + version,
+      png: "assets/identity/" + name + "-" + width + ".png" + version,
       units: w + " × " + h + " u",
       pixels: width + " × " + height + " px",
     };

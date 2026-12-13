@@ -216,7 +216,9 @@
   // Copy the native state, omitting generated indicator positions, timers and
   // event-binding flags. All user input is serialized by the DOM as text.
   function portable(node) {
-    const clone = node.cloneNode(true);
+    // A detached <use> can still fetch its rewritten URL in the live document.
+    // Assemble the portable example in a template's inert document instead.
+    const clone = document.createElement("template").content.ownerDocument.importNode(node, true);
     const source = [node, ...node.querySelectorAll("*")];
     const targets = [clone, ...clone.querySelectorAll("*")];
     targets.forEach((el, index) => {

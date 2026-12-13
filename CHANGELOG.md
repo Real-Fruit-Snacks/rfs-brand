@@ -2,6 +2,14 @@
 
 The [latest release](https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest) includes the complete kit and individual files for existing projects.
 
+## 3.1.0 (2026-12-13)
+
+- Sunrise now has a simplified valley and lake reflection for browser tabs. The [logo preview](https://real-fruit-snacks.github.io/rfs-brand/#mark) shows the 16, 32 and 48 px drawings beside the full tile. Use the updated SVG or ICO on organization pages. Standalone apps keep their own symbols.
+- The [repository checklist](skills/rfs-brand/references/repository-overhaul.md) and local review tool now ship with the developer kit. Review the app, public files, site, documentation and release together. The tool saves progress inside the checkout’s Git directory.
+- The verifier flags local agent instructions in the Git index, including nested files. The starter includes an example you can copy to an ignored local file.
+- Copying a button example no longer makes the browser request an extra icon file.
+- Download buttons retain their label color on hover and use the pressed color on activation. Horizon buttons keep white text legible across the gradient. Escape closes manual search even when the field contains text.
+
 ## 3.0.0 (2026-12-12)
 
 The [brand manual](https://real-fruit-snacks.github.io/rfs-brand/) now pairs the Sunrise mark with Afterglow artwork across eight interactive chapters.
