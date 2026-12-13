@@ -270,6 +270,7 @@ def review(args, parser):
     head = git(repo, "rev-parse", "--verify", "HEAD", optional=True)
     files = public_files(repo)
     changed_files = old.get("public_files", {}).get("fingerprint") != files["fingerprint"]
+    changed_revision = old.get("head") != head
     archived = old.get("items", {})
     invalidated = []
     for key, row in items.items():
@@ -279,8 +280,9 @@ def review(args, parser):
             row.update(status=prev["status"], note=prev["note"])
         elif prev.get("status") in ("pass", "na", "blocked"):
             invalidated.append(key)
-        if row["status"] == "pass" and ((key == "G06" and changed_files) or
-                                        (key == "H09" and (changed_files or old.get("head") != head))):
+        # A verified release, deployment or download belongs to one revision.
+        outdated_publication = key.startswith(("H", "I")) and (changed_files or changed_revision)
+        if row["status"] in ("pass", "na") and ((key == "G06" and changed_files) or outdated_publication):
             row.update(status="open", note="File list or revision changed. Repeat the review.")
             invalidated.append(key)
     inventory = folder / "inventory.md"

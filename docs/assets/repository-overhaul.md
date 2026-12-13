@@ -19,6 +19,8 @@ python scripts/overhaul.py --repo ../screen-mark --check
 
 These are command examples. Replace the path and observations with actual findings. The first run defaults to local scope. Use `--scope publish` or `--scope release` once to extend the review. Rerun without options to resume. The runner writes a private Markdown report and JSON state inside the checkout's Git directory. Use `--json` for automation. It runs the bundled verifier and checks progress. It never commits, pushes, deploys, installs or releases software. Online checks use read-only GitHub queries.
 
+When the staged files or the commit change, the runner reopens GitHub and release checks. Record fresh results for the revision you publish. Use `--new` to archive a completed review and start a separate one.
+
 ### What belongs in public
 
 Use the generated `public-files.md` as a starting point. Review all paths, including dotfiles and unchanged directories. Record decisions by file or coherent group in the private inventory. Give each exception a path, purpose, intended audience and decision.

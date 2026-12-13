@@ -8,6 +8,7 @@ The [latest release](https://github.com/Real-Fruit-Snacks/rfs-brand/releases/lat
 - The developer kit, examples and component downloads include the updated styles. Replace `rfs-components.css` and refresh any cached copies.
 - The repository checklist now calls for checking screenshots in light and dark contrast themes, including disabled buttons and chart legends. Review each selectable icon and avatar at its smallest size.
 - The complete kit now includes the bug, feature and pull request templates.
+- The review tool reopens GitHub and release checks when you change the staged files or commit a new revision.
 
 ## 3.1.0 (2026-12-13)
 
