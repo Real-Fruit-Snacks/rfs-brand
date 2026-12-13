@@ -198,6 +198,27 @@ class OverhaulTest(unittest.TestCase):
         subprocess.run(["git", "-C", str(self.repo), "add", "README.md"], check=True)
         self.assertIn("G06", self.cli()["remaining"])
 
+    def test_publishing_and_release_evidence_belongs_to_one_revision(self):
+        def git(*args):
+            subprocess.run(["git", "-C", str(self.repo), *args], check=True)
+
+        git("add", "README.md")
+        evidence = ("--scope", "release", "--record", "A01", "pass", "Inventory",
+                    "--record", "H06", "na", "No site", "--record", "H08", "pass", "Public links",
+                    "--record", "I07", "pass", "Inspected package")
+        self.cli(*evidence)
+        self.assertEqual(self.cli()["items"]["I07"]["status"], "pass")
+        git("-c", "user.name=Fixture", "-c", "user.email=test@example.org",
+            "-c", "commit.gpgsign=false", "commit", "-qm", "First revision")
+        result = self.cli()
+        self.assertEqual(result["items"]["A01"]["status"], "pass")
+        for key in ("H06", "H08", "I07"):
+            self.assertIn(key, result["remaining"])
+        self.cli(*evidence)
+        self.readme.write_text("# Updated sample\n", encoding="utf-8")
+        git("add", "README.md")
+        self.assertIn("I07", self.cli()["remaining"])
+
     def test_completion_and_stale_work(self):
         # Simulated decisions exist only in this test repository.
         args = []
