@@ -1,6 +1,6 @@
 ---
 name: Real-Fruit-Snacks — Cyclorama Dawn
-version: "3.1.0"
+version: "3.1.1"
 description: Brand-wide Cyclorama Dawn design system (Steel & Beacon Orange) with LX 263 Beacon Horizon dark default and LX 512 Alabaster Day light opt-in.
 world: "stagecraft-theater-lighting-cyclorama-dawn"
 default_theme: dark
@@ -113,7 +113,7 @@ breakpoints:
   lg: "72em"
 ---
 
-# Design System: Real-Fruit-Snacks — Cyclorama Dawn (v3.1.0)
+# Design System: Real-Fruit-Snacks — Cyclorama Dawn (v3.1.1)
 
 Authoritative `DESIGN.md` aligned with [`BRAND.md`](../BRAND.md), [`brand/BRAND-RULES.md`](../brand/BRAND-RULES.md), and [`skills/rfs-brand/SKILL.md`](../skills/rfs-brand/SKILL.md).
 
@@ -183,6 +183,7 @@ Load `rfs.css`, then `rfs-components.css`, then optional zero-dependency `rfs-mo
 - Pair every status color with an explicit ASCII/word token (`[ok]`, `[!]`, `[x]`, `[i]`).
 - Use self-hosted WOFF2 fonts, the 60-icon Precision Silkscreen sprite, wrapped `.rfs-code-card` snippets, `.rfs-shell` scrollbars, and branded `<dialog>` confirmations.
 - Honor `prefers-reduced-transparency: reduce`, `prefers-contrast: more`, `forced-colors: active`, and `@media print`.
+- In Windows contrast themes, keep native controls on their system surface. Pair `Highlight` with `HighlightText` on the primary action and use `GrayText` on disabled controls. Inspect the rendered label in each state.
 - Keep `README.md` ultra-minimal (40–60 lines) and verify repos with `python tools/verify-brand.py --repo <path>`.
 
 ### Don't

@@ -2,6 +2,13 @@
 
 The [latest release](https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest) includes the complete kit and individual files for existing projects.
 
+## 3.1.1 (2026-12-13)
+
+- Windows contrast themes now keep solid button labels, selected filters and marked text readable. Disabled controls use the system color for unavailable actions.
+- The developer kit, examples and component downloads include the updated styles. Replace `rfs-components.css` and refresh any cached copies.
+- The repository checklist now calls for checking screenshots in light and dark contrast themes, including disabled buttons and chart legends. Review each selectable icon and avatar at its smallest size.
+- The complete kit now includes the bug, feature and pull request templates.
+
 ## 3.1.0 (2026-12-13)
 
 - Sunrise now has a simplified valley and lake reflection for browser tabs. The [logo preview](https://real-fruit-snacks.github.io/rfs-brand/#mark) shows the 16, 32 and 48 px drawings beside the full tile. Use the updated SVG or ICO on organization pages. Standalone apps keep their own symbols.

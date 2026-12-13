@@ -39,7 +39,10 @@ jobs:
           unzip -tq rfs-brand.zip
           unzip -p rfs-brand.zip "rfs-brand-${GITHUB_REF_NAME}/docs/index.html" | cmp - docs/index.html
           unzip -q rfs-brand.zip -d "$RUNNER_TEMP/kit"
-          python tools/verify-brand.py --repo "$RUNNER_TEMP/kit/rfs-brand-${GITHUB_REF_NAME}"
+          kit="$RUNNER_TEMP/kit/rfs-brand-${GITHUB_REF_NAME}"
+          diff -r templates/repo/.github "$kit/templates/repo/.github"
+          test ! -e "$kit/.github"
+          python tools/verify-brand.py --repo "$kit"
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

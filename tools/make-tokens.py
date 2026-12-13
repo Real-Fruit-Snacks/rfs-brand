@@ -374,6 +374,10 @@ def main():
         os.path.join(ROOT, "skills", "rfs-brand", "references", "repository-overhaul.md"),
         os.path.join(DOCS_ASSETS, "repository-overhaul.md"),
     )
+    shutil.copy2(
+        os.path.join(ROOT, "brand", "BRAND-RULES.md"),
+        os.path.join(DOCS_ASSETS, "BRAND-RULES.md"),
+    )
     write_manual_downloads()
 
 
