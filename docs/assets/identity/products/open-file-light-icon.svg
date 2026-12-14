@@ -11,9 +11,9 @@
   <rect x=".625" y=".625" width="62.75" height="62.75" rx="13.375" fill="none" stroke="#BDC9D3" stroke-width="1.25" />
   <g id="app-sym-open-file">
     <path fill="#0D1823" d="M14 10h8v8h6v-8h8v8h6v-8h8v13l-5 5H19l-5-5Z" />
+    <path fill="#CA4812" d="M19 28h26l5-5H14Z" />
     <path fill="#23628C" d="M20 31h24l4 13H16Z" />
-    <path fill="#82BCD9" d="m20 31 15 0-9 13H16Z" />
+    <path fill="#82BCD9" d="M20 31h15l-9 13H16Z" />
     <path fill="#0D1823" d="M15 47h34l4 4v3H11v-3Z" />
-    <path fill="#CA4812" d="M28 10h8v8h-8Zm0 11h8v4h-8Z" />
   </g>
 </svg>

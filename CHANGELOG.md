@@ -2,6 +2,11 @@
 
 The [latest release](https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest) includes the complete kit and individual files for existing projects.
 
+## 3.1.2 (2026-12-13)
+
+- The Open File rook has a single orange bevel below three matching battlements. The manual, favicon generator and downloadable dark and light kits share that drawing.
+- The manual now checks each exported product SVG against the drawing the generator uses. Product previews and downloads refresh with the manual version.
+
 ## 3.1.1 (2026-12-13)
 
 - Windows contrast themes now keep solid button labels, selected filters and marked text readable. Disabled controls use the system color for unavailable actions.
