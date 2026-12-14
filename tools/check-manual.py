@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+import runpy
 import struct
 import sys
 from urllib.parse import urlsplit
@@ -216,10 +217,14 @@ def check_studio():
         if not control or 'data-rfs-fader="manual"' not in control.group():
             raise ValueError(f"The generic percentage label would override {player}")
     styles = re.findall(r'name="cover-kind" value="([^"]+)"', html)
+    drawings = runpy.run_path(str(ROOT / "tools/make-product-examples.py"))["drawings"]
     for theme in ("dark", "light"):
+        expected_icons = dict(drawings(html, theme))
         for slug in slugs:
             base = slug + "-" + theme
             with ZipFile(products / (base + ".zip")) as kit:
+                if kit.read("icon.svg") != expected_icons[slug].encode("utf-8"):
+                    raise ValueError(f"{base} differs from the drawing in the favicon generator")
                 for asset in ("icon.svg", "favicon.ico", "favicon-16.png", "favicon-32.png", "favicon-48.png"):
                     if kit.read(asset) != (products / (base + "-" + asset)).read_bytes():
                         raise ValueError(f"{base} / {asset} differs from the preview")

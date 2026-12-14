@@ -4,12 +4,12 @@ description: Apply the Real-Fruit-Snacks (RFS) brand to a repository, product or
 license: MIT
 metadata:
   author: Real-Fruit-Snacks
-  version: "3.1.1"
+  version: "3.1.2"
   palette: Cyclorama Dawn — Steel & Beacon Orange
   manual: https://real-fruit-snacks.github.io/rfs-brand/
 ---
 
-# RFS Brand Skill — Cyclorama Dawn (v3.1.1)
+# RFS Brand Skill — Cyclorama Dawn (v3.1.2)
 
 Self-contained agent skill for **Real-Fruit-Snacks** (**RFS**) — tagline **Built local-first.**  
 World: **Cyclorama Dawn** · Palette: **Glacial Steel & Maritime Beacon Orange**  

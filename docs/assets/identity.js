@@ -171,9 +171,10 @@
 
   // Product examples have their own appearance control and never change the organization logo.
   const products = find(".product-studio");
+  const productVersion = new URL(document.currentScript.src).search;
   const choices = Array.from(products.querySelectorAll("input[name=product]"));
   const descriptions = {
-    "open-file": ["Chess rook", "The gaps in the crown distinguish the rook from a solid tower at small sizes."],
+    "open-file": ["Chess rook", "Keep all three battlements the same color. The orange bevel sits just below them, clear of the two gaps."],
     "screen-mark": ["Capture frame", "Four open corners frame the orange arrow. The gaps keep it visible in a browser tab."],
     "port-sync": ["Sync arrows", "The two arrows point in opposite directions so the symbol still reads in one color."],
     "identity-gen": ["ID card", "The orange portrait and two short lines suggest an ID card without tiny lettering."],
@@ -186,26 +187,25 @@
     const choice = products.querySelector("input[name=product]:checked");
     const slug = choice.value;
     const theme = products.querySelector("input[name=product-theme]:checked").value;
-    const base = app => "assets/identity/products/" + app + "-" + theme;
-    const file = base(slug);
+    const asset = (app, suffix) => "assets/identity/products/" + app + "-" + theme + suffix + productVersion;
     const [shape, tip] = descriptions[slug];
     const title = slug + " · " + theme;
     find(".product-views").dataset.surface = theme;
-    find("#product-image").src = file + "-icon.svg";
+    find("#product-image").src = asset(slug, "-icon.svg");
     find("#product-image").alt = slug + " icon, " + shape.toLowerCase();
     find("#product-shape").textContent = shape;
     find("#product-tip").textContent = tip;
     products.querySelectorAll("[data-product-name]").forEach(el => el.textContent = slug);
     choices.forEach(input => {
-      input.labels[0].querySelector("img").src = base(input.value) + "-icon.svg";
+      input.labels[0].querySelector("img").src = asset(input.value, "-icon.svg");
     });
     find(".product-window").setAttribute("aria-label", slug + " in a browser tab at 16 px and in an app header at 32 px");
     products.querySelectorAll("[data-neighbor]").forEach(img => {
       const index = (choices.indexOf(choice) + Number(img.dataset.neighbor)) % choices.length;
-      img.src = base(choices[index].value) + "-favicon-16.png";
+      img.src = asset(choices[index].value, "-favicon-16.png");
     });
     products.querySelectorAll("[data-product-file]").forEach(img => {
-      img.src = file + "-" + img.dataset.productFile;
+      img.src = asset(slug, "-" + img.dataset.productFile);
       const link = img.closest("a");
       if (link) {
         link.href = img.getAttribute("src");
@@ -214,7 +214,7 @@
     });
     for (const [format, suffix] of [["svg", "-icon.svg"], ["ico", "-favicon.ico"], ["zip", ".zip"]]) {
       const download = find("#product-" + format);
-      download.href = file + suffix;
+      download.href = asset(slug, suffix);
       download.setAttribute("aria-label", "Download " + title + " " + (format === "zip" ? "icon kit ZIP" : format.toUpperCase()));
     }
     find("#product-status").textContent = "[i] " + title + ". " + shape + ". " + tip;
