@@ -139,7 +139,9 @@ Edit the Sunrise geometry in `tools/make-identity.py`. Run `python tools/make-ma
 
 Run `python tools/make-product-examples.py` after editing `#product-symbols` in `docs/index.html` or its `data-dark` and `data-light` palettes. It runs the existing `tools/make-app-icon.py` for each example in both themes and writes only to `docs/assets/identity/products/`.
 
-Edit `tools/make-afterglow.py` to change the lake, sun and ridges. Run it to build both 1600 × 800 stills and the ambient SVGs. Run `python tools/make-org-art.py` to compose the centered landscapes, banners, social cards and the two cover drawings from that same geometry. The lighting previews and fader use the same Afterglow stills. The plain Gradient view isolates the CSS stops. Keep `cover-art.svg` and `cover-art-light.svg` beside `cover.toml` and run `python tools/make-cover.py docs/assets/cover.toml` for the README and social preview.
+Edit `tools/make-afterglow.py` to change the lake, sun and ridges. Run it to build both 1600 × 800 stills and the ambient SVGs. Run `python tools/make-org-art.py` to compose the centered landscapes, banners, social cards and the two cover drawings from that same geometry. The lighting previews and fader use the same Afterglow stills. The plain Gradient view isolates the CSS stops.
+
+Keep [handbook.svg](assets/handbook.svg) beside [cover.toml](assets/cover.toml) and run `python tools/make-cover.py docs/assets/cover.toml` to rebuild the manual’s README and social preview. For the lake without the handbook, set `file = "cover-art.svg"` and `file_light = "cover-art-light.svg"` in `[panel]`. Both landscapes are in the [artwork ZIP](assets/rfs-artwork.zip).
 
 All scripts use Python 3.11+, `fonttools`, `brotli`, `resvg-py`, and `pillow`. Every SVG outlines its glyphs from the self-hosted `.woff2` variable fonts in `tools/fonts/`, so assets render identically on GitHub, browsers, and image viewers with zero font dependencies.
 

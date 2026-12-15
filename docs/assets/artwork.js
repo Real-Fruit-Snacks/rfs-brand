@@ -4,7 +4,12 @@
   const selected = name => document.querySelector('[name="' + name + '"]:checked').value;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const extension = file => file.split(".").pop().toUpperCase();
-  const artURL = name => "assets/" + name + (name.startsWith("identity/rfs-sunrise-small-") ? "?v=sunrise-2" : "?v=alpine-2");
+  function artURL(name) {
+    let version = "alpine-2";
+    if (name.startsWith("identity/rfs-sunrise-small-")) version = "sunrise-2";
+    if (/^(cover[.-]|social-)/.test(name)) version = "handbook-1";
+    return "assets/" + name + "?v=" + version;
+  }
   let playing = false;
   let revision = 0;
 
@@ -79,7 +84,7 @@
 
   const cover = get("cover-stage").querySelector("img");
   const purposes = {
-    cover: "Use Afterglow for a project introduction. The lake and the sun share a vertical axis.",
+    cover: "Choose one object that shows what your project does. Here, a clothbound book stands for the brand manual.",
     "sample-flow": "Use Flow for a conversion. Show the input, the operation and the files it produces.",
     "sample-terminal": "Use Terminal for a command-line tool. Show a real command and its result.",
     "sample-orbit": "Use Orbit for related tools or services. The paths pass behind the sun and above the valley.",
@@ -105,7 +110,9 @@
     const base = format === "social" ? (kind === "cover" ? "social" : kind + "-social") : kind;
     const filename = base + "-" + theme + "." + (format === "social" ? "png" : format);
     const src = artURL(filename);
-    cover.alt = "RFS brand " + (kind === "cover" ? "Afterglow" : kind.slice(7)) + " cover, " + theme + " theme";
+    cover.alt = kind === "cover"
+      ? "RFS brand manual with an orange pencil above the Afterglow lake, " + theme + " theme"
+      : "RFS brand " + kind.slice(7) + " cover, " + theme + " theme";
     cover.height = format === "social" ? 640 : 560;
     cover.width = format === "social" ? 1280 : 1200;
     get("cover-stage").toggleAttribute("data-social", format === "social");
