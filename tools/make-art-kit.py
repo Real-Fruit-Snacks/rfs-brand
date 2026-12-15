@@ -10,7 +10,7 @@ ASSETS = TOOLS.parent / "docs" / "assets"
 
 
 def build():
-    items = ["cover.toml", "cover-art.svg", "cover-art-light.svg"]
+    items = ["cover.toml", "handbook.svg", "cover-art.svg", "cover-art-light.svg"]
     for theme in ("dark", "light"):
         items += [
             f"rfs-horizon-{theme}.svg", f"rfs-banner-{theme}.svg", f"rfs-banner-{theme}-animated.svg",

@@ -5,6 +5,5 @@ description = "RFS brand manual, artwork and favicon generator"
 
 [panel]
 kind = "art"
-file = "cover-art.svg"
-file_light = "cover-art-light.svg"
+file = "handbook.svg"
 bleed = true

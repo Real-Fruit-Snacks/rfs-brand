@@ -244,7 +244,7 @@ def check_studio():
                         raise ValueError(f"{base} / {name} is missing sizes")
         with ZipFile(ASSETS / "rfs-artwork.zip") as kit:
             plate = "cover-art-light.svg" if theme == "light" else "cover-art.svg"
-            for graphic in [plate, f"rfs-banner-{theme}.svg", f"rfs-banner-{theme}-animated.svg",
+            for graphic in [plate, "handbook.svg", f"rfs-banner-{theme}.svg", f"rfs-banner-{theme}-animated.svg",
                             f"rfs-horizon-{theme}.svg", f"cover-{theme}.svg"]:
                 source = kit.read(graphic)
                 if b'id="wake"' not in source or b'id="stripes"' not in source:
