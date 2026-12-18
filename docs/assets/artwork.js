@@ -5,7 +5,7 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const extension = file => file.split(".").pop().toUpperCase();
   function artURL(name) {
-    const edition = /^(cover|social)-(dark|light)\.(png|svg)$/.test(name) ? "7cf9e40796" : "3.2.0";
+    const edition = /^(cover|social)-(dark|light)\.(png|svg)$/.test(name) ? "a91f6929c0" : "3.2.0";
     return "assets/" + name + "?v=" + edition;
   }
   let playing = false;
@@ -110,7 +110,7 @@
 
   const cover = get("cover-stage").querySelector("img");
   const purposes = {
-    cover: "Choose one object that shows what your project does. Here, a clothbound book stands for the brand manual.",
+    cover: "Choose one object that shows what your project does. The brass inset on this handbook holds the same Afterglow portrait as the manual header.",
     "sample-flow": "Flow shows the input, action and output. The social card keeps the route on one line.",
     "sample-terminal": "Terminal shows a real command and a selection of its output. The social card keeps the first result.",
     "sample-orbit": "Use Orbit for related tools or services. The paths pass behind the sun and above the valley.",
@@ -137,7 +137,7 @@
     const filename = base + "-" + theme + "." + (format === "social" ? "png" : format);
     const src = artURL(filename);
     cover.alt = kind === "cover"
-      ? "Clothbound RFS manual with an orange pencil above the Afterglow lake, " + theme + " theme"
+      ? "Clothbound RFS manual with the Afterglow portrait and an orange pencil above the lake, " + theme + " theme"
       : "RFS brand " + kind.slice(7) + " cover, " + theme + " theme";
     cover.height = format === "social" ? 640 : 560;
     cover.width = format === "social" ? 1280 : 1200;

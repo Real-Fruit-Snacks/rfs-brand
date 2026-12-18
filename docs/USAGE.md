@@ -43,7 +43,7 @@ npx skills add Real-Fruit-Snacks/rfs-brand
 
 From a checkout, run `python -m http.server 8263 --bind 127.0.0.1 --directory docs` and open [the manual](http://127.0.0.1:8263/). The local server lets the browser load the SVG sprite. Press `/` to search, use the arrow keys to select a section, and press Enter to jump to it. Escape closes search.
 
-[Chapter 01](index.html#identity) previews the Sunrise mark. Choose a variant and a background to download the SVG or PNG. The [Sunrise ZIP](assets/identity/rfs-sunrise.zip) contains all six variants for both backgrounds in both formats. The preview grid stays out of the exported artwork.
+[Chapter 01](index.html#identity) opens on the Afterglow portrait used in the header and on the handbook. The preview shows the circular crop. Both downloads retain the full square. Choose a variant and a background to download the SVG or PNG. The [Sunrise ZIP](assets/identity/rfs-sunrise.zip) contains all six variants for both backgrounds in both formats. The preview grid stays out of the exported artwork.
 
 [Lockups & spacing](index.html#lockup) shows the logo in an 800 px header or cover and the Afterglow portrait in a 1024 px profile. Enter a width from 32 to 480 px. The diagram shows the actual size when the full range fits. On smaller screens it keeps a fixed scale for the selected layout, so doubling the width doubles the size on screen. Clear space rounds up to whole pixels. Profile shows the square upload beside its circular crop and offers the 512 px PNG. Header and cover downloads provide the SVG without guides or external spacing.
 
@@ -147,7 +147,7 @@ Run `python tools/check-manual.py` after changes to check the outline, numbering
 
 Edit the Sunrise geometry in `tools/make-identity.py`. Run `python tools/make-marks.py` to build the preview files, logo ZIP, marks, lockups and web icons from the same drawings.
 
-Edit [the profile SVG](../brand/social/rfs-avatar-dark.svg) to change the portrait. Keep its letter paths and bar identical to Sunrise. Run `python tools/make-avatar.py` to regenerate the PNGs, website files and compatibility copies at the older light URLs. Then run `python tools/make-art-kit.py` and `python tools/check-manual.py` to rebuild and verify the download.
+Edit [the profile SVG](../brand/social/rfs-avatar-dark.svg) to change the portrait. Keep its letter paths and bar identical to Sunrise. Run `python tools/make-avatar.py` to regenerate the PNGs, website copies and vector inlay in `handbook.svg`. Run `python tools/make-cover.py docs/assets/cover.toml` to refresh the README and social artwork. Then run `python tools/make-art-kit.py` and `python tools/check-manual.py` to rebuild and verify the download.
 
 Run `python tools/make-product-examples.py` after editing `#product-symbols` in `docs/index.html` or its `data-dark` and `data-light` palettes. It runs the existing `tools/make-app-icon.py` for each example in both themes and writes only to `docs/assets/identity/products/`.
 

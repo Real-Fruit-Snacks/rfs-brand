@@ -217,6 +217,18 @@ def check_avatar():
         for node in svg.iter()
     ):
         raise ValueError("The profile needs a static 1024-unit vector drawing")
+    # Use the same portrait on the site and in the self-contained cover artwork.
+    make_avatar = runpy.run_path(str(ROOT / "tools/make-avatar.py"))
+    inlay = make_avatar["portrait_inlay"](source.decode("utf-8"))
+    for filename in ("handbook.svg", "cover-dark.svg", "cover-light.svg"):
+        if inlay.split("<!--", 1)[0] not in (ASSETS / filename).read_text(encoding="utf-8"):
+            raise ValueError(f"Refresh the Afterglow portrait in {filename}")
+    index = (DOCS / "index.html").read_text(encoding="utf-8")
+    header = index.split('class="brand-link"', 1)[-1].split("</a>", 1)[0]
+    motion = (ASSETS / "motion.js").read_text(encoding="utf-8")
+    for location, markup in (("header", header), ("theme preview", motion)):
+        if 'src="assets/rfs-avatar-dark-512.png' not in markup or "rfs-sunrise-tile-" in markup:
+            raise ValueError(f"Use the Afterglow portrait in the manual {location}")
     signature = svg.find("./*[@id='sunrise-letters']")
     if signature is None or signature.get("transform") != "translate(64 42) scale(14)":
         raise ValueError("Check letter placement and the bar inside the profile circle")

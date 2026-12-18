@@ -5,7 +5,7 @@ RFS brand manual, artwork and favicon generator
 <a href="https://real-fruit-snacks.github.io/rfs-brand/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
-    <img alt="RFS Brand. A clothbound manual bearing the Sunrise mark and an orange pencil above the Afterglow lake." src="docs/assets/cover-light.svg" width="100%">
+    <img alt="RFS Brand. The Afterglow portrait in a brass setting on a clothbound manual, with an orange pencil above the lake." src="docs/assets/cover-light.svg" width="100%">
   </picture>
 </a>
 
