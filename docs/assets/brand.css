@@ -142,6 +142,12 @@ p code, li code, td code, dd code, figcaption code {
   color: var(--rfs-text);
 }
 
+.manual-portrait {
+  border-radius: 50%;
+  outline: 1px solid var(--rfs-line);
+  outline-offset: -1px;
+}
+
 .section-nav {
   gap: clamp(1rem, 1.9vw, 2rem);
 }

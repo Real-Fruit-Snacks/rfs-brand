@@ -12,6 +12,8 @@
     if (variant === "profile") {
       return {
         aspect: 1,
+        units: "1024 × 1024 u",
+        pixels: "512 × 512 px",
         svg: "assets/rfs-avatar-dark.svg?v=3.2.0",
         png: "assets/rfs-avatar-dark-512.png?v=3.2.0",
       };
@@ -148,7 +150,7 @@
   function render() {
     const variant = selected("variant");
     const surface = selected("surface").value;
-    const title = "Sunrise / " + label(variant);
+    const title = variant.value === "profile" ? "Afterglow / Profile" : "Sunrise / " + label(variant);
     const file = files(variant.value, surface);
     find(".logo-canvas").dataset.variant = variant.value;
     chapter.querySelectorAll(".logo-proof, .placement-views").forEach(proof => proof.dataset.surface = surface);
@@ -163,6 +165,10 @@
     notes.forEach(note => {
       note.hidden = note.dataset.variant !== variant.value;
     });
+    const bundle = find("#logo-set");
+    const profile = variant.value === "profile";
+    bundle.href = profile ? bundle.dataset.portrait : bundle.dataset.sunrise;
+    bundle.textContent = profile ? "Download artwork · ZIP" : "Download Sunrise set · ZIP";
     const status = find("#logo-status");
     status.textContent = "[i] " + artwork.alt + ". PNG " + file.pixels;
     for (const format of ["svg", "png"]) {

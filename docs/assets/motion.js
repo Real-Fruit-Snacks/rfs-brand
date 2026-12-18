@@ -222,7 +222,7 @@
       ["Theme change", "Reveal the new theme from the switch. The logo, title and horizon stay in place.", 1300,
         ["dark","light"].map(t => '<div class="sc-theme '+t+'">' +
           '<img class="sc-pan" src="assets/afterglow-'+t+'-static.png" alt="">' +
-          '<div><img src="assets/identity/rfs-sunrise-tile-'+t+'.svg?v=afterglow" alt=""><b>Brand Manual</b>' +
+          '<div><img class="manual-portrait" src="assets/rfs-avatar-dark-512.png?v=3.2.0" alt=""><b>Brand Manual</b>' +
           '<svg class="rfs-icon" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-'+(t === "dark" ? "sun" : "moon")+'"/></svg></div></div>').join(""),
         tween => {
           // A CSS circle percentage uses the normalized diagonal. 150% covers

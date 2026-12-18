@@ -87,6 +87,8 @@
   object-fit: contain;
   max-height: 17.5rem;
 }
+.logo-canvas[data-variant="profile"] #proof-image { clip-path: circle(closest-side); }
+.logo-settings .logo-options label:has([value="profile"]) { grid-column: 1 / -1; }
 .logo-canvas[data-variant="horizontal"] #proof-image { width: 96%; }
 .logo-canvas[data-variant="stacked"] #proof-image { width: 84%; }
 .size-proof {
@@ -96,6 +98,8 @@
   justify-content: center;
   padding: .85rem .5rem;
 }
+.logo-canvas[data-variant="profile"] ~ .size-proof[data-sizes="sunrise"],
+.logo-canvas:not([data-variant="profile"]) ~ .size-proof[data-sizes="profile"] { display: none; }
 .size-proof span { display: grid; grid-template-rows: 64px auto; place-items: center; gap: .65rem; white-space: nowrap; }
 .logo-settings {
   display: grid;
@@ -970,7 +974,10 @@
 }
 @container identity-proof (width < 20.5rem) {
   .logo-options:has(input[name="variant"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .size-proof { padding-inline: 0; }
+  .size-proof {
+    padding-inline: .5rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(80px, 1.25fr);
+  }
 }
 @media (forced-colors: active) {
   .logo-options label:has(:checked) { outline: 2px solid Highlight; outline-offset: -4px; }
