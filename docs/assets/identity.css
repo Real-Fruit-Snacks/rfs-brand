@@ -6,7 +6,8 @@
 #identity .sec-lede { max-width: 77ch; }
 #identity .sub-head { gap: .55rem; }
 #identity .sub-head h3 { font-size: clamp(1.35rem, 2.8cqi, 1.9rem); letter-spacing: -.02em; }
-#identity :is(#lockup, #app-icons, #voice, #naming) { container-type: inline-size; }
+#identity :is(#mark, #lockup) { container: identity-proof / inline-size; }
+#identity :is(#app-icons, #voice, #naming) { container-type: inline-size; }
 #identity .std-note { font-size: .98rem; max-width: 78ch; text-wrap: pretty; }
 #identity .code-disclosure .blueprint-box { margin-block: 0; }
 #identity .table-wrap { margin-bottom: 1.25rem; }
@@ -232,6 +233,8 @@
 }
 .placement-views figcaption {
   display: flex;
+  flex-wrap: wrap;
+  gap: .25em .6em;
   align-items: baseline;
   justify-content: space-between;
   text-transform: uppercase;
@@ -543,15 +546,21 @@
 .product-files { gap: 1.5rem; padding: 1.15rem 1.25rem; }
 .product-files strong { display: block; font-size: 1rem; }
 #product-tip { display: block; margin-top: .2rem; color: var(--rfs-mute); font-size: .92rem; line-height: 1.45; text-wrap: pretty; }
-.product-downloads { flex-shrink: 0; display: flex; gap: .5rem; }
+.product-downloads { flex-shrink: 0; display: flex; gap: .5rem; flex-wrap: wrap; }
 .product-downloads .rfs-btn { min-height: 44px; padding-inline: .8rem; }
 #identity .product-inventory { margin-block: 1rem 1.5rem; }
 .product-steps { padding-left: 1.25rem; margin: .25rem 0; }
 .product-steps li { padding: .25rem 0 .25rem .3rem; }
 .product-steps li::marker { font-family: var(--rfs-font-mono); color: var(--rfs-steel-ink); }
-@container (width < 48rem) {
+@container (width < 55rem) {
   .product-files { flex-direction: column; align-items: stretch; gap: .8rem; }
   .product-downloads .rfs-btn { flex: 1; }
+  .product-downloads #product-edit { flex-grow: 2; white-space: nowrap; }
+}
+@container (width < 34rem) {
+  .product-downloads #product-edit { flex-basis: 100%; }
+}
+@container (width < 48rem) {
   .product-demo { padding: 1rem; }
   .product-tabs { gap: .55rem; }
   .product-drawing figcaption { flex-wrap: wrap; }
@@ -774,9 +783,9 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 0 0 28%;
-  background: var(--landscape) 48% 45% / cover no-repeat;
-  mask-image: linear-gradient(90deg in oklab, transparent 3%, #0003 40%, black 69%);
+  inset: 0 0 0 43%;
+  background: var(--landscape) 46% center / cover no-repeat;
+  mask-image: linear-gradient(90deg in oklab, transparent, #0003 24%, black 54%);
 }
 .name-art > span {
   display: flex;
@@ -797,7 +806,7 @@
 }
 #name-title {
   display: block;
-  max-width: 64%;
+  max-width: 62%;
   margin: .8rem 0 .65rem;
   font: 850 clamp(1.5rem, 8.3cqi, 3.6rem)/1.02 var(--rfs-font-display);
   text-transform: uppercase;
@@ -899,12 +908,16 @@
 @media (width < 76em) {
   #identity { padding-top: 1.5rem; scroll-margin-top: -1.5rem; }
 }
-@media (max-width: 55em) {
+@media (max-width: 48em) {
+  .logo-options label { font-size: .82rem; }
+}
+/* A wide viewport can still leave very little space beside the outline or at large text sizes. */
+@container identity-proof (width < 49rem) {
   .placement-metrics { flex-wrap: wrap; }
   .placement-width { flex: 1 0 100%; }
   .placement-metrics dl { margin: 0; }
 }
-@media (max-width: 48em) {
+@container identity-proof (width < 43rem) {
   .placement-controls, .placement-metrics, .placement-advice { padding: 1rem; }
   .logo-studio { grid-template-columns: minmax(0, 1fr); }
   .logo-proof { display: contents; }
@@ -918,7 +931,7 @@
   .size-proof span { gap: .35rem; }
   .logo-options label { font-size: .82rem; }
 }
-@media (max-width: 42em) {
+@container identity-proof (width < 38rem) {
   .placement:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); }
   .placement-views { display: contents; }
   .placement-views figure { min-height: 14rem; padding: 1rem; background-color: var(--paper); border-block: 1px solid var(--rfs-line); }
@@ -928,6 +941,9 @@
 }
 @media (max-width: 36em) {
   .voice-tenets, .sunrise-plan { grid-template-columns: minmax(0, 1fr); }
+  #identity .sec-head { margin-bottom: 1rem; gap: .5rem; }
+}
+@container identity-proof (width < 33rem) {
   .placement-controls { flex-direction: column; gap: .6rem; }
   .placement-controls .logo-options { width: 100%; grid-template-columns: 1.25fr 1fr 1fr; }
   .placement-controls .logo-options label { text-align: center; }
@@ -938,7 +954,6 @@
   #placement-file { width: 100%; }
   #logo-usage { padding: 1rem; }
   .logo-note:not([hidden]) { flex-direction: column; align-items: flex-start; gap: .55rem; font-size: .9rem; }
-  #identity .sec-head { margin-bottom: 1rem; gap: .5rem; }
   .logo-settings { padding: .85rem; gap: .75rem; }
   .logo-files { padding-top: .75rem; }
 }
@@ -953,7 +968,7 @@
   #identity .data-table td code { white-space: normal; }
   #identity .data-table td::before { font: 500 .75rem var(--rfs-font-mono); }
 }
-@media (max-width: 23em) {
+@container identity-proof (width < 20.5rem) {
   .logo-options:has(input[name="variant"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .size-proof { padding-inline: 0; }
 }
@@ -967,7 +982,6 @@
 .product-guide > .guide-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
 .product-guide .logo-options { margin: 0; min-width: 0; padding: 0; border: 0; width: min(100%, 19rem); }
 .product-guide .logo-options label { padding-inline: .7rem; }
-.product-guide a { font-weight: 600; color: var(--rfs-steel-ink); }
 .icon-build { display: grid; gap: 1.2rem; grid-template-columns: repeat(3, minmax(0,1fr)); margin-bottom: 1.3rem; }
 .icon-build figure { margin: 0; }
 .icon-build figure > div { display: grid; place-items: center; border: 1px solid var(--rfs-line); background: var(--rfs-surface); border-radius: 8px; padding: 1.6rem; }

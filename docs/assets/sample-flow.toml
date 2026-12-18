@@ -1,5 +1,5 @@
 name = "rfs-brand"
-description = "Build covers and social cards from one file"
+description = "Turn one file into covers and social cards"
 
 [panel]
 kind = "flow"
@@ -11,6 +11,7 @@ value = "cover.toml"
 
 [panel.tool]
 label = "make-cover.py"
+social = "Render"
 note = "Render both themes"
 
 [panel.output]

@@ -1,4 +1,4 @@
-// RFS Cyclorama Dawn v3.1.2 — Typed TypeScript design tokens.
+// RFS Cyclorama Dawn v3.2.0 — Typed TypeScript design tokens.
 // Generated from brand/tokens/rfs.tokens.json by tools/make-tokens.py. Do not hand-edit.
 
 export const RFS_META = {
@@ -7,7 +7,7 @@ export const RFS_META = {
   "palette": "Steel & Beacon Orange",
   "tagline": "Built local-first.",
   "world": "stagecraft-theater-lighting-cyclorama-dawn",
-  "version": "3.1.2"
+  "version": "3.2.0"
 } as const;
 
 export const RFS_COLORS = {
@@ -130,8 +130,8 @@ export const RFS_DATAVIZ = {
     "#FF9254",
     "#AD3D0A"
   ],
-  "gridline-dark": "rgba(255, 255, 255, 0.10)",
-  "gridline-light": "rgba(13, 16, 22, 0.12)"
+  "gridline-dark": "rgba(255, 255, 255, 0.14)",
+  "gridline-light": "rgba(13, 16, 22, 0.16)"
 } as const;
 
 export const RFS_CYCLORAMA = [
@@ -144,7 +144,14 @@ export const RFS_CYCLORAMA = [
       "#06070A",
       "#090B10",
       "#131922"
-    ]
+    ],
+    "positions": [
+      0,
+      55,
+      100
+    ],
+    "angle": 125,
+    "space": "oklab"
   },
   {
     "cue": 1,
@@ -155,7 +162,14 @@ export const RFS_CYCLORAMA = [
       "#070A0E",
       "#133954",
       "#1F547A"
-    ]
+    ],
+    "positions": [
+      0,
+      52,
+      100
+    ],
+    "angle": 125,
+    "space": "oklab"
   },
   {
     "cue": 2,
@@ -166,7 +180,14 @@ export const RFS_CYCLORAMA = [
       "#07090D",
       "#1E5078",
       "#F06E2B"
-    ]
+    ],
+    "positions": [
+      0,
+      46,
+      100
+    ],
+    "angle": 125,
+    "space": "oklab"
   },
   {
     "cue": 3,
@@ -177,7 +198,14 @@ export const RFS_CYCLORAMA = [
       "#0B0707",
       "#7A2A0A",
       "#CC5016"
-    ]
+    ],
+    "positions": [
+      0,
+      54,
+      100
+    ],
+    "angle": 125,
+    "space": "oklab"
   },
   {
     "cue": 4,
@@ -188,7 +216,14 @@ export const RFS_CYCLORAMA = [
       "#FDF8F5",
       "#F0E6DE",
       "#DCE5ED"
-    ]
+    ],
+    "positions": [
+      0,
+      52,
+      100
+    ],
+    "angle": 125,
+    "space": "oklab"
   },
   {
     "cue": 5,
@@ -199,7 +234,14 @@ export const RFS_CYCLORAMA = [
       "#F5F7F9",
       "#F0F4F8",
       "#FDF5F0"
-    ]
+    ],
+    "positions": [
+      0,
+      52,
+      100
+    ],
+    "angle": 125,
+    "space": "oklab"
   }
 ] as const;
 

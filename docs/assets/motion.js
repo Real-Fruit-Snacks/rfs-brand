@@ -94,7 +94,7 @@
       cancelAnimationFrame(frame);
       frame = previous = undefined;
       button.disabled = reduced.matches;
-      button.textContent = ready ? "Play" : position > 0 && position < 1 && !reduced.matches ? "Resume" : idle;
+      button.textContent = ready || reduced.matches ? "Play" : position > 0 && position < 1 ? "Resume" : idle;
       announce(false, position);
     }
     function tick(now) {
@@ -108,7 +108,7 @@
       ready = false;
       cancelAnimationFrame(frame);
       previous = undefined;
-      if (reduced.matches) return seek(1);
+      if (reduced.matches) return seek(position);
       show(start);
       button.textContent = "Pause";
       announce(true, start);
@@ -143,6 +143,7 @@
   const durationPlayer = player("play-dur-race", timeline, showLengths, () => maxTime * (slow.checked ? 4 : 1), "Replay",
     (running, t) => {
       const label = reduced.matches ? "Reduced motion" : running ? "Playing" : t === 1 ? "Complete" : get("play-dur-race").textContent === "Play" ? "Ready" : "Paused";
+      if (reduced.matches) return status(get("timing-status"), "i", "Reduced motion · drag the slider to compare durations");
       status(get("timing-status"), t === 1 ? "ok" : "i", label + " · " + chosen.amount + " ms at " + (slow.checked ? "0.25×" : "1×") +
         " takes " + (chosen.amount * (slow.checked ? 4 : 1)) + " ms");
     });
@@ -167,6 +168,11 @@
     code("@media (prefers-reduced-motion: no-preference) {\n  .panel {\n    transition: transform var(--rfs-" + chosen.name + ") var(--rfs-" + curve.name + ");\n  }\n}");
   }
   motion.querySelectorAll('[name="timing-curve"], #timing-duration, #timing-slow').forEach(input => input.addEventListener("change", configure));
+  function updateSpeedControls() {
+    slow.disabled = get("scene-slow").disabled = reduced.matches;
+  }
+  reduced.addEventListener("change", updateSpeedControls);
+  updateSpeedControls();
   configure();
 
   const icons = ["open-file", "screen-mark", "port-sync", "identity-gen"];
@@ -226,11 +232,14 @@
         }],
       ["Adjust levels", "Stagger three changes and let each handle settle at its own value.", 1600,
         '<div class="sc-mixer">' + ["Steel","Sky","Beacon"].map(n => '<div>'+n+'<span><i></i></span></div>').join("") + '</div>',
-        tween => [75,40,92].forEach((v,i) => tween("div:nth-child("+(i+1)+") i",{width:["13%",v+"%"]},i*225,780,"ease-detent"))],
+        tween => [75, 40, 92].forEach((value, i) => {
+          tween(`.sc-mixer > div:nth-child(${i + 1}) > span > i`,
+            {width: ["13%", value + "%"]}, i * 225, 780, "ease-detent");
+        })],
       ["Press and focus", "Keep the focus ring visible through the press and release. Only the button moves.", 1500,
         '<div class="sc-action"><b>Save changes</b></div>',
         tween => {
-          tween("div", {outlineColor:["transparent","var(--rfs-steel-ink)"]}, 100, 200);
+          tween("div", {outlineColor:["transparent","var(--rfs-focus)"]}, 100, 200);
           tween("b", {transform:["translateY(0)","translateY(3px) scale(.96)","translateY(0)"]}, 480, 470, "ease-in-out");
         }],
       ["Drawer", "Ease the details panel in from the edge. Use a shorter exit to return to the artwork.", 2100,

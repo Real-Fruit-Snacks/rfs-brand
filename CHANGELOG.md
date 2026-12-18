@@ -2,9 +2,18 @@
 
 The [latest release](https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest) includes the complete kit and individual files for existing projects.
 
-## Unreleased
+## 3.2.0 (2026-12-18)
 
 - The Real-Fruit-Snacks profile picture pairs the Afterglow landscape with the Sunrise lettering. The manual previews the square and circular crops on both backgrounds. The artwork ZIP includes the SVG and 256, 512 and 1024 px PNGs.
+- The manual cover now features a clothbound handbook. Flow, Terminal, Orbit and Contour use larger type for link previews. The artwork kit includes the handbook drawing and updated cover examples.
+- Search for `avatar`, `Afterglow` or `cover.toml` to go straight to the relevant example. Open a product icon in the favicon generator beside its downloads. The generator asks before replacing a draft.
+- Preview the export error from Voice in all seven type styles. Return to your sample text without losing edits. The mobile menu follows the visible tab order, and paged icons stay below the header.
+- The easing graph and playhead fit together on phones. The mixer shows three independent levels. Progress follows the slider immediately and respects the total count. Reduced motion keeps unknown totals still and leaves the playheads available.
+- Notifications stay inside their example until dismissed. Motion examples use the same button and focus styles as the controls. The Mermaid preview and copied diagram share the same colors and direction.
+- Lighting selections survive a trip to the artwork gallery. The tokens include the stops for all six gradients and the same Detent timing and chart grids as the manual.
+- Start with the developer ZIP for the icon command and copied components. Use the full source for the cover command. The manual distinguishes its dated kits from the latest release.
+- Review progress syncs across tabs. Shared checks carry over when the scope changes. Confirm the scope and complete the publishing, release and final checks for the chosen scope. Existing folder names can contain spaces.
+- The maintainer publishes each release. The tag workflow verifies all 13 downloads against the tagged files.
 
 ## 3.1.2 (2026-12-13)
 

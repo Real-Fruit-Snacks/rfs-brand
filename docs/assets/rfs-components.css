@@ -1,4 +1,4 @@
-/* RFS Cyclorama Dawn Drop-In Component Kit v3.1.2 (load after rfs.css).
+/* RFS Cyclorama Dawn Drop-In Component Kit v3.2.0 (load after rfs.css).
    Provides reusable buttons, D · Terminal Token badges, underlines, highlights,
    keycaps, callouts, inputs, syntax roles, stroke icons + opt-in icon motion,
    animated hardware controls (checkboxes, switches, jumping radios, faders),
@@ -418,6 +418,15 @@
 .rfs-callout.is-fail { border-inline-start-color: var(--rfs-fault); }
 .rfs-callout.is-fail > strong:first-child { color: var(--rfs-fault); }
 
+/* Keep the status marker and the recovery action together at text zoom. */
+.rfs-callout.rfs-recovery { display: flex; align-items: baseline; gap: .25rem; overflow-wrap: anywhere; }
+.rfs-recovery > strong { flex: none; white-space: nowrap; }
+.rfs-recovery h4 {
+  font: 700 1.65rem/1.05 var(--rfs-font-display);
+  text-transform: uppercase; letter-spacing: .055em; margin: 0;
+}
+.rfs-recovery p { font-size: 1rem; line-height: 1.55; margin: .5rem 0; text-wrap: balance; }
+
 .rfs-quote {
   margin: 0;
   padding: 0.95rem 1.15rem;
@@ -575,7 +584,7 @@
   --progress-bar-animation: rfs-beam-sheen calc(2.1s * var(--rfs-prog-speed)) linear infinite;
 }
 
-.rfs-progress[value="100"] {
+.rfs-progress:is([data-rfs-complete], [max="100"][value="100"]) {
   --progress-bar-fill: var(--rfs-signal);
   --progress-bar-animation: none;
 }
@@ -602,7 +611,7 @@
   background: var(--progress-bar-fill);
   background-size: 260% 100%, 100% 100%;
   border-radius: 4px;
-  transition: inline-size var(--rfs-dur-base) var(--rfs-ease);
+  transition: inline-size var(--rfs-progress-time, var(--rfs-dur-base)) var(--rfs-ease);
   animation: var(--progress-bar-animation, revert-rule);
 }
 
@@ -610,7 +619,7 @@
   background: var(--progress-bar-fill);
   background-size: 260% 100%, 100% 100%;
   border-radius: 4px;
-  transition: inline-size var(--rfs-dur-base) var(--rfs-ease);
+  transition: inline-size var(--rfs-progress-time, var(--rfs-dur-base)) var(--rfs-ease);
   animation: var(--progress-bar-animation, revert-rule);
 }
 
@@ -655,7 +664,7 @@ progress.rfs-progress-dmx {
     var(--rfs-horizon-rule);
 }
 
-progress.rfs-progress-dmx[value="100"] {
+progress.rfs-progress-dmx:is([data-rfs-complete], [max="100"][value="100"]) {
   --rfs-dmx-fill: var(--rfs-signal);
 }
 
@@ -673,13 +682,13 @@ progress.rfs-progress-dmx::-webkit-progress-bar {
 
 progress.rfs-progress-dmx::-webkit-progress-value {
   background: var(--rfs-dmx-fill);
-  transition: inline-size var(--rfs-dur-base) var(--rfs-ease);
+  transition: inline-size var(--rfs-progress-time, var(--rfs-dur-base)) var(--rfs-ease);
   animation: var(--rfs-dmx-anim, revert-rule);
 }
 
 progress.rfs-progress-dmx::-moz-progress-bar {
   background: var(--rfs-dmx-fill);
-  transition: inline-size var(--rfs-dur-base) var(--rfs-ease);
+  transition: inline-size var(--rfs-progress-time, var(--rfs-dur-base)) var(--rfs-ease);
   animation: var(--rfs-dmx-anim, revert-rule);
 }
 
@@ -698,7 +707,7 @@ progress.rfs-progress-dmx::-moz-progress-bar {
 .rfs-led-cell {
   border-radius: 1.5px;
   background: var(--rfs-line);
-  transition: background-color var(--rfs-dur-fast) var(--rfs-ease), opacity var(--rfs-dur-fast) var(--rfs-ease);
+  transition: background-color var(--rfs-progress-time, var(--rfs-dur-fast)) var(--rfs-ease), opacity var(--rfs-progress-time, var(--rfs-dur-fast)) var(--rfs-ease);
 }
 
 .rfs-led-cell.is-lit {
@@ -720,14 +729,8 @@ progress.rfs-progress-dmx::-moz-progress-bar {
   animation-delay: calc((var(--n, 19) - var(--i, 0)) * -55ms * var(--rfs-motion-speed, 1));
 }
 
-/* Zero-lag 1:1 tracking during live fader scrubbing or 60/120fps rAF simulation */
-[data-rfs-live-scrub="true"] .rfs-progress::-webkit-progress-value,
-[data-rfs-live-scrub="true"] .rfs-progress::-moz-progress-bar,
-[data-rfs-live-scrub="true"] progress.rfs-progress-dmx::-webkit-progress-value,
-[data-rfs-live-scrub="true"] progress.rfs-progress-dmx::-moz-progress-bar,
-[data-rfs-live-scrub="true"] progress.rfs-progress-ring {
-  transition-duration: 0ms !important;
-}
+/* Share the timeline with the control, including native progress pseudo-elements. */
+[data-rfs-live-scrub="true"] { --rfs-progress-time: 0ms; }
 
 /* 4. Precision Progress Ring & Dawn Ring Spinner (native <progress>, background-image ONLY so border-area never resets) */
 .rfs-ring-wrap {
@@ -784,7 +787,7 @@ progress.rfs-progress-ring {
   transition: --rfs-ring-val 0s var(--rfs-ease);
 }
 
-progress.rfs-progress-ring[value="100"] {
+progress.rfs-progress-ring:is([data-rfs-complete], [max="100"][value="100"]) {
   --rfs-ring-fill: var(--rfs-signal);
   background-image: conic-gradient(var(--rfs-signal) 100%, transparent 0);
 }
@@ -806,9 +809,7 @@ progress.rfs-progress-ring:indeterminate {
 }
 
 @supports (background-clip: border-area) {
-  progress.rfs-progress-ring,
-  progress.rfs-progress-ring:indeterminate,
-  progress.rfs-progress-ring[value="100"] {
+  progress.rfs-progress-ring {
     background-clip: border-area;
     border: var(--rfs-ring-thickness) solid transparent;
     background-origin: border-box;
@@ -816,9 +817,7 @@ progress.rfs-progress-ring:indeterminate {
 }
 
 @supports not (background-clip: border-area) {
-  progress.rfs-progress-ring,
-  progress.rfs-progress-ring:indeterminate,
-  progress.rfs-progress-ring[value="100"] {
+  progress.rfs-progress-ring {
     border: 0;
     mask-image: radial-gradient(
       farthest-side,
@@ -830,7 +829,7 @@ progress.rfs-progress-ring:indeterminate {
 
 @media (prefers-reduced-motion: no-preference) {
   progress.rfs-progress-ring {
-    transition-duration: calc(280ms * var(--rfs-motion-speed, 1));
+    transition-duration: var(--rfs-progress-time, calc(280ms * var(--rfs-motion-speed, 1)));
   }
 }
 
@@ -1173,8 +1172,8 @@ dialog.rfs-dialog.is-destructive .rfs-dialog-bar {
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: max(44px, 2.75rem);
+  height: max(44px, 2.75rem);
   padding: 0;
   border-radius: 4px;
   border: 1px solid transparent;
@@ -2096,16 +2095,22 @@ button.rfs-chip, input.rfs-input, select.rfs-select { min-block-size: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rfs-progress { --progress-bar-indeterminate-animation-duration: 7s; }
-  .rfs-progress:not(:indeterminate) { --progress-bar-animation: none; }
-  progress.rfs-progress-dmx { --rfs-dmx-dur: 7s; }
+  .rfs-progress, .rfs-progress-dmx, .rfs-led-ladder { --rfs-progress-time: 0ms; }
+  .rfs-progress:not(:indeterminate), .rfs-progress:indeterminate { --progress-bar-animation: none; }
+  progress:is(.rfs-progress, .rfs-progress-dmx):indeterminate {
+    --rfs-dmx-anim: none;
+    --rfs-dmx-fill: transparent;
+    --progress-bar-fill: transparent;
+    background: repeating-linear-gradient(120deg, var(--rfs-line) 0 6px, var(--rfs-steel-ink) 6px 9px);
+  }
+  progress.rfs-progress-dmx:dir(rtl):indeterminate { --rfs-dmx-anim: none; }
   progress.rfs-progress-ring:indeterminate {
-    animation: rfs-spin 6s linear infinite;
+    animation: none;
     --rfs-arc-start: 0deg;
     --rfs-arc-end: 148deg;
   }
-  .rfs-led-ladder[data-indet="true"] .rfs-led-cell { animation-duration: 6s; }
-  .rfs-led-cell.is-head { animation: none; }
+  .rfs-led-ladder[data-indet="true"] .rfs-led-cell, .rfs-led-cell.is-head { animation: none; }
+  .rfs-led-ladder[data-indet="true"] .rfs-led-cell:nth-child(odd) { background: var(--rfs-steel-ink); }
 }
 
 @keyframes rfs-ring-ping { 0%{opacity:0.75;transform:scale(0.84)} 100%{opacity:0;transform:scale(1.16)} }

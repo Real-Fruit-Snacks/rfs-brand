@@ -3,11 +3,9 @@ description = "Check the brand files in a local project"
 
 [panel]
 kind = "terminal"
-title = "Local check"
+title = "Local check · excerpt"
 lines = [
   "$ python tools/verify-brand.py",
-  "[ok] README length",
-  "[ok] Cover and social card",
-  "[ok] Local fonts",
-  "[ok] Brand checks passed"
+  "[ok] docs/llms.txt present",
+  "[ok] all Cyclorama Dawn brand checks passed"
 ]

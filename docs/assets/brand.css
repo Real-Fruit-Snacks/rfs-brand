@@ -108,6 +108,7 @@ p code, li code, td code, dd code, figcaption code {
 
 /* ---- Fixed App-Shell Header (scrollbar always begins strictly below this bar) ---- */
 .site-header {
+  container: manual-header / inline-size;
   flex: none;
   padding-inline-end: var(--page-gutter, 0px);
   position: relative;
@@ -210,7 +211,7 @@ p code, li code, td code, dd code, figcaption code {
   :root { --header-h: 4rem; }
   .header-inner { gap: .25rem; }
   .header-tools { margin-left: auto; gap: .25rem; }
-  .menu-toggle { display: flex; order: 1; }
+  .menu-toggle { display: flex; }
   .menu-toggle[aria-expanded="false"] + .section-nav { display: none; }
   .section-nav {
     position: absolute;
@@ -228,7 +229,7 @@ p code, li code, td code, dd code, figcaption code {
   .section-nav a::after { inset-inline: 24%; }
 }
 
-@media (max-width: 36em) {
+@container manual-header (width < 36rem) {
   .header-tools, .header-inner { gap: 0; }
   .search-trigger { border: 0; padding: 0; background: transparent; }
   .search-trigger .rfs-icon { width: 1.25rem; height: 1.25rem; }
@@ -278,6 +279,7 @@ p code, li code, td code, dd code, figcaption code {
 }
 .search-results a:hover, .search-results a:focus-visible { background: var(--rfs-raised); }
 .search-results span { color: var(--rfs-beacon-ink); font: 500 .75rem var(--rfs-font-mono); }
+.search-results small { display: block; color: var(--rfs-mute); font-size: .84rem; }
 
 /* ---- Cyclorama Dawn ---- */
 .hero-band {
@@ -415,7 +417,7 @@ p code, li code, td code, dd code, figcaption code {
 }
 
 /* Visual chapter index */
-.directory { padding-block: 2.4rem 3.5rem; }
+.directory { container: directory / inline-size; padding-block: 2.4rem 3.5rem; }
 .index-head { margin-bottom: 1.35rem; }
 .index-head::after {
   content: "";
@@ -536,11 +538,13 @@ p code, li code, td code, dd code, figcaption code {
 .sample-kit .rfs-icon { width: 14%; height: auto; aspect-ratio: 1; }
 .sample-kit .rfs-icon:nth-child(2) { color: var(--rfs-beacon-ink); width: 20%; }
 
-@media (max-width: 62em) {
+@container directory (width < 55rem) {
   .index-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 36em) {
   .directory { padding-block: 1.6rem; }
+}
+@container directory (width < 32rem) {
   .index-head { font-size: .7rem; gap: .65rem; }
   .index-head span { font-size: .6rem; }
   .index-grid { gap: .65rem; }
@@ -562,7 +566,7 @@ p code, li code, td code, dd code, figcaption code {
   .hero-short { display: inline; }
 }
 
-@media (max-width: 22em) {
+@container directory (width < 19.5rem) {
   .index-label { font-size: .8rem; gap: .35rem; padding-inline: .55rem; }
   .index-label .rfs-icon { display: none; }
   .sample-icons { gap: .5rem; }

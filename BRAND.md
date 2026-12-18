@@ -77,6 +77,7 @@ Three self-hosted variable SIL OFL families (zero external CDN calls):
 | Headline | `clamp(2rem, 1.4rem + 2vw, 3.15rem)` / `1.0` | Big Shoulders Stencil 700 | `+0.055em` |
 | Title | `1.65rem` / `1.05` | Big Shoulders Stencil 700 | `+0.055em` |
 | Body | `1rem` / `1.55` | Albert Sans 400 | `0` |
+| Small | `0.875rem` / `1.5` | Albert Sans 400 | `0` |
 | Label | `0.78rem` / `1.2` | Albert Sans 600 · uppercase | `+0.08em` |
 | Code | `0.84rem` / `1.6` | Azeret Mono 400 | `0` |
 
@@ -101,8 +102,8 @@ Edit the drawings in `tools/make-identity.py` and run `python tools/make-marks.p
 
 Reserve the parent **`RFS` Monogram Tile (`[dwg] rfs-01`)** strictly for organization-level hubs (`Real-Fruit-Snacks`, `real-fruit-snacks.github.io`, `rfs.tools`, `rfs-brand`, `rfs-themes`). Every standalone application, web tool, desktop tray utility, CLI docs site, or browser extension **must design its own distinctive Product / Application Icon—and derive its favicons from that same mark**. Never reuse the `RFS` monogram as a generic prefix next to `<APP-NAME>` (e.g., `[RFS] OPEN-FILE` or `[RFS] SCREEN-MARK`), which makes browser tabs, taskbar pins, and tray icons indistinguishable.
 
-- **Product tile** uses a 64-unit square with a 14-unit corner radius, a 1.25-unit rim and a subtle steel wash over `#050507` or `#FFFFFF`. Center a distinctive silhouette in the 44-unit slot, use steel facets and one Beacon detail, and omit the organization bar. Check the 16 px version and the circular mask. See `#app-icons` for the six drawings.
-- **Full Centered Symbol Zone (`44×44u`, `x 10..54`, `y 10..54`):** Place **one bold, concrete product silhouette** or 2–3 crisp `square`/`miter` geometric primitives centered in `#F4F5F8` (dark) / `#0D1016` (light), optionally accented with Steel or Beacon (e.g., `open-file`'s chess rook, `screen-mark`'s capture brackets + diagonal Beacon arrow, `port-sync`'s opposing sync arrows). Never cram full repo names, multi-word text, or miniature UI screenshots inside a `64×64u` tile—every product icon must read unmistakably at **`16×16px`** browser-tab scale.
+- **Product tile** uses a 64-unit square with a 14-unit corner radius, a 1.25-unit rim and a subtle steel wash over `#050507` or `#FFFFFF`. Center a distinctive silhouette in the 44-unit slot, use steel facets and one Beacon detail, and omit the organization bar. Check the 16 px version and the circular mask. Compare the [product drawings](docs/index.html#app-icons) in both themes.
+- **Full Centered Symbol Zone (`44×44u`, `x 10..54`, `y 10..54`):** Place **one bold, concrete product silhouette** or 2–3 crisp `square`/`miter` geometric primitives centered in `#F5F7F9` (dark) / `#0D1823` (light), optionally accented with Steel or Beacon (e.g., `open-file`'s chess rook, `screen-mark`'s capture brackets + diagonal Beacon arrow, `port-sync`'s opposing sync arrows). Never cram full repo names, multi-word text, or miniature UI screenshots inside a `64×64u` tile—every product icon must read unmistakably at **`16×16px`** browser-tab scale.
 - **App Header Composition:** Pair `[Product Tile] + APP-NAME` in the app header (marking the icon `aria-hidden="true"` or `alt=""` when adjacent to visible text); keep `Real-Fruit-Snacks` attribution quietly in the footer, eyebrow, or link metadata rather than prefixing the header with `[RFS]`.
 - **Favicons & Multi-Surface Export Kit (`tools/make-app-icon.py`):** Derive every browser tab, bookmark, home-screen, PWA, and desktop surface from the same single `64×64` `icon.svg` master via `python tools/make-app-icon.py --svg icon.svg --out docs/`:
   - `icon.svg` (scalable `rx 14` master for modern SVG favicons & `<header>` marks)
@@ -189,9 +190,10 @@ Every animated SVG starts with a complete still frame. Apply animation only insi
 
 Every active tool repository generates its README cover (`1200×560`, 12px radius) and GitHub social preview (`1280×640`, square) from one `docs/assets/cover.toml` via `tools/make-cover.py`:
 
-- Place the Real-Fruit-Snacks signature above the name. Set the name in Big Shoulders Stencil, the summary in Albert Sans and the signature in Azeret Mono. The left column starts at 72 px and spans 480 px.
+- Place the Real-Fruit-Snacks signature above the name. Set the name in Big Shoulders Stencil, the summary in Albert Sans and the signature in Azeret Mono. On the README, the left column starts at 72 px and spans 480 px.
 - Flow shows the input, operation and result. Terminal places a short transcript below the horizon. Orbit and Contour adapt the Afterglow landscape for related tools and data projects. These designs load the adjacent make-afterglow.py generator.
-- Use an art panel with bleed enabled for a panoramic landscape. Supplied screenshots and framed drawings fit a 528 × 448 px area. The social image adds 40 px around the README frame.
+- For the Flow, Terminal, Orbit and Contour social previews, use a 630 px column starting 64 px from the left. Reserve the lower band for the Flow or Terminal example. Check the result at 335 and 400 px.
+- Use an art panel with bleed enabled for a panoramic landscape. Supplied screenshots and framed drawings fit a 528 × 448 px area. For these layouts the social image adds 40 px around the README frame.
 - **Zero font dependency:** Every glyph is converted to SVG `<path>` outlines via `fontTools`.
 
 ---
@@ -235,7 +237,7 @@ Every active tool repository generates its README cover (`1200×560`, 12px radiu
   - `--rfs-syn-num` (`.rfs-tok-num`): `signal` (Mint) — numbers, ports, booleans
   - `--rfs-syn-com` (`.rfs-tok-com`): `mute` — comments and annotations
   - `--rfs-syn-add` / `--rfs-syn-del`: `signal` (`+`) / `fault` (`-`) — unified diff additions and deletions
-- **Architecture Diagrams & Mermaid Theme:** Diagrams use `surface` (`#0C0C10` / `#FFFFFF`) nodes, `1px` `line-strong` borders, `steel` (`#1F547A`) primary inputs, `beacon` (`#F06E2B`) active transforms, `signal` (`#3DDC97`) verified outputs, and `Albert Sans` / `Azeret Mono` labels (Mermaid `base` theme with `primaryColor: #14141A`, `primaryBorderColor: #74B8E8`, `lineColor: #FF9254`, `primaryTextColor: #F4F5F8`).
+- **Diagrams and Mermaid** use the `base` theme with `bg` behind `surface` nodes and `text` for Albert Sans labels. Use 2 px outlines in `steel-ink` for inputs, `beacon-ink` for actions and `signal` for results. Connect nodes with 2 px `steel-ink` arrows. Stack the flow on small screens and keep the labels at 1 rem. The [Mermaid example](docs/index.html#syntax) supplies the colors for each theme.
 
 ---
 

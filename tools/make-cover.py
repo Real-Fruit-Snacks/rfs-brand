@@ -661,18 +661,18 @@ class Motion:
         )
 
 
-def name_lines(name):
+def name_lines(name, width=V2_COL):
     up = name.upper()
 
     def unit(lines):
         return max(advance("display", l, 1, TRACK_DISPLAY) for l in lines)
 
-    best = ([up], min(NAME_MAX, V2_COL / unit([up])))
+    best = ([up], min(NAME_MAX, width / unit([up])))
     if best[1] < NAME_BREAK and "-" in up.strip("-"):
         for i, ch in enumerate(up):
             if ch == "-" and 0 < i < len(up) - 1:
                 ls = [up[: i + 1], up[i + 1 :]]
-                s = min(NAME_MAX, V2_COL / unit(ls))
+                s = min(NAME_MAX, width / unit(ls))
                 if s > best[1] * 1.1:
                     best = (ls, s) if len(best[0]) == 1 or s > best[1] else best
     lines, size = best
@@ -724,6 +724,8 @@ def landscape_field(c, theme, w, h, kind, supplied=""):
         stops = [(0, 1), (.43, 1), (.51, .68), (.62, 0)]
     if kind == "flow":
         stops = [(0, 1), (.37, 1), (.51, .98), (.68, .9), (.745, .74), (.80, .1), (.85, 0)]
+    if kind == "link" or (w == SW and kind in ("orbit", "contour")):
+        stops = [(0, 1), (.34, 1), (.47, .87), (.55, .56), (.62, 0)]
     gradient = "".join(f'<stop offset="{pos}" stop-color="{bg}" stop-opacity="{alpha}"/>' for pos,alpha in stops)
     return (f'<defs><linearGradient id="reading-field">{gradient}</linearGradient></defs>'
             f'<rect width="{w}" height="{h}" fill="{bg}"/>'
@@ -969,6 +971,91 @@ def panel_screenshot_v2(cfg, theme, base, c):
     ), ""
 
 
+def link_heading(cfg, c, available_height):
+    """Center the name and description in the social card's available text area."""
+    x, width = 64, 630
+    lines, size = name_lines(cfg["name"], width)
+    if len(lines) > 1:
+        size = min(86, size)
+    face = "sans-semibold"
+    desc = cfg["description"]
+    # The 28 px README copy already fits two lines in 480 px. Enlarge those
+    # lines as far as the extra room permits, then balance them again.
+    split = wrap_balanced(face, desc, DESC_SIZE, V2_COL, "description")
+    longest = max((advance(face, line, 1) for line in split), default=1)
+    body = min(50, math.floor(width / longest))
+    copy = wrap_balanced(face, desc, body, width, "description")
+    pitch = size * .95
+    spacing = size * TRACK_DISPLAY
+    cap = -ink_box("display", lines[0], size, spacing)[1]
+    height = 26 + 33 + cap + pitch * (len(lines) - 1) + 30 + body * (.95 + (len(copy) - 1) * 1.18)
+    y = (available_height - height) / 2 + 26
+    kicker = (cfg.get("kicker") or "Real-Fruit-Snacks").upper()
+    out = [
+        f'<path transform="translate({x} {y:g}) scale(1.55)" d="M0 0l8-16h7L7 0Zm12 0 8-16h7L19 0Zm12 0 8-16h7L31 0Z" fill="{c["beacon"]}"/>',
+        text_el("mono-semibold", kicker, x+78, y, fit_panel("mono-semibold", kicker, width-78, 32), c["steel-ink"]),
+    ]
+    y += 33 + cap
+    for line in lines:
+        left = ink_box("display", line, size, spacing)[0]
+        out.append(text_el("display", line, x-left, y, size, c["text"], spacing))
+        y += pitch
+    y += 30 + .74 * body - pitch
+    for line in copy:
+        out.append(text_el(face, line, x - ink_box(face, line, body)[0], y, body, c["text"]))
+        y += body * 1.18
+    return "".join(out)
+
+
+def link_flow(panel, c):
+    """A single readable route, with optional short names for the social card."""
+    nodes = [panel[key] for key in ("input", "tool", "output")]
+    labels = [n.get("social") or n.get("value") or " + ".join(n.get("chips", [])) or n["label"] for n in nodes]
+    face = "mono-semibold"
+    # Prefer the station name to an unusually long list of outputs.
+    for i, node in enumerate(nodes):
+        if not node.get("social") and advance(face, labels[i], 39) > 340 and len(node["label"]) < len(labels[i]):
+            labels[i] = node["label"]
+    size = fit_panel(face, "".join(labels), 880, 48)
+    widths = [advance(face, s, size) for s in labels]
+    gap = (1072 - sum(widths)) / 2
+    out = [
+        f'<rect x="64" y="458" width="1152" height="134" fill="{c["bg"]}" fill-opacity=".92"/>',
+        f'<path stroke="{c["beacon"]}" stroke-width="9" d="M68.5 458V592"/>',
+    ]
+    x = 104
+    for i, (label, width) in enumerate(zip(labels, widths)):
+        out.append(text_el(face, label, x, 525 + size * .36, size, c["beacon-ink" if i == 1 else "text"]))
+        if i < 2:
+            out.append(f'<path transform="translate({x+width+gap/2:g} 525)" d="M-31 0H29M10-19 29 0 10 19" '
+                       f'stroke="{c["steel-ink"]}" stroke-width="6" fill="none"/>')
+        x += width + gap
+    return "".join(out)
+
+
+def link_terminal(panel, c):
+    """Use a real command and the first result from its README transcript."""
+    lines = panel["lines"]
+    first = next((i for i, line in enumerate(lines) if line.startswith("$ ")), 0)
+    rows = lines[first:first+2]
+    out = [f'<defs><linearGradient id="underlay" x2="0%" y2="100%">'
+           f'<stop stop-color="{c["bg"]}" stop-opacity="0"/><stop offset=".43" stop-color="{c["bg"]}"/>'
+           f'</linearGradient></defs><rect y="304" width="1280" height="336" fill="url(#underlay)"/>',
+           f'<path d="M64 454H1216" stroke="{c["steel-ink"]}" stroke-width="4"/>']
+    for i, line in enumerate(rows):
+        if line.startswith("$ "):
+            prefix, color, body = "$", c["beacon-ink"], line[2:]
+        else:
+            prefix, color, body, _ = status_token(line, c)
+        prefix += " " if prefix else ""
+        size = fit_panel("mono", prefix + body, 1152, 46)
+        y = 516 + 60 * i
+        if prefix:
+            out.append(text_el("mono-semibold", prefix, 64, y, size, color))
+        out.append(text_el("mono", body, 64 + advance("mono", prefix, size), y, size, c["text"]))
+    return "".join(out)
+
+
 def compose_v2(cfg, theme, base, social=False):
     c = THEMES[theme]
     name = cfg["name"]
@@ -1042,7 +1129,14 @@ def compose_v2(cfg, theme, base, social=False):
     label = escape(f"{name}: {desc.rstrip('.')}", {'"': "&quot;"})
     defs = f"<defs>{cyclorama_defs(c, fw, fh, rx, theme, (V2_PW, ph, 12))}</defs>"
     bleed = kind == "art" and pcfg.get("bleed", False)
-    if bleed or kind in ("terminal", "flow", "orbit", "contour"):
+    if social and kind in ("terminal", "flow", "orbit", "contour"):
+        caption = kind in ("terminal", "flow")
+        field = landscape_field(c, theme, fw, fh, "link" if caption else kind)
+        dx = dy = 0
+        o = [link_heading(cfg, c, 454 if caption else fh)]
+        if caption:
+            o.insert(0, link_flow(pcfg, c) if kind == "flow" else link_terminal(pcfg, c))
+    elif bleed or kind in ("terminal", "flow", "orbit", "contour"):
         field = landscape_field(c, theme, fw, fh, kind, inner if bleed else "")
         if kind in ("flow", "terminal"):
             y = H - ph - 40 if kind == "terminal" else V2_PY

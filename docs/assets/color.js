@@ -644,13 +644,12 @@
     const input = label.querySelector("input");
     const lx = input.value;
     const name = label.querySelector("strong").textContent;
-    const { mode, mid, stops } = label.dataset;
+    const { mode, angle, stops } = label.dataset;
     const colors = stops.split(" ");
-    const positions = ["0%", mid + "%", "100%"];
-    const points = colors.map((hex, i) => hex + " " + positions[i]).join(", ");
-    const gradient = "linear-gradient(125deg in oklab, " + points + ")";
+    const positions = label.dataset.positions.split(" ").map(value => value + "%");
+    const gradient = getComputedStyle(label).getPropertyValue("--rfs-lx-" + lx).trim();
     label.style.setProperty("--cue-gradient", gradient);
-    return { lx, name, mode, colors, positions, gradient, input };
+    return { lx, name, mode, colors, positions, angle, gradient, input };
   });
   const declaration = cue => "background-image: " + cue.gradient + ";";
 
@@ -677,7 +676,7 @@
     lighting.querySelector("#cyc-name").textContent = cue.name.replace(" ", "\n");
     lighting.querySelector("#cyc-use").textContent = use;
     lighting.querySelector("#cyc-advice").textContent = advice;
-    lighting.querySelector("#cyc-spec-label").textContent = label + " · 125° · Oklab";
+    lighting.querySelector("#cyc-spec-label").textContent = label + " · " + cue.angle + "° · Oklab";
     cssButton.removeAttribute("data-feedback");
     cssButton.dataset.copyColor = declaration(cue);
     cueStops.replaceChildren(...cue.colors.map((hex, i) => {
@@ -702,11 +701,7 @@
     cueStatus.textContent = "[i] Exported six gradients to rfs-lighting-cues.css";
   });
 
-  // The overview links to the matching theme. Selecting a cue here is local.
-  function defaultCue() {
-    chooseCue(cues.find(cue => cue.lx === (scheme.content === "light" ? "512" : "263")));
-  }
-  defaultCue();
-  document.querySelector(".hero-cue").addEventListener("click", defaultCue);
+  // Pick an initial cue once. Navigation and theme changes preserve the user's choice.
+  chooseCue(cues.find(cue => cue.lx === (scheme.content === "light" ? "512" : "263")));
   for (const element of lighting.querySelectorAll("[hidden]")) element.hidden = false;
 })();
