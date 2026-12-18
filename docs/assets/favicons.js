@@ -103,12 +103,32 @@
       get("product-files").hidden = e.target.value !== "files";
     } else if (["product", "product-theme"].includes(e.target.name)) updateGuide();
   });
-  get("product-edit").addEventListener("click", () => {
+  const edit = get("product-edit");
+  const replace = get("fav-replace");
+  const draftState = () => JSON.stringify([name.value, picker.value, tileTheme(), mask.checked]);
+  let initial = draftState();
+  function openProduct() {
     name.value = suggestedName = product();
     picker.value = "product:" + product();
     root.querySelector('[name="fav-theme"][value="' + surface() + '"]').checked = true;
     mask.checked = false;
+    initial = draftState();
     preview();
+    location.hash = root.id;
+    root.focus({ preventScroll: true });
+    root.scrollIntoView({ block: "start" });
+  }
+  edit.hidden = false;
+  edit.addEventListener("click", () => {
+    if (draftState() === initial) return openProduct();
+    get("fav-replace-desc").textContent = "Opening " + product() + " in " + surface() +
+      " mode will replace the app name, symbol and preview settings." +
+      (png ? " Your image will still be available under My PNG." : "");
+    replace.returnValue = "";
+    replace.showModal();
+  });
+  replace.addEventListener("close", () => {
+    if (replace.returnValue === "replace") openProduct();
   });
   updateGuide();
 
@@ -169,6 +189,7 @@
     if (!file) return;
     e.target.value = "";
     if (file.type !== "image/png") return report("x", "Choose a PNG image.");
+    edit.disabled = true;
     try {
       const bitmap = await createImageBitmap(file);
       const c = canvas(512);
@@ -184,6 +205,8 @@
       preview();
     } catch {
       report("x", "Could not read this PNG. Try another image.");
+    } finally {
+      edit.disabled = false;
     }
   });
 

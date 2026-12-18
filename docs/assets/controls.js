@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const { copyButton, showMarkup } = window.RFSManual;
+  const { copyButton, showMarkup, nameIssue } = window.RFSManual;
   const area = document.querySelector("#controls");
   const find = selector => area.querySelector(selector);
   const lab = find(".control-lab");
@@ -20,6 +20,8 @@
   const choices = find("#control-choices");
   const slider = find("#ctrl-fader-demo");
   const repo = find("#demo-repo-input");
+  const repoHint = find("#demo-repo-hint");
+  const nameFormat = repoHint.textContent;
   const cueSelect = find("#demo-cue-select");
   const groupLabels = {
     buttons: "Button style", checks: "Checkbox style", switches: "Switch style",
@@ -187,14 +189,13 @@
       panel.querySelector(".control-symbols").style.setProperty("--demo-size", iconSize + "px");
       report("i", iconSize + " × " + iconSize + " px");
     } else if (type === "fields" && variantKey === "text") {
-      const invalid = !repo.validity.valid;
-      repo.setAttribute("aria-invalid", String(invalid));
-      report(invalid ? "x" : "ok", invalid ? (repo.value ? "Invalid name" : "Name required") : "Valid name");
+      const issue = nameIssue(repo.value);
+      repo.setCustomValidity(issue);
+      repo.setAttribute("aria-invalid", String(Boolean(issue)));
+      repoHint.textContent = issue || nameFormat;
+      report(issue ? "x" : "ok", issue ? (repo.value ? "Check name" : "Name required") : "Valid format");
     } else if (type === "fields") {
-      const cue = cues[cueSelect.selectedIndex];
-      const [a, b, c] = cue.dataset.stops.split(" ");
-      panel.querySelector(".control-gradient").style.background =
-        "linear-gradient(125deg in oklab, " + a + " 0%, " + b + " " + cue.dataset.mid + "%, " + c + " 100%)";
+      panel.querySelector(".control-gradient").style.background = "var(--rfs-lx-" + cueSelect.value + ")";
       report("i", "LX " + cueSelect.value);
     } else if (type === "fader") {
       panel.querySelector("img").style.opacity = slider.value / 100;
@@ -216,13 +217,13 @@
   // Copy the native state, omitting generated indicator positions, timers and
   // event-binding flags. All user input is serialized by the DOM as text.
   function portable(node) {
-    // A detached <use> can still fetch its rewritten URL in the live document.
-    // Assemble the portable example in a template's inert document instead.
+    // Keep starter-relative asset paths. Inert clones avoid extra requests.
     const clone = document.createElement("template").content.ownerDocument.importNode(node, true);
     const source = [node, ...node.querySelectorAll("*")];
     const targets = [clone, ...clone.querySelectorAll("*")];
     targets.forEach((el, index) => {
       const original = source[index];
+      if (original === repoHint) el.textContent = nameFormat;
       if (el.matches("input")) {
         if (["radio", "checkbox"].includes(el.type)) el.toggleAttribute("checked", original.checked);
         else el.setAttribute("value", original.value);
@@ -230,7 +231,6 @@
         el.removeAttribute("aria-valuetext");
       }
       if (el.matches("option")) el.toggleAttribute("selected", original.selected);
-      if (el.matches("use, a")) el.setAttribute("href", el.getAttribute("href").replace(/^assets\//, ""));
       if (el.matches(".rfs-copy-ico svg")) el.before("\n    ");
       if (el.matches(".ico-check")) el.after("\n  ");
       for (const attr of Array.from(el.attributes)) {
@@ -374,6 +374,7 @@
   const known = get("mode-det");
   const unknown = get("mode-ind");
   const choice = get("choice");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let timer, paused = false;
 
   function draw() {
@@ -404,8 +405,10 @@
       '<div class="rfs-ring-wrap">\n  ' + bar("rfs-progress-ring") + '\n  <span class="rfs-ring-label" aria-hidden="true">' + ring + '</span>\n</div>',
     ];
     sample(examples[choice.selectedIndex]);
-    const state = busy ? "Waiting for a total" : done ? "Export complete" : timer ? "Exporting" : paused ? "Paused" : "Export preview";
+    const state = busy ? "Working · total unknown" : done ? "Export complete" : reduced.matches ? "Reduced motion · set progress with the slider" :
+      timer ? "Exporting" : paused ? "Paused" : "Export preview";
     if (get("status").textContent.slice(4) !== state) status(get("status"), done ? "ok" : "i", state);
+    run.disabled = busy || reduced.matches;
     run.textContent = timer ? "Pause" : paused ? "Resume" : done ? "Run again" : "Run demo";
   }
   function stop(pause = false) {
@@ -417,11 +420,13 @@
     stop();
     known.setAttribute("aria-pressed", String(!busy));
     unknown.setAttribute("aria-pressed", String(busy));
-    input.disabled = run.disabled = busy;
+    input.disabled = busy;
+    input.setAttribute("aria-valuetext", busy ? "Total unknown" : input.value + "%");
     draw();
   }
   known.addEventListener("click", () => toggle(false));
   unknown.addEventListener("click", () => toggle(true));
+  reduced.addEventListener("change", () => { stop(); draw(); });
   choice.addEventListener("change", draw);
   input.addEventListener("input", e => {
     if (e.isTrusted) stop();
@@ -493,8 +498,18 @@
   const source = {
     confirm: '<button command="show-modal" commandfor="rfs-confirm-delete-demo">Delete sample</button>\n' +
       document.getElementById("rfs-confirm-delete-demo").outerHTML.replace(/\n  /g, "\n"),
-    notice: '<div class="rfs-toast-region" popover="manual" role="region" aria-label="Notifications">\n' +
-      '  <div class="rfs-toast is-ok" role="status">[ok] Preview saved.</div>\n</div>',
+    notice: `<button type="button" class="rfs-btn rfs-btn-outline" popovertarget="save-notice">Show notification</button>
+<div id="save-notice" class="rfs-toast-region" popover="auto" role="region" aria-label="Notifications">
+  <div class="rfs-toast is-ok">
+    <span role="status">[ok] Preview saved.</span>
+    <button type="button" class="rfs-toast-close" popovertarget="save-notice"
+      popovertargetaction="hide" aria-label="Dismiss notification">
+      <svg class="rfs-icon rfs-icon-sm" aria-hidden="true">
+        <use href="assets/rfs-icons.svg#rfs-i-close"/>
+      </svg>
+    </button>
+  </div>
+</div>`,
     loading: '<div aria-busy="true" aria-label="Loading details">\n  <span class="rfs-skeleton" style="width: 8rem"></span>\n</div>',
     recover: '<div class="rfs-state-box is-error">\n  <p role="status">[x] Preview unavailable</p>\n' +
       '  <button type="button" class="rfs-btn rfs-btn-beacon">Retry preview</button>\n</div>',

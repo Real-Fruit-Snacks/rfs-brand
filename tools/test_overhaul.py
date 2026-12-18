@@ -54,7 +54,10 @@ class OverhaulTest(unittest.TestCase):
         self.assertIn("No device available", (self.folder / "review.md").read_text(encoding="utf-8"))
         self.assertNotIn("rfs-overhaul", subprocess.check_output(["git", "-C", str(self.repo), "status", "--short"], text=True))
         expanded = self.cli("--scope", "release")
-        self.assertEqual(expanded["counts"]["open"], 64)
+        self.assertEqual(expanded["counts"]["open"], 65)
+        self.assertIn("A01", expanded["remaining"])
+        self.assertEqual(expanded["items"]["D06"]["status"], "na")
+        self.assertEqual(expanded["items"]["C03"]["status"], "blocked")
         self.cli("--scope", "local", code=2)
         self.assertEqual(self.cli()["scope"], "release")
 

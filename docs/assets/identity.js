@@ -12,8 +12,8 @@
     if (variant === "profile") {
       return {
         aspect: 1,
-        svg: "assets/rfs-avatar-dark.svg?v=portrait-1",
-        png: "assets/rfs-avatar-dark-512.png?v=portrait-1",
+        svg: "assets/rfs-avatar-dark.svg?v=3.2.0",
+        png: "assets/rfs-avatar-dark-512.png?v=3.2.0",
       };
     }
     const name = "rfs-sunrise-" + variant + "-" + surface;
@@ -315,14 +315,7 @@
     if (hint.textContent !== status) hint.textContent = status;
     input.setAttribute("aria-invalid", String(Boolean(message)));
   }
-  function nameIssue(slug) {
-    if (!slug.trim()) return "Enter a repository name.";
-    if (slug.startsWith("my-") || slug.endsWith("-tool")) return "Drop the my- prefix or -tool suffix.";
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return "Use lowercase letters, digits, and single hyphens.";
-    const words = slug.split("-").length;
-    if (words < 2 || words > 3 || !/[a-z]/.test(slug)) return "Use two or three words for the job.";
-    return "";
-  }
+  const { nameIssue } = window.RFSManual;
   function summaryIssue(text, length) {
     if (!text.trim()) return "Add a one-line description.";
     if (/[\r\n]/.test(text)) return "Keep the description on one line.";

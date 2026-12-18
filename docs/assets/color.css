@@ -42,7 +42,7 @@
   pointer-events: none;
 }
 .palette-hero .palette-ridges { height: min(97%, 20cqi); right: -2cqi; opacity: .36; }
-.palette-sun { height: min(91%, 18cqi); opacity: .25; }
+.palette-sun { height: min(91%, 17cqi); opacity: .25; }
 .palette-role {
   font: 600 .72rem/1.3 var(--rfs-font-mono);
   text-transform: uppercase;
@@ -172,7 +172,7 @@
   .palette-hero, .palette-hero.beacon { min-height: 9rem; padding: 1.2rem; margin: 0; clip-path: none; gap: .55rem; }
   .palette-hero strong { font-size: clamp(1.4rem, 6.7cqi, 1.95rem); }
   .palette-hero .palette-ridges { height: min(95%, 44cqi); opacity: .29; }
-  .palette-sun { height: min(90%, 39cqi); opacity: .22; }
+  .palette-sun { height: min(90%, clamp(26cqi, 57cqi - 5rem, 39cqi)); opacity: .22; }
   .palette-role { font-size: .66rem; }
   .palette-heading { flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
   .palette-download { padding-inline: .7rem; font-size: .83rem; }

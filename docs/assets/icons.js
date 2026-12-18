@@ -146,6 +146,7 @@
   const play = library.querySelector("#icon-play");
   const slow = library.querySelector("#icon-motion-slow");
   const cascade = library.querySelector("#icon-motion-cascade");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const embed = library.querySelector(".icon-embed");
   const code = embed.querySelector("#cmd-icon-sprite");
   const help = document.querySelector("#icon-embed-help");
@@ -192,7 +193,9 @@
     svg.setAttribute("stroke-linecap", "square");
     svg.setAttribute("stroke-linejoin", "miter");
     if (tone !== "horizon") {
-      const color = getComputedStyle(library).getPropertyValue(toneTokens[tone]).trim();
+      // The exported SVG must keep its chosen ink even in a system contrast theme.
+      const scheme = document.querySelector('meta[name="color-scheme"]').content;
+      const color = getComputedStyle(library).getPropertyValue(toneTokens[tone] + "-" + scheme).trim();
       svg.setAttribute("stroke", color);
       svg.querySelectorAll('[fill="currentColor"]').forEach(node => node.setAttribute("fill", color));
     }
@@ -221,7 +224,7 @@
       markup = svg.outerHTML.replace("</svg>", "\n" + parts.join("\n") + "\n</svg>");
     } else {
       markup = '<svg class="' + classes + '" aria-hidden="true">\n' +
-        '  <use href="rfs-icons.svg#rfs-i-' + name + '"/>\n</svg>';
+        '  <use href="assets/rfs-icons.svg#rfs-i-' + name + '"/>\n</svg>';
     }
     if (animated) {
       markup = '<button type="button" class="rfs-btn rfs-btn-outline rfs-icon-live"\n' +
@@ -248,6 +251,7 @@
   }
 
   function showCue() {
+    play.disabled = slow.disabled = cascade.disabled = reduced.matches;
     if (!selected) return;
     const { label, duration } = window.RFS.getIconMotion(selected);
     library.querySelector("#icon-cue").textContent = duration ? label + " · " + duration + " ms" : "Reduced motion";
@@ -280,7 +284,7 @@
 
   // The tile and the enlarged drawing play the same parts on the same clock.
   function playSelection() {
-    if (!selected) return;
+    if (!selected || reduced.matches) return;
     stopPage();
     window.RFS.triggerIconMotion(selected);
     window.RFS.triggerIconMotion(stage.firstElementChild);
@@ -328,7 +332,7 @@
     showCue();
     playSelection();
   });
-  matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => {
+  reduced.addEventListener("change", () => {
     stopPage();
     showCue();
   });
@@ -361,10 +365,17 @@
       return (category.value === "all" || iconCat === category.value) &&
         terms.every(term => text.includes(term));
     });
-    page = 0;
-    showPage();
     const exact = matches.find(tile => tile.dataset.iconName === terms.join("-"));
-    if (exact && !exact.hidden && exact !== selected) selectIcon(exact);
+    const preferred = exact || (matches.includes(selected) ? selected : matches[0]);
+    page = Math.floor(Math.max(0, matches.indexOf(preferred)) / perPage);
+    showPage(true);
+    if (exact && exact !== selected) selectIcon(exact);
+  }
+
+  function focusTile() {
+    if (!selected) return;
+    selected.focus({ preventScroll: true });
+    selected.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
   }
 
   // Keep the selected icon in view when the column count changes.
@@ -377,6 +388,7 @@
     perPage = capacity;
     page = Math.floor(Math.max(0, matches.indexOf(selected)) / perPage);
     showPage(true);
+    if (selected === document.activeElement) focusTile();
   }
 
   for (const tile of tiles) {
@@ -398,12 +410,12 @@
     const target = moves[event.key];
     if (target < start || target > end) return;
     selectIcon(matches[target], true);
-    selected.focus();
+    focusTile();
   });
   function turnPage(direction) {
     page += direction;
     showPage();
-    selected.focus({ preventScroll: true });
+    focusTile();
   }
 
   previous.addEventListener("click", () => turnPage(-1));

@@ -176,8 +176,22 @@
 
   // Compact chapter navigation and local search share the manual's anchors.
   const menu = document.querySelector(".menu-toggle");
+  const headerTools = document.querySelector(".header-tools");
+  const chapterNav = document.getElementById("chapters");
+  const compact = matchMedia("(max-width: 72em)");
   const setMenu = (open) => menu.setAttribute("aria-expanded", String(open));
   menu.hidden = false;
+  // Keep natural tab order and the menu directly before its links at both widths.
+  function arrangeHeader() {
+    const active = document.activeElement;
+    if (compact.matches) menu.before(headerTools);
+    else if (chapterNav.nextElementSibling !== headerTools) chapterNav.after(headerTools);
+    setMenu(compact.matches && chapterNav.contains(active));
+    if (headerTools.contains(active)) active.focus({ preventScroll: true });
+    if (!compact.matches && active === menu) navLinks[0].focus({ preventScroll: true });
+  }
+  arrangeHeader();
+  compact.addEventListener("change", arrangeHeader);
   menu.addEventListener("click", () => setMenu(menu.getAttribute("aria-expanded") !== "true"));
   document.addEventListener("click", (event) => {
     if (!menu.contains(event.target)) setMenu(false);
@@ -191,37 +205,52 @@
   const query = search.querySelector("input");
   const results = search.querySelector(".search-results");
   const resultStatus = search.querySelector(".search-status");
+  function searchEntry(chapter, title, target, headings = []) {
+    const aliases = target.dataset.aliases?.split("|") || [];
+    const task = target.dataset.task;
+    const terms = [title, target.id, target.dataset.keywords, task, ...aliases, ...headings].join(" ").toLowerCase();
+    return { chapter, title, href: "#" + target.id, terms, aliases, task };
+  }
   const searchEntries = entries.flatMap(({ link, target, group }) => {
     const chapter = group.querySelector(".toc-n").textContent;
     const title = link.textContent.trim().replace(/^\d+\s+/, "");
     const headings = $$("h2, h3, h4", target).filter((heading) =>
       heading.closest(".sub-block, .doc-section") === target
     );
-    const terms = [title, target.id, target.dataset.keywords, ...headings.map((h) => h.textContent)];
     const previews = $$("[data-search-title]", target)
       .filter(el => el.closest(".sub-block, .doc-section") === target)
-      .map(el => ({
-        chapter, title: el.dataset.searchTitle, href: "#" + el.id,
-        terms: (el.dataset.searchTitle + " " + el.dataset.keywords).toLowerCase(),
-      }));
-    return [{ chapter, title, href: link.hash, terms: terms.join(" ").toLowerCase() }, ...previews];
+      .map(el => searchEntry(chapter, el.dataset.searchTitle, el));
+    return [searchEntry(chapter, title, target, headings.map(h => h.textContent)), ...previews];
   });
 
   const updateResults = () => {
-    const phrase = query.value.trim().toLowerCase();
+    const phrase = query.value.trim().toLowerCase().replace(/\s+/g, " ");
     const words = phrase.split(/\s+/);
+    const rank = ({ title, aliases }) => {
+      if (!phrase) return 0;
+      if (title.toLowerCase() === phrase || aliases.includes(phrase)) return 3;
+      if (title.toLowerCase().startsWith(phrase) || aliases.some(alias => alias.startsWith(phrase))) return 2;
+      return Number(title.toLowerCase().includes(phrase));
+    };
     const matches = searchEntries
       .filter(({ terms }) => words.every((word) => terms.includes(word)))
-      .sort((a, b) => Number(b.title.toLowerCase().includes(phrase)) - Number(a.title.toLowerCase().includes(phrase)));
+      .sort((a, b) => rank(b) - rank(a));
     resultStatus.textContent = matches.length
       ? "[i] " + matches.length + (matches.length === 1 ? " section" : " sections")
       : "[!] No matches. Try a chapter name or a shorter term.";
-    results.replaceChildren(...matches.map(({ chapter, title, href }) => {
+    results.replaceChildren(...matches.map(({ chapter, title, href, task }) => {
       const link = document.createElement("a");
       const number = document.createElement("span");
       number.textContent = chapter;
       link.href = href;
-      link.append(number, title);
+      const label = document.createElement("div");
+      label.textContent = title;
+      if (task && phrase) {
+        const detail = document.createElement("small");
+        detail.textContent = task;
+        label.append(detail);
+      }
+      link.append(number, label);
       return link;
     }));
     results.scrollTop = 0;
@@ -362,7 +391,16 @@
     output.replaceChildren(fragment);
   }
 
-  window.RFSManual = { copyButton, showMarkup, codeSample, status, showStyles };
+  // Both the naming editor and the form example judge the same public slug.
+  function nameIssue(slug) {
+    if (!slug.trim()) return "Enter a repository name.";
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return "Use lowercase letters, digits and single hyphens.";
+    if (slug.startsWith("my-") || slug.endsWith("-tool")) return "Drop the my- prefix or -tool suffix.";
+    const words = slug.split("-").length;
+    if (words < 2 || words > 3 || !/[a-z]/.test(slug)) return "Use two or three words with at least one letter.";
+    return "";
+  }
+  window.RFSManual = { copyButton, showMarkup, codeSample, status, showStyles, nameIssue };
 
   // ---- 3. Copy Buttons via Invoker Commands (--copy) + Fallback ----
   const globalStatus = document.getElementById("copy-status");
@@ -564,7 +602,7 @@
     });
   }
 
-  // 10b. Non-blocking popover="manual" Semantic Colored Toast Manager (never fires while a modal dialog is open)
+  // Demo notices belong to this example, even when visitors navigate away.
   const toastStack = document.getElementById("rfs-toast-stack");
   let lastToastTrigger = null;
   const TOAST_PRESETS = {
@@ -593,17 +631,18 @@
   };
 
   const showToast = (kind, triggerEl) => {
-    if (!toastStack || document.querySelector("dialog[open]")) return;
+    if (!toastStack || toastStack.closest("[hidden]") || document.querySelector("dialog[open]")) return;
     const cfg = TOAST_PRESETS[kind] || TOAST_PRESETS.ok;
     if (triggerEl) lastToastTrigger = triggerEl;
 
     const item = document.createElement("div");
     item.className = `rfs-toast ${cfg.cls}`;
+    item.dataset.notice = kind;
     item.innerHTML =
       `<span style="display:flex;align-items:center;gap:.55rem;min-width:0">` +
       `<span class="rfs-badge ${cfg.tone}"><span class="k">${cfg.tag}</span></span>` +
       `<span>${cfg.msg}</span></span>` +
-      `<button type="button" class="rfs-toast-close" aria-label="Dismiss notification">` +
+      `<button type="button" class="rfs-toast-close" aria-label="Dismiss notification. ${cfg.msg}">` +
       `<svg class="rfs-icon rfs-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>` +
       `</button>`;
 
@@ -611,9 +650,6 @@
       const hadFocus = item.contains(document.activeElement);
       const next = item.nextElementSibling || item.previousElementSibling;
       item.remove();
-      if (!toastStack.children.length && toastStack.matches(":popover-open")) {
-        toastStack.hidePopover();
-      }
       if (hadFocus) {
         const targetBtn = next ? next.querySelector(".rfs-toast-close") : lastToastTrigger;
         if (targetBtn && typeof targetBtn.focus === "function") targetBtn.focus();
@@ -621,13 +657,21 @@
     };
 
     item.querySelector(".rfs-toast-close").addEventListener("click", dismiss);
+    // Replaying one example must not push an undismissed error off the stack.
+    toastStack.querySelector('[data-notice="' + kind + '"]')?.remove();
     toastStack.appendChild(item);
-    while (toastStack.children.length > 3) toastStack.firstElementChild.remove();
-    if (!toastStack.matches(":popover-open") && typeof toastStack.showPopover === "function") {
-      toastStack.showPopover();
-    }
     announceToast(`${cfg.tag} ${cfg.msg}`);
   };
+
+  toastStack?.closest("[data-message]").addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !toastStack.childElementCount || event.defaultPrevented) return;
+    if ("showPopover" in HTMLElement.prototype && event.currentTarget.querySelector(":popover-open")) return;
+    event.preventDefault();
+    const restore = toastStack.contains(document.activeElement);
+    toastStack.replaceChildren();
+    if (restore) lastToastTrigger?.focus();
+    announceToast("Notifications dismissed.");
+  });
 
   $$("[data-demo-toast]").forEach((btn) => {
     btn.addEventListener("click", () => showToast(btn.dataset.demoToast, btn));

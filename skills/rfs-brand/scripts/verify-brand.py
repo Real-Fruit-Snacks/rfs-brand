@@ -450,7 +450,8 @@ class LightingCues(HTMLParser):
             self.label = fields
         elif tag == "input" and fields.get("name") == "cyc-cue":
             label = self.label or {}
-            self.cues.append((fields.get("value"), label.get("data-mode"), label.get("data-stops", "").split()))
+            self.cues.append((fields.get("value"), label.get("data-mode"), label.get("data-stops", "").split(),
+                              label.get("data-positions", "").split(), label.get("data-angle")))
 
     def handle_endtag(self, tag):
         if tag == "label":
@@ -473,7 +474,8 @@ def verify_brand_kit(args, rep: Reporter):
         preview = LightingCues()
         with open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8") as manual:
             preview.feed(manual.read())
-        expected = [(c.get("lx"), c.get("mode"), c.get("stops")) for c in tokens.get("cyclorama", [])]
+        expected = [(c.get("lx"), c.get("mode"), c.get("stops"), list(map(str, c.get("positions", []))),
+                     str(c.get("angle"))) for c in tokens.get("cyclorama", [])]
         if len(expected) != 6 or preview.cues != expected:
             rep.fail("Lighting cue order, modes or gradient stops in docs/index.html differ from rfs.tokens.json")
         else:

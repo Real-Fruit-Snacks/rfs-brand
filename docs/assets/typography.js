@@ -21,10 +21,46 @@
     return { sample, metrics, example: sample.textContent };
   });
 
+  // Use the Voice example as the single source. Keep the user's phrase and
+  // the independently editable inline styles in place while comparing roles.
+  const fromVoice = document.getElementById("voice-preview");
+  const message = specimen.querySelector(".type-message");
+  const toolbar = specimen.querySelector(".type-toolbar");
+  const help = specimen.querySelector("#type-help");
+  const instructions = help.textContent;
+  const title = document.querySelector("#voice-error strong").textContent;
+  const cause = document.getElementById("voice-cause").textContent;
+  const recovery = document.getElementById("voice-recovery").textContent;
+  const errorStyles = {
+    display: title, headline: title, title, sans: cause, small: recovery,
+    label: title, mono: document.getElementById("voice-error").textContent,
+  };
+  message.querySelector("h4").textContent = title;
+  message.querySelector("p").textContent = cause;
+  message.querySelector("a").textContent = recovery;
+  message.querySelector(".type-message-actions").append(
+    copyButton("the recovery message", () => message.querySelector(".rfs-callout").outerHTML, "HTML")
+  );
   function preview() {
     const text = input.value.trim() ? input.value : "";
-    for (const { sample, example } of rows) sample.textContent = text || example;
+    for (const { sample, example } of rows) {
+      sample.textContent = message.hidden ? text || example : errorStyles[sample.id.slice("type-out-".length)];
+    }
   }
+  function showMessage(visible) {
+    message.hidden = !visible;
+    toolbar.hidden = visible;
+    help.textContent = visible
+      ? "Compare the title, status and recovery link from Voice in all seven styles. The link downloads a sample PNG. Use Save link as to choose its folder."
+      : instructions;
+    preview();
+  }
+  fromVoice.hidden = false;
+  fromVoice.addEventListener("click", () => showMessage(true));
+  specimen.querySelector("#type-return").addEventListener("click", () => {
+    showMessage(false);
+    input.focus({ preventScroll: true });
+  });
 
   function measure() {
     for (const { sample, metrics } of rows) {
@@ -45,7 +81,7 @@
     }
   }
 
-  specimen.querySelector(".type-toolbar").hidden = false;
+  toolbar.hidden = false;
   input.addEventListener("input", preview);
   preview();
   measure();

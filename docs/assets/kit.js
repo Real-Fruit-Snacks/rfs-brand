@@ -79,7 +79,32 @@
 
   const live = get("syntax-live");
   const mermaid = ["cmd-mermaid","cmd-mermaid-light"].map(id => codeSample(id, "diagram", "Mermaid", (el, text) =>
-    mark(el, text, /(^---$)|("[^"]*")|(\b(?:flowchart|LR|base|style)\b)|([\w-]+)(?=:)/gm, ["com","str","kw","fn"])));
+    mark(el, text, /(^---$)|("[^"]*")|(\b(?:flowchart|LR|TD|base|style|linkStyle)\b)|([\w-]+)(?=:)/gm, ["com","str","kw","fn"])));
+  const flow = get("syntax-flow");
+  const nodes = [...flow.children];
+  const connector = "steel-ink";
+  flow.style.setProperty("--connector", "var(--rfs-" + connector + ")");
+  for (const node of nodes) node.style.setProperty("--node-ink", "var(--rfs-" + node.dataset.ink + ")");
+  function diagramSource() {
+    if (flow.hidden) return;
+    const theme = value("syntax-theme");
+    const css = getComputedStyle(flow);
+    const color = role => css.getPropertyValue("--rfs-" + role).trim();
+    const dir = css.flexDirection === "column" ? "TD" : "LR";
+    const ids = ["A", "B", "C"];
+    const surface = color("surface"), ink = color("text");
+    mermaid[theme === "dark" ? 0 : 1]([
+      "---", "config:", "  theme: base", "  themeVariables:",
+      '    fontFamily: "Albert Sans, sans-serif"', '    fontSize: "16px"',
+      '    background: "' + color("bg") + '"', '    primaryColor: "' + surface + '"',
+      '    primaryTextColor: "' + ink + '"', '    lineColor: "' + color(connector) + '"',
+      "---", "flowchart " + dir, "  " + nodes.map((n,i) => ids[i] + "[" + n.textContent + "]").join(" --> "),
+      ...nodes.map((n,i) => "  style " + ids[i] + " fill:" + surface + ",color:" + ink +
+        ",stroke:" + color(n.dataset.ink) + ",stroke-width:2px"),
+      "  linkStyle default stroke:" + color(connector) + ",stroke-width:2px",
+    ].join("\n"));
+  }
+  new ResizeObserver(diagramSource).observe(flow);
   const source = '// Export a still cover\nexport function cover(theme = "dark") {\n  const width = 1200\n  return { theme, width, animated: false }\n}';
   const diff = '  export function cover(theme = "dark") {\n-   const width = 1200\n+   const width = 1280\n    return { theme, width, animated: false }\n  }';
   get("syntax-copy").append(copyButton("code example", () => live.textContent, "source", get("syntax")));
@@ -99,17 +124,10 @@
     get("syntax-label").textContent = "[" + mode + "]";
     card("cmd-mermaid").hidden = !diagram || theme !== "dark";
     card("cmd-mermaid-light").hidden = !diagram || theme === "dark";
-    if (diagram) {
-      mermaid[theme === "dark" ? 0 : 1]([
-        "---", "config:", "  theme: base", "  themeVariables:",
-        '    background: "' + color("bg") + '"', '    primaryColor: "' + color("surface") + '"',
-        '    primaryTextColor: "' + color("text") + '"', '    lineColor: "' + color("steel-ink") + '"',
-        "---", "flowchart LR", "  A[Settings] --> B[Render] --> C[Artwork]",
-        "  style A stroke:" + color("steel-ink"), "  style B stroke:" + color("beacon-ink"), "  style C stroke:" + color("signal"),
-      ].join("\n"));
-    } else if (mode === "js") syntax(live, source);
+    if (diagram) diagramSource();
+    else if (mode === "js") syntax(live, source);
     else mark(live, diff, /^(-.*$)|^(\+.*$)/gm, ["del", "add"]);
-    const keys = diagram ? [["Input","steel-ink"],["Action","beacon-ink"],["Result","signal"]]
+    const keys = diagram ? nodes.map((node, i) => [["Input", "Action", "Result"][i], node.dataset.ink])
       : mode === "js" ? [["Keyword","syn-kw"],["Function","syn-fn"],["String","syn-str"],["Number","syn-num"],["Comment","syn-com"]]
       : [["Added","syn-add"],["Removed","syn-del"]];
     get("syntax-key").replaceChildren(...keys.map(([label, role]) => {
@@ -149,8 +167,12 @@
   const folder = get("audit-name");
   const scope = get("audit-scope"), mode = get("audit-mode"), prompt = get("audit-prompt");
   const checklist = get("kit-checks"), save = get("export-review");
-  const cache = new Map();
+  // A single JSON object per folder let a stale tab overwrite every other check.
+  // Keep the old record read-only for upgrades. An explicit empty value unchecks it.
+  const unsaved = new Map();
   const storageKey = () => "rfs:overhaul:" + folder.value.toLowerCase();
+  const scoped = id => id === "A01" || /^[HIJ]/.test(id);
+  const checkKey = id => storageKey() + ":" + (scoped(id) ? scope.value + ":" : "") + id;
   const plans = {
     local: "Keep the work local. Report what is ready to publish.",
     publish: "After checks pass, publish the approved changes to the repository and Pages as Real-Fruit-Snacks. Verify the live results. Do not release new builds.",
@@ -160,14 +182,23 @@
   function offline() {
     get("review-storage").textContent = "Browser storage is unavailable. Use Save progress to keep a Markdown copy of your review.";
   }
-  function progress() {
-    const key = storageKey();
-    if (!cache.has(key)) {
-      let notes;
-      try { notes = JSON.parse(localStorage.getItem(key)); } catch { offline(); }
-      cache.set(key, notes && typeof notes === "object" && !Array.isArray(notes) ? notes : {});
+  function readCheck(key) {
+    if (unsaved.has(key)) return unsaved.get(key);
+    try { return localStorage.getItem(key); } catch { offline(); return null; }
+  }
+  function recordCheck(id, value) {
+    const key = checkKey(id);
+    try {
+      localStorage.setItem(key, value);
+      unsaved.delete(key);
+    } catch {
+      unsaved.set(key, value);
+      offline();
     }
-    return cache.get(key);
+  }
+  function previousChecks() {
+    // Older checklists have no recorded scope. Reconfirm their approvals.
+    try { return JSON.parse(readCheck(storageKey())) || {}; } catch { return {}; }
   }
   const groups = [];
   function countChecks() {
@@ -186,18 +217,24 @@
   }
   function loadChecks() {
     const valid = folder.validity.valid;
-    const notes = valid ? progress() : {};
+    const previous = valid ? previousChecks() : {};
     for (const group of groups) {
       const id = group.rows[0].id[0];
       group.box.hidden = (id === "H" && scope.value === "local") || (id === "I" && scope.value !== "release");
       for (const { id, input, text } of group.rows) {
-        input.checked = notes[id] === text;
+        const legacy = scoped(id) ? null : previous[id];
+        input.checked = valid && (readCheck(checkKey(id)) ?? legacy) === text;
         input.disabled = !valid;
       }
     }
     save.disabled = !valid || !groups.length;
     countChecks();
   }
+  window.addEventListener("storage", event => {
+    const prefix = storageKey();
+    if (event.key === null || event.key === prefix || event.key.startsWith(prefix + ":")) loadChecks();
+  });
+  window.addEventListener("pageshow", event => { if (event.persisted) loadChecks(); });
   function addReview(source) {
     const content = document.createDocumentFragment();
     for (const part of source.split(/^## (?=\d\d · )/m).slice(1)) {
@@ -221,10 +258,7 @@
         box.append(label);
         rows.push({id, input, text});
         input.addEventListener("change", () => {
-          const notes = progress();
-          if (input.checked) notes[id] = text;
-          else delete notes[id];
-          try { localStorage.setItem(storageKey(), JSON.stringify(notes)); } catch { offline(); }
+          recordCheck(id, input.checked ? text : "");
           countChecks();
         });
       }
@@ -237,6 +271,7 @@
     loadChecks();
   }
   save.addEventListener("click", () => {
+    loadChecks();
     const lines = ["# " + folder.value + " · " + scope.selectedOptions[0].textContent, "", "Manual review only. See the local runner for verification evidence."];
     for (const group of groups.filter(item => !item.box.hidden)) {
       lines.push("", "## " + group.title, "");
@@ -249,22 +284,23 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
   function prepare() {
-    folder.setCustomValidity(/^\.+$/.test(folder.value) ? "Enter a folder name." : "");
+    folder.setCustomValidity(/^\s|[. ]$/.test(folder.value) ? "Enter a folder name." : "");
     const valid = folder.validity.valid;
     folder.setAttribute("aria-invalid", String(!valid));
     const isPrompt = mode.value === "prompt";
     get("agent-request").hidden = !valid || !isPrompt;
     get("audit-format").hidden = isPrompt;
     card("cmd-audit").hidden = !valid || isPrompt;
-    get("audit-hint").textContent = !valid ? "[x] Enter a folder name using letters, numbers, dots, underscores or hyphens." :
-      isPrompt ? "Use this prompt with the installed RFS skill. Choose a publishing scope only when you want live changes." :
-      "Run this from the developer kit beside the target folder. The command never publishes changes.";
+    get("audit-hint").textContent = !valid ? "[x] Enter one folder name. Leave out paths, outer spaces and trailing dots." :
+      isPrompt ? "Use the existing folder name, even if the project will be renamed. Choose a publishing scope only for live changes." :
+      "Use the existing folder name. Run the command from the developer kit beside that folder. It never publishes changes.";
     if (valid) {
       prompt.textContent = "Use $rfs-brand to overhaul " + folder.value + ". Run the " + scope.value +
         " checklist. Review every tracked file and proposed addition for a public purpose. Check site and release contents separately. Improve the actual product, icons, site, README and repository presentation. Fix and retest each issue, record evidence and continue through every applicable check. " + plans[scope.value];
       const fileOnly = mode.value === "audit";
       const script = fileOnly ? "verify-brand.py" : "overhaul.py";
-      audit("python skills/rfs-brand/scripts/" + script + " --repo ../" + folder.value +
+      const path = "../" + folder.value;
+      audit("python skills/rfs-brand/scripts/" + script + " --repo " + (path.includes(" ") ? '"' + path + '"' : path) +
         (fileOnly ? "" : " --scope " + scope.value) + (mode.value === "check" ? " --check" : "") +
         (get("audit-json").checked ? " --json" : ""));
     }

@@ -7,7 +7,7 @@ Canonical reference for `--rfs-ease-detent` hardware controls, the 4 upgraded na
 | Token | Value | Use |
 |---|---|---|
 | `--rfs-ease` | `cubic-bezier(0.16, 1, 0.3, 1)` | Standard exits/entrances, fades, panel glides |
-| `--rfs-ease-detent` | `linear(0, 0.35 12%, 0.78 28%, 1.015 48%, 1.035 58%, 1.01 76%, 1)` | Tactile 3.5% mechanical seat settle (checkboxes, switches, icon detents; pairs with `--rfs-ease-detent-fallback`) |
+| `--rfs-ease-detent` | `linear(0, 0.21 8%, 0.64 19%, 0.94 31%, 1.035 44%, 1.02 58%, 0.996 74%, 1)` | Tactile 3.5% mechanical seat settle (checkboxes, switches, icon detents; pairs with `--rfs-ease-detent-fallback`) |
 | `--rfs-ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Symmetrical loops, meridian spin, loader beams |
 | `--rfs-ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` | Dismissals, drawer close |
 | `--rfs-dur-fast` / `base` | `150ms` / `250ms` | Hover states, badge feedback, focus transitions |
@@ -22,6 +22,7 @@ Load `<script src="assets/rfs-motion.js"></script>` (zero dependencies) to auto-
 - `.rfs-fader` (`[data-rfs-fader]`) — syncs `--control-value`, `--attr-min`, `--attr-max`, and `aria-valuetext`.
 - `[data-rfs-arm]` — two-stage destructive confirmation latch (`idle` -> `armed` -> `done`, auto-disarms after 3s).
 - `[data-rfs-led-ladder]` — 20-cell hardware Patch-Bay LED progress bar (`window.RFS.setLadder(el, pct | null)`).
+- Use `data-rfs-live-scrub="true"` on the parent for direct manipulation. With reduced motion, show a static indicator and a status word such as “Working” when the total is unknown.
 - `progress.rfs-progress-ring` — hollow conic ring via `background-clip: border-area`. **Gotcha:** always override indeterminate/100% fills with `background-image:` (never `background:` shorthand, which resets `background-clip` and fills the center solid).
 - `[data-rfs-icon-click]` runs the inline SVG parts with the Web Animations API. The lock toggles, the faders cycle through three positions, and the gear turns one tooth per press. Copy briefly shows a check. These states still work with reduced motion.
 
@@ -129,7 +130,7 @@ Every icon lives in `rfs-icons.svg` (`#rfs-i-<name>`) and `brand/icons/<name>.sv
 ## 5. Product Icons, Favicons & App Mark Contract (Never `[RFS] + <NAME>`)
 
 - **Boundary:** Only org hubs (`Real-Fruit-Snacks`, `real-fruit-snacks.github.io`, `rfs.tools`, `rfs-brand`, `rfs-themes`) use `rfs-mark-*.svg` (and its segmented baseline). Every standalone tool, web app, tray utility, or browser extension ships its own bespoke Product Icon and derives all favicons from that same SVG (canonical references: `open-file`'s chess rook, `screen-mark`'s capture brackets + diagonal Beacon arrow).
-- **Product tile** uses a 64-unit square with a 14-unit corner radius, a 1.25-unit rim and a subtle steel wash over `#050507` or `#FFFFFF`. Center a distinctive silhouette in the 44-unit slot, use steel facets and one Beacon detail, and omit the organization bar. Check the 16 px version and the circular mask. See `#app-icons` for the six drawings.
+- **Product tile** uses a 64-unit square with a 14-unit corner radius, a 1.25-unit rim and a subtle steel wash over `#050507` or `#FFFFFF`. Center a distinctive silhouette in the 44-unit slot, use steel facets and one Beacon detail, and omit the organization bar. Check the 16 px version and the circular mask. Use `#F5F7F9` for the primary glyph on a dark tile and `#0D1823` on a light tile. Compare the drawings in `#app-icons`.
 - **Header, Favicons & Multi-Surface Exports (`tools/make-app-icon.py`):** Render `[Product Tile] + APP-NAME` (`aria-hidden="true"` / `alt=""` when adjacent to visible text), keeping `Real-Fruit-Snacks` credit quietly in the footer/eyebrow. Generate the full kit from one `icon.svg` master with `python scripts/make-app-icon.py --svg icon.svg --out docs/` (bundled in this skill; `tools/make-app-icon.py` inside the `rfs-brand` repo): `icon.svg`, `favicon.ico` (`16/32/48`), full-bleed `rx 0` `apple-touch-icon.png` (`180×180`), `icon-192.png`, `icon-512.png`, full-bleed `rx 0` `icon-maskable-512.png` (`80%` / `Ø 51.2u` safe circle), and Windows `app.ico` (`16–256`, `--desktop-ico`). Link in `<head>` with `<link rel="icon" href="favicon.ico" sizes="32x32">`, `<link rel="icon" href="icon.svg" type="image/svg+xml">`, `<link rel="apple-touch-icon" href="apple-touch-icon.png">`, and `<link rel="manifest" href="manifest.webmanifest">`.
 
 ## 6. Three-Tier SVG Art Motion Contract (Static-First Invariant)

@@ -6,6 +6,8 @@ Usage:
 """
 import json
 import os
+from pathlib import Path
+import re
 import shutil
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -71,6 +73,46 @@ def build_easing_token(k: str, v: str) -> dict:
     }
 
 
+def gradient(cue):
+    stops = ", ".join(f"{color} {at}%" for color, at in zip(cue["stops"], cue["positions"], strict=True))
+    return f"linear-gradient({cue['angle']}deg in {cue['space']}, {stops})"
+
+
+def sync_examples(data):
+    """Render only the token-controlled parts of the stylesheet, manual and references."""
+    def update(file, pattern, replacement, count=1):
+        path = Path(ROOT, file)
+        before = path.read_text(encoding="utf-8")
+        after, n = re.subn(pattern, replacement, before, flags=re.MULTILINE)
+        if n != count:
+            raise ValueError(f"Expected {count} matching token entries in {file}, found {n}")
+        if before != after:
+            path.write_text(after, encoding="utf-8", newline="\n")
+
+    css = "brand/tokens/rfs.css"
+    detent = data["motion"]["ease-detent"]
+    update(css, r"(?<=--rfs-ease-detent: )linear\([^;]+\)", detent)
+    update("docs/DESIGN.md", r'(?<=  ease-detent: ")[^"]+', detent)
+    update("skills/rfs-brand/references/motion-and-icons.md", r"(?<=`--rfs-ease-detent` \| `)[^`]+", detent)
+    for mode in ("dark", "light"):
+        update(css, rf"(?<=--rfs-line-{mode}: )rgba\([^)]+\)", data["dataviz"]["gridline-" + mode])
+    cues = data["cyclorama"]
+    lines = "".join(f"  --rfs-lx-{cue['lx']}: {gradient(cue)};\n" for cue in cues)
+    update(css, r"(?<=/\* Lighting cues generated from rfs.tokens.json \*/\n)(?:  --rfs-lx-.*\n)*", lines)
+    labels = []
+    for cue in cues:
+        lx = cue["lx"]
+        checked = " checked" if lx == "263" else ""
+        positions = " ".join(map(str, cue["positions"]))
+        labels.append(
+            f'              <label data-stops="{" ".join(cue["stops"])}" data-positions="{positions}" '
+            f'data-angle="{cue["angle"]}" data-mode="{cue["mode"]}">\n'
+            f'                <input type="radio" name="cyc-cue" value="{lx}"{checked}>\n'
+            f'                <span>LX {lx}</span><strong>{cue["name"]}</strong>\n'
+            '              </label>')
+    update("docs/index.html", r'(?<=Lighting cue</legend>\n)[\s\S]*?(?=\n            </fieldset>)', "\n".join(labels))
+
+
 def build_dtcg(data: dict) -> dict:
     meta = data["meta"]
     dtcg = {
@@ -115,6 +157,11 @@ def build_dtcg(data: dict) -> dict:
                     for item in data["dataviz"]["categorical"]
                 },
             },
+        },
+        "lighting": {
+            "$type": "string",
+            **{f"lx-{cue['lx']}": {"$value": gradient(cue), "$description": cue["name"]}
+               for cue in data["cyclorama"]},
         },
         "fontFamily": {
             "$type": "fontFamily",
@@ -311,7 +358,8 @@ def write_manual_downloads():
             starter.append((name, data))
     web = ["rfs.css", "rfs-components.css", "rfs-motion.js", "rfs-icons.svg", "rfs.tokens.json",
            "rfs.dtcg.json", "rfs-tailwind.css", "rfs-tokens.ts", *font_kit]
-    web.extend(["afterglow-dark-static.png", "afterglow-light-static.png"])
+    # The copied download button uses the same artwork as the controls kit.
+    web.extend(["afterglow-dark-static.png", "afterglow-light-static.png", "rfs-horizon-dark.svg"])
     starter.extend(("assets/" + f, os.path.join(DOCS_ASSETS, f)) for f in web)
     # The hosted preview and the ZIP share one template. The hosted copy
     # uses the sample product assets without registering an app manifest.
@@ -349,6 +397,7 @@ def main():
     with open(SRC_PATH, encoding="utf-8") as fh:
         data = json.load(fh)
 
+    sync_examples(data)
     dtcg = json.dumps(build_dtcg(data), indent=2) + "\n"
     tailwind = build_tailwind(data)
     ts = build_ts(data)

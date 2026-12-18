@@ -17,6 +17,38 @@ DOCS = ROOT / "docs"
 ASSETS = DOCS / "assets"
 
 
+def check_examples():
+    """Reconstruct what the manual renders from the exported token data."""
+    tokens = json.loads((ASSETS / "rfs.tokens.json").read_bytes())
+    typed = (ASSETS / "rfs-tokens.ts").read_text(encoding="utf-8")
+    css = (ASSETS / "rfs.css").read_text(encoding="utf-8")
+    dtcg = json.loads((ASSETS / "rfs.dtcg.json").read_bytes())
+    manual = (DOCS / "index.html").read_text(encoding="utf-8")
+    for key in ("cyclorama", "dataviz", "motion"):
+        source = re.search(rf"export const RFS_{key.upper()} = (.*?) as const;", typed, re.S)
+        if not source or json.loads(source[1]) != tokens[key]:
+            raise ValueError(f"Outdated TypeScript export for {key}")
+    for cue in tokens["cyclorama"]:
+        lx, pos, colors = cue["lx"], cue["positions"], cue["stops"]
+        if len(pos) != 3 or pos[0] != 0 or pos[-1] != 100 or not 0 < pos[1] < 100 or cue["space"] != "oklab":
+            raise ValueError(f"Unexpected gradient stops for LX {lx}")
+        stops = ", ".join(f"{color} {p}%" for color, p in zip(colors, pos, strict=True))
+        value = f"linear-gradient({cue['angle']}deg in oklab, {stops})"
+        label = f'data-stops="{" ".join(colors)}" data-positions="{" ".join(map(str, pos))}" data-angle="{cue["angle"]}"'
+        if label not in manual or f"--rfs-lx-{lx}: {value};" not in css or dtcg["lighting"]["lx-"+lx]["$value"] != value:
+            raise ValueError(f"Manual or theme export differs from LX {lx}")
+    for mode in ("dark", "light"):
+        if f"--rfs-line-{mode}: {tokens['dataviz']['gridline-' + mode]};" not in css or "--rfs-viz-grid: var(--rfs-line);" not in css:
+            raise ValueError(f"Chart grid differs from {mode} export")
+    detent = tokens["motion"]["ease-detent"]
+    if "1.035 44%" not in detent or f"--rfs-ease-detent: {detent};" not in css:
+        raise ValueError("Check the Detent peak against the live curve")
+    for file in (DOCS / "DESIGN.md", ROOT / "skills/rfs-brand/references/motion-and-icons.md"):
+        if detent not in file.read_text(encoding="utf-8"):
+            raise ValueError(f"Outdated Detent example in {file}")
+    print("[ok] All six gradients, both chart grids and Detent agree with the exports")
+
+
 def check_contrast():
     """Check the same foreground and background pairs the controls render."""
     colors = json.loads((ASSETS / "rfs.tokens.json").read_bytes())["color"]
@@ -327,7 +359,7 @@ def check_bundles():
                 if kit.read(example) != (ROOT / example).read_bytes():
                     raise ValueError("Stale local instructions example")
                 skill = ROOT / "skills/rfs-brand"
-                for file in ("SKILL.md", "references/repository-overhaul.md", "scripts/overhaul.py"):
+                for file in ("SKILL.md", "references/repository-overhaul.md", "references/motion-and-icons.md", "scripts/overhaul.py"):
                     if kit.read("skills/rfs-brand/" + file) != (skill / file).read_bytes():
                         raise ValueError(f"Stale review kit file {file}")
                 if (ASSETS / "repository-overhaul.md").read_bytes() != (skill / "references/repository-overhaul.md").read_bytes():
@@ -339,6 +371,9 @@ def check_bundles():
                     raise ValueError("The developer kit contains an outdated brand checker")
                 for theme in ("dark", "light"):
                     kit.getinfo(f"assets/afterglow-{theme}-static.png")
+                for asset in ("rfs-icons.svg", "rfs-horizon-dark.svg", "rfs-motion.js", "rfs-components.css"):
+                    kit.getinfo("assets/" + asset)
+                kit.getinfo("skills/rfs-brand/scripts/make-app-icon.py")
                 with ZipFile(ASSETS / "identity/products/theme-check-dark.zip") as example:
                     for name in example.namelist():
                         if name.endswith((".svg", ".ico", ".png")) and name in kit.namelist():
@@ -377,6 +412,7 @@ def check_bundles():
 if __name__ == "__main__":
     try:
         check_page()
+        check_examples()
         check_contrast()
         check_identity()
         check_bundles()

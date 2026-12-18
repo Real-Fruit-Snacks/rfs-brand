@@ -280,6 +280,9 @@ def review(args, parser):
             row.update(status=prev["status"], note=prev["note"])
         elif prev.get("status") in ("pass", "na", "blocked"):
             invalidated.append(key)
+        if old.get("scope") != scope and (key == "A01" or key.startswith(("H", "I", "J"))) and row["status"] in ("pass", "na"):
+            row.update(status="open", note="Confirm this check again for the new delivery scope.")
+            invalidated.append(key)
         # A verified release, deployment or download belongs to one revision.
         outdated_publication = key.startswith(("H", "I")) and (changed_files or changed_revision)
         if row["status"] in ("pass", "na") and ((key == "G06" and changed_files) or outdated_publication):

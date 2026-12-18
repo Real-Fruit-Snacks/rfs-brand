@@ -17,7 +17,7 @@ def observatory(light):
     """A consistent tilt, alternating lit and shadowed halves and three satellites."""
     ink = "#184363" if light else "#C6E9FF"
     back, front = [], []
-    for i, (radius, height, angle) in enumerate([(265, 74, 23), (376, 100, 221), (425, 130, 321)]):
+    for i, (radius, height, angle) in enumerate([(265, 74, 23), (376, 100, 314), (425, 130, 240)]):
         for side, layer in enumerate((back, front)):
             arc = f"M{-radius} 0A{radius} {height} 0 0 {1 - side} {radius} 0"
             layer.append(f'<path d="{arc}" stroke="{ink}" stroke-width="{2+i*.35}" '
@@ -107,7 +107,11 @@ def landscape(light, treatment=None):
             left = x + rng.randrange(-100, 100)
             put(f'<path d="M{left} {y+rng.randrange(-15,16)}l{rng.randrange(65,span)} -2-100 {rng.randrange(3,8)}Z" opacity=".24"/>')
     put('</g><g class="birds" fill="#132B43"' + (' opacity="0"' if treatment == "orbit" else "") + '>')
-    for x,y,z in [(1170,193,1.2),(1216,170,.8),(1145,154,.6),(1250,200,.65),(1105,220,.55)]:
+    birds = [(1170,193,1.2),(1216,170,.8),(1145,154,.6),(1250,200,.65),(1105,220,.55)]
+    if treatment == "flow":
+        # The route shifts the sun to the right. Keep the flock above the disc.
+        birds = [(1030,120,.8),(1071,138,.55),(1000,100,.47)]
+    for x,y,z in birds:
         put(f'<path transform="translate({x} {y}) scale({z})" d="M-20-8Q-10-8 0 0Q9-12 25-12Q9-8 1 5Q-7-4-20-8Z"/>')
     put('</g>')
     put('<rect y="500" width="1600" height="300" fill="url(#lake)"/>')

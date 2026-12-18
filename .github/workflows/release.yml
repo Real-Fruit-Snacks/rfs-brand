@@ -1,10 +1,10 @@
-# Push a tag (vX.Y.Z) to publish a release of the Cyclorama Dawn brand kit.
+# The maintainer publishes the prepared release and its tag. CI verifies the downloads.
 name: release
 on:
   push:
     tags: ["v*.*.*"]
 permissions:
-  contents: write
+  contents: read
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -17,11 +17,10 @@ jobs:
         run: |
           v="${GITHUB_REF_NAME#v}"
           grep -q "^## ${v} " CHANGELOG.md || { echo "CHANGELOG.md has no '## ${v} ' section"; exit 1; }
-          awk -v v="$v" '$0 ~ "^## "v" " {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
       - name: Check committed SVGs match the generators
         run: |
           pip install fonttools brotli resvg-py pillow
-          python tools/test_overhaul.py
+          python -m unittest discover -s tools -p 'test_*.py'
           python tools/check-manual.py
           python tools/make-marks.py
           python tools/make-icons.py
@@ -35,7 +34,6 @@ jobs:
       - name: Build the kit
         run: |
           git archive --format=zip --prefix="rfs-brand-${GITHUB_REF_NAME}/" -o rfs-brand.zip "$GITHUB_REF_NAME"
-          cp brand/tokens/rfs.css brand/tokens/rfs-components.css brand/tokens/rfs-motion.js brand/tokens/rfs.tokens.json brand/tokens/rfs.dtcg.json brand/tokens/rfs-tailwind.css brand/tokens/rfs-tokens.ts brand/icons/rfs-icons.svg brand/BRAND-RULES.md .
           unzip -tq rfs-brand.zip
           unzip -p rfs-brand.zip "rfs-brand-${GITHUB_REF_NAME}/docs/index.html" | cmp - docs/index.html
           unzip -q rfs-brand.zip -d "$RUNNER_TEMP/kit"
@@ -43,17 +41,9 @@ jobs:
           diff -r templates/repo/.github "$kit/templates/repo/.github"
           test ! -e "$kit/.github"
           python tools/verify-brand.py --repo "$kit"
-      - name: Publish
+      - name: Compare all published downloads with the tagged kit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Publishing directly as the maintainer also creates a tag. Verify that
-          # release without replacing its files or changing its author.
-          files=(rfs-brand.zip docs/assets/rfs-{developer,artwork,icons}.zip rfs.css rfs-components.css rfs-motion.js rfs.tokens.json rfs.dtcg.json rfs-tailwind.css rfs-tokens.ts rfs-icons.svg BRAND-RULES.md)
-          if gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' > uploaded.txt; then
-            for file in "${files[@]}"; do
-              grep -Fxq "${file##*/}" uploaded.txt || { echo "Missing release asset $file"; exit 1; }
-            done
-          else
-            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md "${files[@]}"
-          fi
+          gh release download "$GITHUB_REF_NAME" --dir "$RUNNER_TEMP/published"
+          python tools/check-release.py rfs-brand.zip "$RUNNER_TEMP/published"

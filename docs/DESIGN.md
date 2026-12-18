@@ -1,6 +1,6 @@
 ---
 name: Real-Fruit-Snacks — Cyclorama Dawn
-version: "3.1.2"
+version: "3.2.0"
 description: Brand-wide Cyclorama Dawn design system (Steel & Beacon Orange) with LX 263 Beacon Horizon dark default and LX 512 Alabaster Day light opt-in.
 world: "stagecraft-theater-lighting-cyclorama-dawn"
 default_theme: dark
@@ -65,11 +65,22 @@ typography:
     fontWeight: 700
     lineHeight: 1.0
     letterSpacing: "0.055em"
+  title:
+    fontFamily: '"Big Shoulders Stencil", "Arial Narrow", sans-serif'
+    fontSize: "1.65rem"
+    fontWeight: 700
+    lineHeight: 1.05
+    letterSpacing: "0.055em"
   body:
     fontFamily: '"Albert Sans", system-ui, -apple-system, sans-serif'
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.55
+  small:
+    fontFamily: '"Albert Sans", system-ui, -apple-system, sans-serif'
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.5
   label:
     fontFamily: '"Albert Sans", system-ui, -apple-system, sans-serif'
     fontSize: "0.78rem"
@@ -92,7 +103,7 @@ space:
   scale: [4, 8, 12, 16, 24, 32, 48, 64, 96]
 motion:
   ease: "cubic-bezier(0.16, 1, 0.3, 1)"
-  ease-detent: "linear(0, 0.35 12%, 0.78 28%, 1.015 48%, 1.035 58%, 1.01 76%, 1)"
+  ease-detent: "linear(0, 0.21 8%, 0.64 19%, 0.94 31%, 1.035 44%, 1.02 58%, 0.996 74%, 1)"
   ease-in-out: "cubic-bezier(0.65, 0, 0.35, 1)"
   ease-exit: "cubic-bezier(0.7, 0, 0.84, 0)"
   dur-fast: "150ms"
@@ -113,7 +124,7 @@ breakpoints:
   lg: "72em"
 ---
 
-# Design System: Real-Fruit-Snacks — Cyclorama Dawn (v3.1.2)
+# Design System: Real-Fruit-Snacks — Cyclorama Dawn (v3.2.0)
 
 Authoritative `DESIGN.md` aligned with [`BRAND.md`](../BRAND.md), [`brand/BRAND-RULES.md`](../brand/BRAND-RULES.md), and [`skills/rfs-brand/SKILL.md`](../skills/rfs-brand/SKILL.md).
 

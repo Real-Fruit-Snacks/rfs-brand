@@ -1,6 +1,6 @@
 {
   "$schema": "https://tr.designtokens.org/format/",
-  "$description": "Real-Fruit-Snacks \u2014 Cyclorama Dawn (Steel & Beacon Orange, v3.1.2) \u2014 W3C Design Tokens Community Group (DTCG) export.",
+  "$description": "Real-Fruit-Snacks \u2014 Cyclorama Dawn (Steel & Beacon Orange, v3.2.0) \u2014 W3C Design Tokens Community Group (DTCG) export.",
   "color": {
     "$type": "color",
     "dark": {
@@ -279,6 +279,33 @@
           "$description": "Series 6 \u2014 Stage Slate (maps to --rfs-mute)."
         }
       }
+    }
+  },
+  "lighting": {
+    "$type": "string",
+    "lx-001": {
+      "$value": "linear-gradient(125deg in oklab, #06070A 0%, #090B10 55%, #131922 100%)",
+      "$description": "Blackout"
+    },
+    "lx-127": {
+      "$value": "linear-gradient(125deg in oklab, #070A0E 0%, #133954 52%, #1F547A 100%)",
+      "$description": "Glacial Steel"
+    },
+    "lx-263": {
+      "$value": "linear-gradient(125deg in oklab, #07090D 0%, #1E5078 46%, #F06E2B 100%)",
+      "$description": "Beacon Horizon"
+    },
+    "lx-389": {
+      "$value": "linear-gradient(125deg in oklab, #0B0707 0%, #7A2A0A 54%, #CC5016 100%)",
+      "$description": "Maritime Flame"
+    },
+    "lx-455": {
+      "$value": "linear-gradient(125deg in oklab, #FDF8F5 0%, #F0E6DE 52%, #DCE5ED 100%)",
+      "$description": "Warm Frost"
+    },
+    "lx-512": {
+      "$value": "linear-gradient(125deg in oklab, #F5F7F9 0%, #F0F4F8 52%, #FDF5F0 100%)",
+      "$description": "Alabaster Day"
     }
   },
   "fontFamily": {

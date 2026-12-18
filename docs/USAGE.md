@@ -63,7 +63,7 @@ Export CSV saves all 222 checks. Grades use the unrounded ratio. For the translu
 
 Select Dark or Light to preview a chart without changing the rest of the manual. Grayscale lets you check the markers and labels. Chart SVG exports the current plot at 1,000 pixels wide, including the selected theme and grayscale setting. Data CSV always includes the full week. The series swatches copy the original CSS references and theme colors, even during a grayscale check.
 
-[Lighting cues](index.html#cyclorama) previews six backgrounds. Select a cue below the preview or use the arrow keys to move between cues. **Cover** shows the cue with the RFS landscape and title. **Gradient** shows the background alone. Changing a cue keeps the rest of the manual in its current theme.
+[Lighting cues](index.html#cyclorama) previews six backgrounds. Select a cue below the preview or use the arrow keys to move between cues. **Cover** shows the cue with the RFS landscape and title. **Gradient** shows the background alone. Changing a cue keeps the rest of the manual in its current theme. The JSON and TypeScript entries pair each stop with its position in percent, the angle in degrees and the interpolation space. Use `var(--rfs-lx-263)` for Beacon Horizon in CSS.
 
 Select a stop to copy its hex value or **Copy CSS** for the selected `background-image` declaration. **All cues · CSS** downloads six classes in `rfs-lighting-cues.css`. Load the stylesheet and use a class such as `rfs-lx-263` on a cover or header. Both exports contain only gradients. All six use a 125° angle and Oklab interpolation. The middle stop position is shown with each cue.
 
@@ -85,7 +85,7 @@ In **Tap target**, select a 16, 20, 24, or 32 px sample to see how it fits insid
 
 In the [icon browser](index.html#icon-browser), search by name or tag and filter by category. Select a tile or use the arrow keys to play its motion at actual size and at 4×. **Play motion** repeats it. **Play page** runs the visible icons in sequence. **0.25×** slows both previews and updates the duration shown below the icon.
 
-**Copy SVG** and **Save SVG** give you the same static drawing at the selected size and color in the current theme. **Copy HTML** uses the kit’s theme-aware classes. Choose **Sprite** to reference the sprite file or **Motion button** for a working button with inline paths. Horizon includes its gradient inline. Set the button’s accessible label to describe its action when you use it in a product.
+**Copy SVG** and **Save SVG** give you the same static drawing at the selected size and color in the current theme. **Copy HTML** uses the kit’s theme-aware classes. Choose **Sprite** to reference `assets/rfs-icons.svg` in the starter or **Motion button** for a working button with inline paths. Horizon includes its gradient inline. Set the button’s accessible label to describe its action when you use it in a product.
 
 Open the [motion sheet](assets/icon-motion.html) to try all 60 icons. For an offline copy, extract the [icon kit](assets/rfs-icons.zip) and open `icon-motion.html` in the extracted folder. **Play all** runs each row in order. Try the lock twice, the faders three times, or the settings gear six times to see a complete cycle.
 
@@ -93,11 +93,13 @@ Use the SVG files in `icons/` for still artwork. For interactive controls, load 
 
 Edit the drawings in `tools/make-icons.py` and the timing in `brand/tokens/rfs-motion.js`. Run `python tools/make-icons.py`, then `python tools/make-tokens.py` to rebuild the manual and kit. Run `python tools/verify-brand.py` to compare the generated files.
 
-[Controls & radios](index.html#controls) lets you try seven types of control. **Copy HTML** includes the selected style, value and disabled state. Extract the [controls kit](assets/rfs-controls.zip) beside your page, load `rfs.css`, `rfs-components.css` and `rfs-fonts.css` in order, then load `rfs-motion.js` with `defer`. Serve the directory locally so the SVG sprite can load.
+[Controls & radios](index.html#controls) lets you try seven types of control. **Copy HTML** includes the selected style, value and disabled state. Use the developer starter or extract the [controls kit](assets/rfs-controls.zip) into `assets/` beside your HTML. For standalone icons, put the sprite in the same folder. From `assets/`, load `rfs.css`, `rfs-components.css` and `rfs-fonts.css` in order, then load `rfs-motion.js` with `defer`. Serve the directory locally so the SVG sprite can load.
 
 The examples export the controls. Your app supplies the preview content and handles actions such as filtering results on `change`, confirming a download on `rfs:armed-confirm`, or reading a dialog’s return value on `close`. The removal example hides only the temporary sample.
 
-[Progress indicators](index.html#loaders) compares the same export on three native progress elements and a 20-cell ladder. Run the demo, pause it or move the slider. Choose **Unknown** to omit the numeric value. Select an indicator to copy the corresponding HTML.
+[Progress indicators](index.html#loaders) compares the same export on three native progress elements and a 20-cell ladder. Run the demo, pause it or move the slider. Choose **Unknown** to omit the numeric value. Select an indicator to copy the corresponding HTML. For a slider, put `data-rfs-live-scrub="true"` on the parent so fills stay in sync. With reduced motion, choose a percentage manually or use the static working state.
+
+For a native `<progress>` element, set `max` to the total count. For example, `value="100" max="200"` and `value="0.5"` both show half complete. The default maximum is 1. Omit `value` to show an unknown total.
 
 [App shell](index.html#app-primitives) demonstrates a fixed header and scrollable file list. Switch to the 375 px preview or expose the touch targets. The links download real artwork. The example in the manual is contained inside a panel. Apply the copied shell to the body of a full page.
 
@@ -119,13 +121,19 @@ The examples export the controls. Your app supplies the preview content and hand
 
 [Downloads & setup](index.html#setup) includes the [local developer kit](assets/rfs-developer.zip). [Preview Theme check](starter.html) in dark or light mode and choose **Check files** to test the two Afterglow stills, the stylesheets and the icon sprite. To run the same example locally, extract the kit, open a terminal in the folder containing `index.html`, run `python -m http.server 8264 --bind 127.0.0.1` and visit http://127.0.0.1:8264/. Replace the sample title, then extract the [favicon generator](index.html#favicons) ZIP beside `index.html` to replace the example artwork and manifest. For an existing page, switch to **Existing site** and use the supplied head snippet. Published release commands are separate.
 
-[Syntax & Mermaid](index.html#syntax) lets you compare code, a diff or the diagram in either theme. Copy the Mermaid source including its theme settings. The manual uses a local diagram and ships no Mermaid runtime.
+[Syntax & Mermaid](index.html#syntax) lets you compare code, a diff or the diagram in either theme. Copy the Mermaid source including its theme settings. The source uses the same direction as the preview, left to right on wide screens and top to bottom in narrow layouts. The manual uses a local diagram and ships no Mermaid runtime.
 
 [Terminal & NO_COLOR](index.html#terminal) shows success, runtime and usage transcripts with or without color. Copy the plain output or expand the TOML example for a cover panel. The four native examples show color constants.
 
 [Templates & audit](index.html#standards) has a temporary checklist and an editable verifier command. Extract the developer kit beside the target repository. Run `python skills/rfs-brand/scripts/verify-brand.py --repo ../my-tool` from the extracted kit after replacing my-tool with the target folder. Add `--json` to capture a machine-readable result.
 
 ## Favicons
+
+To rebuild icons offline, extract the [developer kit](assets/rfs-developer.zip). From its root, use the sample `icon.svg` or your own product drawing. With Python 3.11+, Pillow and resvg-py installed, run the following command. It writes nine web files to `build/web/` and the desktop icon to `build/app.ico`.
+
+```sh
+python skills/rfs-brand/scripts/make-app-icon.py --svg icon.svg --out build/web --favicon-pngs --desktop-ico build/app.ico
+```
 
 Use the [favicon generator](index.html#favicons) for a product. Start from a product drawing, choose a library symbol or open a transparent PNG, enter the app name, and check the 16 px preview. The browser builds the download locally. Keep each product’s own silhouette so its tab is recognizable alongside the other apps.
 
@@ -144,6 +152,10 @@ Edit [the profile SVG](../brand/social/rfs-avatar-dark.svg) to change the portra
 Run `python tools/make-product-examples.py` after editing `#product-symbols` in `docs/index.html` or its `data-dark` and `data-light` palettes. It runs the existing `tools/make-app-icon.py` for each example in both themes and writes only to `docs/assets/identity/products/`.
 
 Edit `tools/make-afterglow.py` to change the lake, sun and ridges. Run it to build both 1600 × 800 stills and the ambient SVGs. Run `python tools/make-org-art.py` to compose the centered landscapes, banners, social cards and the two cover drawings from that same geometry. The lighting previews and fader use the same Afterglow stills. The plain Gradient view isolates the CSS stops.
+
+For local cover generation, extract the full release or use this checkout. The artwork ZIP supplies images and TOML files. With Python 3.11+, fonttools, brotli and resvg-py installed, run `python tools/make-cover.py docs/assets/sample-flow.toml --out build/sample-flow` in the folder containing `tools/` to produce six files.
+
+Flow, Terminal, Orbit and Contour have dedicated 1280 × 640 social cards with larger text. In [Flow](assets/sample-flow.toml), set `social` on an input, tool or output to shorten its label on the card. In [Terminal](assets/sample-terminal.toml), place a real command and its first relevant output line together. The README can show a longer excerpt. Select **Show guides** to see the title column for the chosen format. Check both themes at 400 px and phone width before publishing.
 
 Keep [handbook.svg](assets/handbook.svg) beside [cover.toml](assets/cover.toml) and run `python tools/make-cover.py docs/assets/cover.toml` to rebuild the manual’s README and social preview. For the lake without the handbook, set `file = "cover-art.svg"` and `file_light = "cover-art-light.svg"` in `[panel]`. Both landscapes are in the [artwork ZIP](assets/rfs-artwork.zip).
 
@@ -164,6 +176,21 @@ python tools/check-manual.py
 python tools/verify-brand.py
 python tools/verify-brand.py --repo ../<target-repo> --json
 ```
+
+## Matching a release to the manual
+
+The manual lists its own version and kit date. The latest GitHub release can be older. Compare files from the same revision. A release keeps its original downloads when the manual changes.
+
+For a release, finish the checks above, review the working tree and commit the version and changelog. Run these commands from that clean checkout. Use the new version in place of `v3.2.0`.
+
+```sh
+git archive --format=zip --prefix=rfs-brand-v3.2.0/ -o ../rfs-brand-v3.2.0.zip HEAD
+python tools/check-release.py --prepare ../rfs-brand-v3.2.0.zip ../downloads-v3.2.0
+```
+
+The second command creates a new folder with the full kit and 12 individual downloads. It refuses to overwrite an existing folder. The maintainer publishes those files together on GitHub, targeting the reviewed commit. Publishing creates the tag. Pushing a tag alone only runs verification.
+
+To check an existing release, build the archive from its tag in place of `HEAD`. Download the 13 release assets to a separate, empty folder. Pass that folder as the second argument and omit `--prepare`. The check compares the full archive entry by entry and each individual download byte for byte. It also reads the developer, artwork and icon ZIPs to check their integrity.
 
 ## Repository overhaul
 
@@ -187,7 +214,7 @@ python skills/rfs-brand/scripts/overhaul.py --repo ../screen-mark --check
 | `publish` | Local work plus GitHub author, repository settings, Pages and live verification |
 | `release` | Publishing plus packaging, upgrades, update manifests and public downloads |
 
-Choose `--scope publish` or `--scope release` for the corresponding approved work. Scope persists. Use `--record ID pass "evidence"` once per observation, `na` for an absent surface, `blocked` for missing access or untested behavior, or `open` for a regression. Several records can share a command. Save supporting material locally using synthetic data.
+Choose `--scope publish` or `--scope release` for the corresponding approved work. Scope persists. Extending it reopens A01 and any completed publishing or final checks. In the browser, checks sync across tabs for the same folder. A01 and groups H, I and J are separate for each scope. Older checklists keep their shared progress and require a fresh scope decision. **Save progress** exports only the current scope as Markdown. Use `--record ID pass "evidence"` once per observation, `na` for an absent surface, `blocked` for missing access or untested behavior, or `open` for a regression. Several records can share a command. Save supporting material locally using synthetic data.
 
 The runner keeps `rfs-overhaul/state.json`, an editable `inventory.md` for evidence and generated reports under the checkout's Git directory, outside the files you commit. Open `review.md` for progress and `public-files.md` for the full Git index, identical files, staged removals and untracked candidates. Filename flags suggest where to look first. Record decisions and exceptions in `inventory.md`. Review Pages and distribution files separately. The runner never removes files or changes the index.
 

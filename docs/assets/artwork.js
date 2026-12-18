@@ -5,11 +5,7 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const extension = file => file.split(".").pop().toUpperCase();
   function artURL(name) {
-    let version = "alpine-2";
-    if (name.startsWith("identity/rfs-sunrise-small-")) version = "sunrise-2";
-    if (name.startsWith("rfs-avatar-")) version = "portrait-1";
-    if (/^(cover[.-]|social-)/.test(name)) version = "handbook-1";
-    return "assets/" + name + "?v=" + version;
+    return "assets/" + name + "?v=3.2.0";
   }
   let playing = false;
   let revision = 0;
@@ -114,8 +110,8 @@
   const cover = get("cover-stage").querySelector("img");
   const purposes = {
     cover: "Choose one object that shows what your project does. Here, a clothbound book stands for the brand manual.",
-    "sample-flow": "Use Flow for a conversion. Show the input, the operation and the files it produces.",
-    "sample-terminal": "Use Terminal for a command-line tool. Show a real command and its result.",
+    "sample-flow": "Flow shows the input, action and output. The social card keeps the route on one line.",
+    "sample-terminal": "Terminal shows a real command and a selection of its output. The social card keeps the first result.",
     "sample-orbit": "Use Orbit for related tools or services. The paths pass behind the sun and above the valley.",
     "sample-contour": "Use Contour for maps, data and visual tools. The lines follow the slope of each ridge.",
   };
@@ -140,11 +136,21 @@
     const filename = base + "-" + theme + "." + (format === "social" ? "png" : format);
     const src = artURL(filename);
     cover.alt = kind === "cover"
-      ? "RFS brand manual with an orange pencil above the Afterglow lake, " + theme + " theme"
+      ? "Clothbound RFS manual with an orange pencil above the Afterglow lake, " + theme + " theme"
       : "RFS brand " + kind.slice(7) + " cover, " + theme + " theme";
     cover.height = format === "social" ? 640 : 560;
     cover.width = format === "social" ? 1280 : 1200;
-    get("cover-stage").toggleAttribute("data-social", format === "social");
+    const social = format === "social";
+    const landscape = social && kind !== "cover";
+    const caption = landscape && (kind === "sample-flow" || kind === "sample-terminal");
+    const stage = get("cover-stage");
+    stage.toggleAttribute("data-social", social);
+    stage.toggleAttribute("data-wide-title", landscape);
+    stage.toggleAttribute("data-caption", caption);
+    const start = landscape ? 64 : social ? 112 : 72;
+    get("cover-column").textContent = (landscape ? 630 : 480) + " px";
+    get("cover-margin").textContent = "Start " + start + " px from the left edge." +
+      (caption ? " Leave the lower band for the example." : " Keep the artwork clear of the title.");
     get("cover-purpose").textContent = purposes[kind];
     cover.src = src;
     get("cover-save").href = src;
