@@ -338,6 +338,7 @@
   mask-image: linear-gradient(0deg in oklab, black 75%, transparent);
 }
 [data-layout="profile"] .example-page { display: flex; flex-direction: column-reverse; }
+[data-layout="profile"] .example-brand img { border-radius: 50%; }
 [data-layout="profile"] .example-landscape { margin: 0; mask-image: none; background-position: 50% 32%; }
 [data-layout="profile"] .example-brand {
   min-height: 24cqi;

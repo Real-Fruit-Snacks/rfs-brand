@@ -7,8 +7,15 @@
   const artwork = find("#proof-image");
   const notes = chapter.querySelectorAll("#logo-usage [data-variant]");
 
-  // Preview, placement and exports share the same six Sunrise drawings.
+  // The account picture stays the same on either surface.
   function files(variant, surface) {
+    if (variant === "profile") {
+      return {
+        aspect: 1,
+        svg: "assets/rfs-avatar-dark.svg?v=portrait-1",
+        png: "assets/rfs-avatar-dark-512.png?v=portrait-1",
+      };
+    }
     const name = "rfs-sunrise-" + variant + "-" + surface;
     const dimensions = {
       horizontal: [400, 64, 800, 128],
@@ -33,19 +40,19 @@
   const art = find("#placement-art");
   const slider = find("#logo-width");
   const exact = find("#width-value");
-  const sizes = { header: 320, cover: 240, profile: 64 };
+  const sizes = { header: 320, cover: 240, profile: 192 };
   const layout = () => placement.querySelector('input[name="placement"]:checked').value;
   const area = find(".measure-area");
   const pageWidths = { header: 800, cover: 800, profile: 1024 };
-  const clearance = (isTile, width, height) => Math.ceil(isTile ? width * 14 / 64 : height / 4);
+  const clearance = (aspect, width) => Math.ceil(aspect === 1 ? width * 14 / 64 : width / aspect / 4);
 
   // Reserve room for the widest drawing, including its clear space. Keep the
   // same scale at every slider position, even when we switch to the tile.
   const maxWidth = Number(slider.max);
   const fullWidths = {};
-  for (const [context, variant] of Object.entries({ header: "horizontal", cover: "stacked", profile: "tile" })) {
-    const height = maxWidth / files(variant, "dark").aspect;
-    fullWidths[context] = maxWidth + 2 * clearance(variant === "tile", maxWidth, height);
+  for (const [context, variant] of Object.entries({ header: "horizontal", cover: "stacked", profile: "profile" })) {
+    const { aspect } = files(variant, "dark");
+    fullWidths[context] = maxWidth + 2 * clearance(aspect, maxWidth);
   }
   function fitDrawing() {
     const available = area.clientWidth - 8;
@@ -59,14 +66,14 @@
   function drawPlacement() {
     const context = layout();
     const width = sizes[context];
-    const useTile = context === "profile" || width < 160;
-    const variant = useTile ? "tile" : context === "header" ? "horizontal" : "stacked";
-    const name = { tile: "Tile", horizontal: "Horizontal", stacked: "Stacked" }[variant];
+    const profile = context === "profile";
+    const variant = profile ? "profile" : width < 160 ? "tile" : context === "header" ? "horizontal" : "stacked";
+    const name = { tile: "Tile", horizontal: "Horizontal", stacked: "Stacked", profile: "Profile" }[variant];
     const surface = selected("surface").value;
     const file = files(variant, surface);
     const height = width / file.aspect;
     // Round the clearance outwards. The artwork itself keeps the SVG's exact ratio.
-    const gap = clearance(useTile, width, height);
+    const gap = clearance(file.aspect, width);
     const artworkSize = width + " × " + Math.round(height * 10) / 10 + " px";
     const bounds = (width + 2 * gap) + " × " + (Math.ceil(height) + 2 * gap) + " px";
 
@@ -80,31 +87,34 @@
     views.querySelectorAll(".placement-image").forEach(img => {
       if (img.getAttribute("src") !== file.svg) img.src = file.svg;
     });
-    const title = "RFS Sunrise / " + name + " on " + surface;
+    const title = profile ? "RFS Afterglow profile picture" : "RFS Sunrise / " + name + " on " + surface;
     find(".measured-art img").alt = title;
     find("#placement-label").textContent = name;
     find("#placement-size").textContent = artworkSize;
     find("#placement-inset").textContent = gap + " px";
     find("#placement-bounds").textContent = bounds;
-    find("#placement-file").href = file.svg;
-    find("#placement-file").setAttribute("aria-label", "Download " + title + " SVG");
+    const download = find("#placement-file");
+    download.href = profile ? file.png : file.svg;
+    const action = profile ? "Save PNG" : "Source SVG";
+    download.lastChild.textContent = action;
+    download.setAttribute("aria-label", action + " · " + title);
     slider.setAttribute("aria-valuetext", width + " pixels");
-    const guidance = useTile && context !== "profile" ? "compact" : context;
+    const guidance = variant === "tile" ? "compact" : context;
     const [topic, tip] = placementGuidance[guidance];
     find("#placement-context").textContent = topic;
-    find("#placement-tip").textContent = context === "profile"
-      ? "For a " + width + " px profile picture, leave at least " + gap + " px clear on each side."
+    find("#placement-tip").textContent = profile
+      ? "Leave " + gap + " px between the picture and nearby text. Upload the full square and let GitHub crop it."
       : tip;
   }
   const placementGuidance = {
     header: ["Site headers", "Keep text and controls at least a quarter of the logo’s height away from the artwork."],
     cover: ["Covers", "Center the stacked logo. Leave a quarter of its height clear on each side."],
-    profile: ["Profile pictures"],
+    profile: ["GitHub profile"],
     compact: ["Narrow layouts", "The tile replaces the full name below 160 px. Increase the width to bring the name back."],
   };
   function announcePlacement() {
     find("#placement-status").textContent = "[i] " + find("#placement-label").textContent +
-      " logo. Leave " + find("#placement-inset").textContent + " on each side. Total area " +
+      " · " + find("#placement-size").textContent + ". Leave " + find("#placement-inset").textContent + " on each side. Total area " +
       find("#placement-bounds").textContent + ".";
   }
   function setWidth(width) {

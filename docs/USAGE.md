@@ -45,7 +45,7 @@ From a checkout, run `python -m http.server 8263 --bind 127.0.0.1 --directory do
 
 [Chapter 01](index.html#identity) previews the Sunrise mark. Choose a variant and a background to download the SVG or PNG. The [Sunrise ZIP](assets/identity/rfs-sunrise.zip) contains all six variants for both backgrounds in both formats. The preview grid stays out of the exported artwork.
 
-[Lockups & spacing](index.html#lockup) shows the logo in a header, on a cover, or in a profile. Enter a width from 32 to 480 px. The diagram shows the actual size when the full range fits. On smaller screens it displays a fixed scale for the selected layout, so doubling the width doubles the size on screen. The example shows the logo on an 800 px header or cover, or a 1024 px profile. Clear space rounds up to whole pixels. The SVG download contains the source artwork without guides or padding.
+[Lockups & spacing](index.html#lockup) shows the logo in an 800 px header or cover and the Afterglow portrait in a 1024 px profile. Enter a width from 32 to 480 px. The diagram shows the actual size when the full range fits. On smaller screens it keeps a fixed scale for the selected layout, so doubling the width doubles the size on screen. Clear space rounds up to whole pixels. Profile shows the square upload beside its circular crop and offers the 512 px PNG. Header and cover downloads provide the SVG without guides or external spacing.
 
 [App icons & favicons](index.html#app-icons) shows eight example symbols. Switch between dark and light, toggle the 44 × 44 drawing guide, and compare the exported PNGs at 16, 32, and 48 px. Pin the tabs to compare silhouettes without titles. Construction separates the layers. Install shows files and links for the current theme. Open in generator transfers the product and theme to the local exporter.
 
@@ -107,11 +107,13 @@ The examples export the controls. Your app supplies the preview content and hand
 
 [Motion patterns](index.html#patterns) groups 12 examples by use. Select a scene, pause it or drag the playhead. The theme change stays inside the preview. With reduced motion, you can still inspect the graph and copy CSS.
 
-[From a cover to a tab](index.html#afterglow) compares a named social card, the RFS profile picture and the simplified 16 px valley. Change the artwork theme above the examples to see all three in the same light.
+[From a cover to a tab](index.html#afterglow) compares a named social card, the Afterglow profile picture and the letterless 16 px valley.
+
+[GitHub profile picture](index.html#profile-picture) shows the square upload and the circular crop at profile and comment sizes. Download the [512 px PNG](assets/rfs-avatar-dark-512.png) and keep the entire square when uploading it to Real-Fruit-Snacks. Dark and Light switch the preview background. GitHub uses the same picture in both themes.
 
 [Landscape & banners](index.html#assets) previews the still banner, one-time sunrise and Afterglow landscape. Its dark and light controls change the artwork separately from the manual. Afterglow starts still. Select Play to run its 18-second loop.
 
-[Download artwork](index.html#art-downloads) offers both themes for each asset. The landscape SVG has no lettering. The banner SVG spells out Real-Fruit-Snacks beside the valley. Choose the static PNGs for profile headers and link previews. [All artwork](assets/rfs-artwork.zip) includes both themes, Afterglow, cover files and source configurations. Run `python tools/make-art-kit.py` after generating the core artwork to rebuild the four sample sets and the ZIP.
+[Download artwork](index.html#art-downloads) offers dark and light landscapes, banners, social cards and headers. The landscape SVG has no lettering. The banner SVG spells out Real-Fruit-Snacks beside the valley. [All artwork](assets/rfs-artwork.zip) also includes the profile SVG and 256, 512 and 1024 px PNGs, cover files and source configurations.
 
 [Repository covers](index.html#covers) compares Afterglow, Flow, Terminal, Orbit and Contour designs for README, still and social exports. Show guides outlines the title column and the social crop. The cover generator loads make-afterglow.py from the same tools folder for Flow, Terminal, Orbit and Contour. **400 px preview** caps the displayed width and reports the measured size. Downloads keep their original dimensions.
 
@@ -135,7 +137,9 @@ The mark generator also runs `tools/make-favicons.py` to update `brand/web/`, `d
 
 Run `python tools/check-manual.py` after changes to check the outline, numbering, local links, icon files, and ZIP contents. It uses the standard library and works offline.
 
-Edit the Sunrise geometry in `tools/make-identity.py`. Run `python tools/make-marks.py` to build the preview files, logo ZIP, marks, lockups and web icons from the same drawings. Run `python tools/make-avatar.py` before `python tools/make-art-kit.py` to include the updated profile images.
+Edit the Sunrise geometry in `tools/make-identity.py`. Run `python tools/make-marks.py` to build the preview files, logo ZIP, marks, lockups and web icons from the same drawings.
+
+Edit [the profile SVG](../brand/social/rfs-avatar-dark.svg) to change the portrait. Keep its letter paths and bar identical to Sunrise. Run `python tools/make-avatar.py` to regenerate the PNGs, website files and compatibility copies at the older light URLs. Then run `python tools/make-art-kit.py` and `python tools/check-manual.py` to rebuild and verify the download.
 
 Run `python tools/make-product-examples.py` after editing `#product-symbols` in `docs/index.html` or its `data-dark` and `data-light` palettes. It runs the existing `tools/make-app-icon.py` for each example in both themes and writes only to `docs/assets/identity/products/`.
 
