@@ -5,7 +5,8 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const extension = file => file.split(".").pop().toUpperCase();
   function artURL(name) {
-    return "assets/" + name + "?v=3.2.0";
+    const edition = /^(cover|social)-(dark|light)\.(png|svg)$/.test(name) ? "7cf9e40796" : "3.2.0";
+    return "assets/" + name + "?v=" + edition;
   }
   let playing = false;
   let revision = 0;
