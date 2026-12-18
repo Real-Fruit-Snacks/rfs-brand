@@ -2,6 +2,10 @@
 
 The [latest release](https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest) includes the complete kit and individual files for existing projects.
 
+## Unreleased
+
+- The Real-Fruit-Snacks profile picture pairs the Afterglow landscape with the Sunrise lettering. The manual previews the square and circular crops on both backgrounds. The artwork ZIP includes the SVG and 256, 512 and 1024 px PNGs.
+
 ## 3.1.2 (2026-12-13)
 
 - The Open File rook has a single orange bevel below three matching battlements. The manual, favicon generator and downloadable dark and light kits share that drawing.

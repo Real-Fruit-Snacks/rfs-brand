@@ -89,7 +89,8 @@ Three self-hosted variable SIL OFL families (zero external CDN calls):
 Use Sunrise for the organization and its hubs. The Sunrise tile takes the sun and valley from Afterglow. Its orange reflection runs through the center of the segmented baseline under the RFS letters. Keep them together and scale the artwork proportionally.
 
 - **Tile** — `rfs-mark-dark.svg` and `rfs-mark-light.svg` use a 64 × 64 unit canvas with a 14 unit corner radius. Leave 14 units clear on each side.
-- **Square** — Use `rfs-mark-*-square.svg` when the destination supplies the corner shape. Use the inset `brand/social/rfs-avatar-*.png` for circular profile crops.
+- **Square** — Use `rfs-mark-*-square.svg` on home screens that supply their own corner shape.
+- **GitHub profile** — Upload the [512 px Afterglow portrait](brand/social/rfs-avatar-dark-512.png) as a full square. GitHub supplies the circular crop. The landscape sits above the Sunrise letters and full segmented bar. Use the same file on light and dark backgrounds.
 - **Favicon** — At 16–48 px, use `rfs-mark-small-*.svg`. The sun, two ridges and reflection fill a 16 px grid. Omit the initials at this size.
 - **One color** — Use `rfs-mark-mono-white.svg` on dark backgrounds and `rfs-mark-mono-ink.svg` on light ones. Both have transparent backgrounds.
 - **Lockups** — The horizontal drawing measures 400 × 64 units and the stacked drawing measures 300 × 180. Both pair the tile with the outlined Real-Fruit-Snacks name in Big Shoulders Stencil. Leave a quarter of the total height clear on each side. Below 160 px wide, use the tile.
@@ -150,7 +151,7 @@ The [dark](assets/rfs-horizon-dark.svg) and [light](assets/rfs-horizon-light.svg
 
 - **First introductions.** Put Real-Fruit-Snacks in full on banners and social cards. Set the name on the clear side of the image and leave the sun and the reflection unobstructed.
 - **Crops.** Place the sun about three quarters of the way across wide banners. Center it on narrow covers. Keep the sun circular and its reflection directly below. On phones, place the view beneath the text.
-- **Small sizes.** Use the Sunrise tile for profiles. Use its simplified valley in organization tabs. Each app still gets its own symbol.
+- **Small sizes.** Use the [Afterglow profile picture](docs/index.html#profile-picture) for the Real-Fruit-Snacks account. Keep the Sunrise tile on RFS sites and the letterless valley in their browser tabs. Each app gets its own symbol.
 - **Interfaces.** Save the full scene for lead images. Use steel for structure and orange for the main action. Leave reading areas, tables and form controls on plain surfaces.
 - **Motion.** Start with a still. For the optional ambient view, move the sunlight, birds and ripples while the ridges stay fixed.
 
@@ -166,7 +167,7 @@ Every animated SVG starts with a complete still frame. Apply animation only insi
 
 | Need | File | Generator |
 |---|---|---|
-| GitHub profile avatar (`1024×1024` circular-safe, static) | `brand/social/rfs-avatar-dark-1024.png` (and 512, 256, SVG) | `tools/make-avatar.py` |
+| GitHub profile picture (static, one image for both themes) | [Afterglow SVG](brand/social/rfs-avatar-dark.svg) and 256, 512 and 1024 px PNGs in `brand/social/` | `tools/make-avatar.py` |
 | Favicons & PWA web icons (org hubs, static) | `brand/web/*` (`icon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192/512/maskable-512.png`, `manifest.webmanifest`, `head.html`) | `tools/make-marks.py` |
 | Standalone app icons & favicons (`[dwg] rfs-06`) | `<repo>/docs/{icon.svg,favicon.ico,apple-touch-icon.png,icon-192/512/maskable-512.png}`, desktop `app.ico` | `tools/make-app-icon.py` |
 | Brand marks & lockups (static) | `brand/mark/*`, `brand/lockup/*`, `assets/rfs-mark-*.svg` | `tools/make-marks.py` |

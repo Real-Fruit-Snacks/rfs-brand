@@ -7,6 +7,7 @@
   function artURL(name) {
     let version = "alpine-2";
     if (name.startsWith("identity/rfs-sunrise-small-")) version = "sunrise-2";
+    if (name.startsWith("rfs-avatar-")) version = "portrait-1";
     if (/^(cover[.-]|social-)/.test(name)) version = "handbook-1";
     return "assets/" + name + "?v=" + version;
   }
@@ -52,19 +53,30 @@
   get("banner-replay").addEventListener("click", banners);
 
   const select = get("art-file");
-  const artwork = get("file-stage").querySelector("img");
+  const stage = get("file-stage");
+  const artwork = get("file-preview");
+  const portrait = get("profile-option");
+  function updateFileSize() {
+    get("art-size").textContent = artwork.naturalWidth + " × " + artwork.naturalHeight + " px · " + extension(select.value);
+  }
   const captions = [
     "This crop centers the sun above the reflection. Keep text clear of both.",
     "Use this banner at the top of an organization README.",
     "The sunrise plays once. Use the still banner for a static preview.",
     "Use the full frame for links to the organization.",
     "The wide header fits a three-to-one crop.",
-    "Use this Sunrise avatar for RFS profiles. The inset keeps the artwork inside a circular crop.",
+    "Upload the square PNG to GitHub without zooming in. The circular crop keeps the sun, RFS letters and full bar in view.",
     "Afterglow at 1600 × 800 px. Keep the reflection centered when cropping.",
     "Afterglow loops every 18 seconds. Play the animation in Landscape & banners.",
   ];
   function downloads() {
-    const file = select.value.replace("THEME", selected("download-theme"));
+    const theme = selected("download-theme");
+    const file = select.value.replace("THEME", theme);
+    const profile = portrait.selected;
+    get("profile-samples").hidden = get("profile-svg").hidden = !profile;
+    get("file-theme-label").textContent = profile ? "Preview background" : "Artwork theme";
+    if (profile) stage.dataset.profile = theme;
+    else delete stage.dataset.profile;
     const fallback = file.replace(/^(afterglow-\w+)\.svg$/, "$1-static.png");
     const src = reduced.matches ? fallback.replace("-animated", "") : fallback;
     const link = get("art-save");
@@ -72,15 +84,32 @@
     link.lastChild.textContent = " Download " + extension(file);
     get("art-name").textContent = file;
     get("where-cap").textContent = captions[select.selectedIndex];
-    get("art-size").textContent = "[i] Loading";
     artwork.alt = select.selectedOptions[0].textContent;
-    artwork.src = artURL(src);
+    if (artwork.getAttribute("src") !== artURL(src)) {
+      get("art-size").textContent = "[i] Loading";
+      artwork.src = artURL(src);
+    } else if (artwork.complete && artwork.naturalWidth) {
+      // A still and an animated download can share a single preview image.
+      updateFileSize();
+    }
   }
-  artwork.onload = () => {
-    get("art-size").textContent = artwork.naturalWidth + " × " + artwork.naturalHeight + " px · " + extension(select.value);
-  };
+  artwork.onload = updateFileSize;
   artwork.onerror = () => { get("art-size").textContent = "[x] Preview unavailable"; };
-  get("art-downloads").addEventListener("change", downloads);
+  get("art-downloads").addEventListener("change", event => {
+    if (event.target.name !== "profile-crop") downloads();
+  });
+  // Reopening a search result for the current fragment skips hashchange.
+  function openPortrait() {
+    if (location.hash === "#profile-picture") {
+      portrait.selected = true;
+      downloads();
+    }
+  }
+  window.addEventListener("hashchange", openPortrait);
+  document.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.target.closest('a[href="#profile-picture"]')) openPortrait();
+  });
 
   const cover = get("cover-stage").querySelector("img");
   const purposes = {
@@ -137,6 +166,7 @@
   new ResizeObserver(size).observe(cover);
   reduced.addEventListener("change", () => { playing = false; banners(); downloads(); });
   banners();
+  if (location.hash === "#profile-picture") portrait.selected = true;
   downloads();
   covers();
 })();

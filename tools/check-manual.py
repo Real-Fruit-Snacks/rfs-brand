@@ -9,6 +9,7 @@ import runpy
 import struct
 import sys
 from urllib.parse import urlsplit
+from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -169,11 +170,45 @@ def check_identity():
             preview = folder / f"rfs-sunrise-{layout}-{theme}.svg"
             if (ASSETS / f"{filename}.svg").read_bytes() != preview.read_bytes():
                 raise ValueError(f"Outdated logo URL {filename}")
-        avatar = f"rfs-avatar-{theme}-512.png"
-        if (ASSETS / avatar).read_bytes() != (ROOT / "brand" / "social" / avatar).read_bytes():
-            raise ValueError(f"Outdated profile image {avatar}")
+    check_avatar()
     check_favicons(folder)
     print("[ok] Sunrise preview, 24 logo files, public URLs and profile images")
+
+
+def check_avatar():
+    """One static portrait uses the actual Sunrise outlines inside the circular crop."""
+    social = ROOT / "brand" / "social"
+    source = (social / "rfs-avatar-dark.svg").read_bytes()
+    svg = ET.fromstring(source)
+    if svg.get("viewBox") != "0 0 1024 1024" or any(
+        node.tag.rsplit("}", 1)[-1] in {"image", "text", "animate", "animateTransform", "style", "script"}
+        for node in svg.iter()
+    ):
+        raise ValueError("The profile needs a static 1024-unit vector drawing")
+    signature = svg.find("./*[@id='sunrise-letters']")
+    if signature is None or signature.get("transform") != "translate(64 42) scale(14)":
+        raise ValueError("Check letter placement and the bar inside the profile circle")
+    tile = ET.parse(ROOT / "brand/mark/rfs-mark-dark-square.svg").getroot()
+
+    def outlines(elements):
+        return [(node.tag, node.attrib) for part in elements for node in part.iter()]
+
+    # The final three parts of Sunrise are the letter group and the two bar fills.
+    if outlines(signature) != outlines(tile[-3:]):
+        raise ValueError("The profile lettering or bar differs from Sunrise")
+    for path in (ASSETS / "rfs-avatar-dark.svg", social / "rfs-avatar-light.svg"):
+        if path.read_bytes() != source:
+            raise ValueError(f"Outdated profile SVG {path}")
+    for size in (256, 512, 1024):
+        name = f"rfs-avatar-dark-{size}.png"
+        png = (social / name).read_bytes()
+        if png[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", png[16:24]) != (size, size):
+            raise ValueError(f"Wrong profile dimensions in {name}")
+    upload = (social / "rfs-avatar-dark-512.png").read_bytes()
+    for path in (ASSETS / "rfs-avatar-dark-512.png", ASSETS / "rfs-avatar-light-512.png",
+                 social / "rfs-avatar-light-512.png"):
+        if path.read_bytes() != upload:
+            raise ValueError(f"Outdated profile image {path}")
 
 
 def check_favicons(folder):
@@ -283,6 +318,10 @@ def check_bundles():
                     raise ValueError(f"Local instructions in {path.name} / {entry}")
             if path.parent != ASSETS:
                 continue
+            if path.name == "rfs-artwork.zip":
+                kit.getinfo("rfs-avatar-dark.svg")
+                for size in (256, 512, 1024):
+                    kit.getinfo(f"rfs-avatar-dark-{size}.png")
             if path.name == "rfs-developer.zip":
                 example = "templates/repo/AGENTS.example.md"
                 if kit.read(example) != (ROOT / example).read_bytes():
@@ -319,6 +358,8 @@ def check_bundles():
                     src = DOCS / name
                 elif path.name == "rfs-favicons.zip":
                     src = ROOT / "brand" / "web" / name
+                elif path.name == "rfs-artwork.zip" and name.startswith("rfs-avatar-"):
+                    src = ROOT / "brand" / "social" / name
                 elif name.startswith("icons/"):
                     src = ROOT / "brand" / name
                 else:
@@ -340,6 +381,6 @@ if __name__ == "__main__":
         check_identity()
         check_bundles()
         check_studio()
-    except (BadZipFile, OSError, ValueError, KeyError) as error:
+    except (BadZipFile, OSError, ValueError, KeyError, ET.ParseError) as error:
         print(f"[x] {error}", file=sys.stderr)
         sys.exit(1)

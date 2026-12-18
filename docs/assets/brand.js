@@ -105,10 +105,13 @@
   // scrolling never expand, collapse or scroll the outline.
   let active;
   const rail = outline.querySelector(".toc-rail-nav");
+  // A link to a specific preview belongs to the surrounding manual section.
+  const destination = () => document.getElementById(location.hash.slice(1));
   const revealDestination = (event) => {
     if (!wide.matches || !outline.open) return;
+    const section = destination()?.closest(".sub-block, .doc-section");
     const entry = event.type === "toggle" && active
-      ? active : entries.find(({ link }) => link.hash === location.hash);
+      ? active : entries.find(({ target }) => target === section);
     if (!entry) {
       if (!location.hash || location.hash === "#top") rail.scrollTop = 0;
       return;
@@ -126,13 +129,13 @@
 
   // On reload, some browsers leave the nested scroll region at the cover
   // even with a section fragment. Respect an already restored reading position.
-  const initialSection = entries.find(({ link }) => link.hash === location.hash);
-  if (initialSection) {
+  const initialTarget = destination();
+  if (initialTarget?.closest(".doc-section")) {
     window.addEventListener("pageshow", event => {
       if (event.persisted || performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
       requestAnimationFrame(() => {
-        if (!pageScroll.scrollTop && location.hash === initialSection.link.hash) {
-          initialSection.target.scrollIntoView({ block: "start", behavior: "instant" });
+        if (!pageScroll.scrollTop && destination() === initialTarget) {
+          initialTarget.scrollIntoView({ block: "start", behavior: "instant" });
         }
       });
     }, { once: true });
@@ -188,14 +191,20 @@
   const query = search.querySelector("input");
   const results = search.querySelector(".search-results");
   const resultStatus = search.querySelector(".search-status");
-  const searchEntries = entries.map(({ link, target, group }) => {
+  const searchEntries = entries.flatMap(({ link, target, group }) => {
     const chapter = group.querySelector(".toc-n").textContent;
     const title = link.textContent.trim().replace(/^\d+\s+/, "");
     const headings = $$("h2, h3, h4", target).filter((heading) =>
       heading.closest(".sub-block, .doc-section") === target
     );
     const terms = [title, target.id, target.dataset.keywords, ...headings.map((h) => h.textContent)];
-    return { chapter, title, href: link.hash, terms: terms.join(" ").toLowerCase() };
+    const previews = $$("[data-search-title]", target)
+      .filter(el => el.closest(".sub-block, .doc-section") === target)
+      .map(el => ({
+        chapter, title: el.dataset.searchTitle, href: "#" + el.id,
+        terms: (el.dataset.searchTitle + " " + el.dataset.keywords).toLowerCase(),
+      }));
+    return [{ chapter, title, href: link.hash, terms: terms.join(" ").toLowerCase() }, ...previews];
   });
 
   const updateResults = () => {
