@@ -297,6 +297,10 @@
     if (event.key !== "/" || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     if (document.querySelector("dialog[open]") || event.target.closest("input, textarea, select, [contenteditable]")) return;
     event.preventDefault();
+    // The dialog restores focus to its opener. A collapsed chapter link is hidden.
+    if (compact.matches && chapterNav.contains(document.activeElement)) {
+      menu.focus({ preventScroll: true });
+    }
     setMenu(false);
     openSearch();
   });
