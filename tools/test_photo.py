@@ -1,0 +1,56 @@
+"""Exercise both photo crops without depending on a live browser or network."""
+
+from io import BytesIO
+from pathlib import Path
+import runpy
+import unittest
+from xml.etree import ElementTree as ET
+
+from PIL import Image, ImageColor
+import resvg_py
+
+
+cover = runpy.run_path(str(Path(__file__).with_name("make-cover.py")))
+photo_field = cover["photo_field"]
+themes = cover["THEMES"]
+
+
+def luminance(color):
+    def linear(byte):
+        s = byte / 255
+        return s / 12.92 if s <= 0.04045 else ((s + 0.055) / 1.055) ** 2.4
+    return sum(linear(v) * w for v, w in zip(color, (0.2126, 0.7152, 0.0722)))
+
+
+class PhotoTests(unittest.TestCase):
+    def test_photo_never_resolves_arbitrary_paths(self):
+        for value in ("", "../sea", "https://example.org/day.webp", True, [], None):
+            with self.subTest(light=value), self.assertRaisesRegex(SystemExit, "Photo light"):
+                photo_field({"light": value}, themes["dark"], 1200, 560)
+
+    def test_photo_needs_v2(self):
+        with self.assertRaisesRegex(SystemExit, "layout v2"):
+            cover["compose"]({"layout": "v1", "panel": {"kind": "photo"}}, "dark", ".")
+
+    def test_framing_and_title_contrast(self):
+        for light, axis in [("dawn", .559), ("steel", .602), ("day", .630)]:
+            for name, colors in themes.items():
+                for w, h, left, right in [(1200, 560, 72, 552), (1280, 640, 64, 694)]:
+                    with self.subTest(light=light, surface=name, width=w):
+                        field = photo_field({"light": light}, colors, w, h)
+                        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">{field}</svg>'
+                        image = ET.fromstring(svg).find("{*}image")
+                        x, span = float(image.get("x")), float(image.get("width"))
+                        self.assertGreaterEqual(x + span, w)
+                        self.assertAlmostEqual(span / h, 16 / 9, places=5)
+                        self.assertGreater(x + axis * span, right + 90)
+                        if light == "dawn":
+                            self.assertLessEqual(x + span * 1677 / 1920, w - 56)
+                        pixels = Image.open(BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg)))).convert("RGB")
+                        # Detect renderers that silently skip the embedded image.
+                        self.assertGreater(pixels.crop((w - 300, 0, w, h)).convert("L").getextrema()[1], 150)
+                        bounds = pixels.crop((left, 0, right, h)).getextrema()
+                        # Combining the worst channel extremes gives a conservative bound.
+                        backing = luminance([pair[int(name == "dark")] for pair in bounds])
+                        ink = luminance(ImageColor.getrgb(colors["text"]))
+                        self.assertGreaterEqual((max(ink, backing) + .05) / (min(ink, backing) + .05), 4.5)

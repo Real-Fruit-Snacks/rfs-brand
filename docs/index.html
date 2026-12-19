@@ -2884,7 +2884,7 @@
           <p id="where-cap" class="wk-note" role="status"></p>
         </div>
 
-        <div class="sub-block wk" id="covers" data-aliases="cover.toml|cover|covers|handbook.svg|social preview|social card" data-task="Preview a cover and get its source" tabindex="-1" data-keywords="repository repo cover panel toml social preview README afterglow handbook landscape flow terminal orbit contour">
+        <div class="sub-block wk" id="covers" data-aliases="cover.toml|cover|covers|handbook.svg|social preview|social card" data-task="Preview a cover and get its source" tabindex="-1" data-keywords="repository repo cover panel toml social preview README afterglow handbook landscape flow terminal orbit contour photo dawn steel day">
           <div class="type-heading">
             <div><span class="sub-tag">07.5 / Repositories</span><h3>Repository covers</h3></div>
 
@@ -2893,11 +2893,22 @@
           <div class="wk-panel">
             <fieldset class="logo-options wk-tabs"><legend class="visually-hidden">Cover design</legend>
               <label><input type="radio" name="cover-kind" value="cover" checked>Afterglow</label>
+              <label><input type="radio" name="cover-kind" value="sample-photo">Photo</label>
               <label><input type="radio" name="cover-kind" value="sample-flow">Flow</label>
               <label><input type="radio" name="cover-kind" value="sample-terminal">Terminal</label>
               <label><input type="radio" name="cover-kind" value="sample-orbit">Orbit</label>
               <label><input type="radio" name="cover-kind" value="sample-contour">Contour</label>
             </fieldset>
+            <div class="wk-bar" id="photo-controls" hidden>
+              <label class="wk-label">Lighting
+                <select class="rfs-select" id="photo-light">
+                  <option value="dawn">Dawn · Afterglow</option>
+                  <option value="steel">Steel · Stillwater</option>
+                  <option value="day">Day · Alpine Day</option>
+                </select>
+              </label>
+              <a href="#composition" class="rfs-link-prose">Compare framing</a>
+            </div>
             <div class="wk-bar cover-options">
               <fieldset class="logo-options wk-tabs"><legend class="visually-hidden">Artwork theme</legend>
               <label><input type="radio" name="cover-theme" value="dark" checked>Dark</label>
@@ -2908,7 +2919,7 @@
             </div>
             <div class="art-stage" id="cover-stage">
               <div class="cover-proof">
-                <img src="assets/cover-dark.svg?v=3.3.0" width="1200" height="560" loading="lazy" alt="RFS Brand. The Afterglow portrait in a brass setting on a clothbound manual, with an orange pencil above the lake.">
+                <img src="assets/cover-dark.png?v=3.3.0" width="1200" height="560" loading="lazy" alt="RFS Brand. The Afterglow portrait in a brass setting on a clothbound manual, with an orange pencil above the lake.">
                 <div class="cover-bounds" aria-hidden="true"></div>
               </div>
             </div>
@@ -2928,6 +2939,7 @@
               <a class="rfs-link-prose" id="cover-config" download href="assets/cover.toml?v=3.3.0">Download cover.toml</a>
             </div>
           </div>
+          <p class="wk-note" id="photo-instructions" hidden>The Photo layout embeds a WebP from the source kit in the SVG. Choose a lighting treatment, then edit the project name and description in the TOML file. Use the PNG when a viewer cannot display embedded images.</p>
           <p class="wk-note" id="cover-instructions">Save <a href="assets/handbook.svg?v=3.3.0" download>handbook.svg</a> beside <code>cover.toml</code>. For the lake alone, set <code>file</code> to the <a href="assets/cover-art.svg?v=afterglow" download>dark landscape</a> and <code>file_light</code> to the <a href="assets/cover-art-light.svg?v=3.3.0" download>light landscape</a>.</p>
           <details class="code-disclosure">
             <summary>Generate these covers locally</summary>

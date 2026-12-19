@@ -10,6 +10,7 @@ Writes (next to cover.toml unless --out is given):
     social-dark.png  social-light.png    1280x640  GitHub Settings > Social preview
 
 Flow, Terminal, Orbit and Contour use make-afterglow.py beside this script.
+Photo embeds one of three local WebP backgrounds from docs/assets/landscapes.
 Typography: Big Shoulders Stencil (display), Albert Sans (UI/prose), Azeret Mono (code/meta).
 All glyphs are outlined from self-hosted variable .woff2 files, so SVGs
 render identically on GitHub, browsers, and image viewers with zero font dependencies.
@@ -737,6 +738,53 @@ def landscape_field(c, theme, w, h, kind, supplied=""):
             f'<g mask="url(#shore-light)"><rect width="{w}" height="{h}" fill="url(#cyc-h)" opacity="{c["wash-op"]}" mask="url(#cyc-mask)"/></g>')
 
 
+# Source widths are optical measurements at the sun or its reflection.
+# Limit options to these three checked-in assets. A TOML file cannot select
+# an arbitrary file on disk or make the renderer request a remote URL.
+PHOTO_LIGHTS = {
+    "dawn": ("afterglow", .559),
+    "steel": ("stillwater", .602),
+    "day": ("alpine-day", .630),
+}
+
+
+def photo_field(panel, c, width, height):
+    """Keep the light on a fixed vertical axis and protect the live text bounds."""
+    lighting = panel.get("light", "dawn")
+    if not isinstance(lighting, str) or lighting not in PHOTO_LIGHTS:
+        sys.exit("Photo light must be dawn, steel or day")
+    filename, anchor = PHOTO_LIGHTS[lighting]
+    path = os.path.join(HERE, "..", "docs", "assets", "landscapes", filename + ".webp")
+    try:
+        with open(path, "rb") as source:
+            pixels = source.read()
+    except OSError:
+        sys.exit(f"Photo needs docs/assets/landscapes/{filename}.webp from the rfs-brand source")
+    if pixels[:4] != b"RIFF" or pixels[8:12] != b"WEBP":
+        sys.exit(f"Expected a WebP image for {filename}")
+    picture = base64.b64encode(pixels).decode("ascii")
+    span = height * 16 / 9
+    x = width * .765 - span * anchor
+    if lighting == "dawn":
+        # The tip of the last wing is at x=1677 on the 1920px source.
+        # Keep the entire flock inside the social and README safety margins.
+        x = min(x, width - 56 - .875 * span)
+    edge = (64 + 630) / width if width == SW else (V2_LEFT + V2_COL) / width
+    bg = c["bg"]
+    stops = [(0, 1), (edge - .15, 1), (edge - .06, .975), (edge, .90),
+             (edge + .055, .68), (.65 if width == SW else .60, .36),
+             (.695 if width == SW else .68, .08), (.73, 0)]
+    if lighting == "dawn":
+        stops = [(0, 1), (edge - .18, 1), (edge - .095, .96), (edge - .045, .86),
+                 (edge, .70), ((edge + .63) / 2, .30), (.61, .075), (.63, 0)]
+    ramp = "".join(f'<stop offset="{p:.6f}" stop-color="{bg}" stop-opacity="{a}"/>' for p, a in stops)
+    return (f'<defs><linearGradient id="reading-field">{ramp}</linearGradient></defs>'
+            f'<rect width="{width}" height="{height}" fill="{bg}"/>'
+            f'<image id="photo-{lighting}" x="{x:.4f}" y="0" width="{span:.4f}" height="{height}" '
+            f'preserveAspectRatio="none" href="data:image/webp;base64,{picture}"/>'
+            f'<rect width="{width}" height="{height}" fill="url(#reading-field)"/>')
+
+
 def panel_flow(cfg, c, mo, t0):
     """One continuous route. Station labels and symbols share a baseline."""
     for name in ("input", "tool", "output"):
@@ -1110,14 +1158,14 @@ def compose_v2(cfg, theme, base, social=False):
         inner, ontop = panel_flow(pcfg, c, mo, 0.45)
     elif kind == "terminal":
         inner, ontop, ph = panel_terminal_v2(pcfg, c, mo, 0.3)
-    elif kind in ("orbit", "contour"):
+    elif kind in ("orbit", "contour", "photo"):
         inner, ontop = "", ""
     elif kind == "art":
         inner, ontop = panel_art_v2(pcfg, c, base)
     elif kind == "screenshot":
         inner, ontop = panel_screenshot_v2(pcfg, theme, base, c)
     else:
-        sys.exit(f"panel kind must be 'flow', 'terminal', 'orbit', 'contour', 'art' or 'screenshot', not {kind!r}")
+        sys.exit(f"panel kind must be 'flow', 'terminal', 'orbit', 'contour', 'photo', 'art' or 'screenshot', not {kind!r}")
     if mo.end > COVER_MOTION_MAX + 1e-9:
         sys.exit(
             f"{name}: entrance runs {mo.end:.2f} s; cover motion must end by {COVER_MOTION_MAX:g} s "
@@ -1129,7 +1177,12 @@ def compose_v2(cfg, theme, base, social=False):
     label = escape(f"{name}: {desc.rstrip('.')}", {'"': "&quot;"})
     defs = f"<defs>{cyclorama_defs(c, fw, fh, rx, theme, (V2_PW, ph, 12))}</defs>"
     bleed = kind == "art" and pcfg.get("bleed", False)
-    if social and kind in ("terminal", "flow", "orbit", "contour"):
+    if kind == "photo":
+        field = photo_field(pcfg, c, fw, fh)
+        if social:
+            dx = dy = 0
+            o = [link_heading(cfg, c, fh)]
+    elif social and kind in ("terminal", "flow", "orbit", "contour"):
         caption = kind in ("terminal", "flow")
         field = landscape_field(c, theme, fw, fh, "link" if caption else kind)
         dx = dy = 0
@@ -1160,6 +1213,8 @@ def compose_v2(cfg, theme, base, social=False):
 
 def compose(cfg, theme, base, social=False):
     if cfg.get("layout", "v2") == "v1":
+        if cfg.get("panel", {}).get("kind") == "photo":
+            sys.exit("Photo covers require layout v2")
         return compose_v1(cfg, theme, base, social)
     return compose_v2(cfg, theme, base, social)
 

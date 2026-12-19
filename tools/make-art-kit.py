@@ -20,7 +20,7 @@ def build():
             f"rfs-header-{theme}-1500x500.png", f"rfs-social-org-{theme}-1280x640.png",
             f"cover-{theme}.png", f"cover-{theme}.svg", f"social-{theme}.png",
         ]
-    for sample in ("flow", "terminal", "orbit", "contour"):
+    for sample in ("flow", "terminal", "orbit", "contour", "photo-dawn", "photo-steel", "photo-day"):
         name = "sample-" + sample
         items.append(name + ".toml")
         with tempfile.TemporaryDirectory() as folder:

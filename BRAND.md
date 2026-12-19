@@ -214,7 +214,8 @@ Every active tool repository generates its README cover (`1200×560`, 12px radiu
 
 - Place the Real-Fruit-Snacks signature above the name. Set the name in Big Shoulders Stencil, the summary in Albert Sans and the signature in Azeret Mono. On the README, the left column starts at 72 px and spans 480 px.
 - Flow shows the input, operation and result. Terminal places a short transcript below the horizon. Orbit and Contour adapt the Afterglow landscape for related tools and data projects. These designs load the adjacent make-afterglow.py generator.
-- For the Flow, Terminal, Orbit and Contour social previews, use a 630 px column starting 64 px from the left. Reserve the lower band for the Flow or Terminal example. Check the result at 335 and 400 px.
+- Photo embeds a local still in the SVG. Choose `light = "dawn"` for Afterglow, `"steel"` for Stillwater or `"day"` for Alpine Day in a `[panel]` with `kind = "photo"`. Keep the flock, main light and reflection clear. Preview both themes and keep the still PNG available.
+- For the Flow, Terminal, Orbit, Contour and Photo social previews, use a 630 px column starting 64 px from the left. Reserve the lower band for the Flow or Terminal example. Check the result at 335 and 400 px.
 - Use an art panel with bleed enabled for a panoramic landscape. Supplied screenshots and framed drawings fit a 528 × 448 px area. For these layouts the social image adds 40 px around the README frame.
 - **Zero font dependency:** Every glyph is converted to SVG `<path>` outlines via `fontTools`.
 
