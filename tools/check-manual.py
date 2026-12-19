@@ -1,5 +1,6 @@
 """Check the local manual, chapter navigation, web icons and download bundles."""
 
+import base64
 from collections import Counter
 from html.parser import HTMLParser
 import json
@@ -304,6 +305,12 @@ def check_studio():
         if not control or 'data-rfs-fader="manual"' not in control.group():
             raise ValueError(f"The generic percentage label would override {player}")
     styles = re.findall(r'name="cover-kind" value="([^"]+)"', html)
+    photos = {"dawn": "afterglow", "steel": "stillwater", "day": "alpine-day"}
+    picker = re.search(r'<select [^>]*id="photo-light"[^>]*>(.*?)</select>', html, re.S)
+    if not picker or re.findall(r'<option value="([^"]+)"', picker[1]) != list(photos):
+        raise ValueError("Photo controls must include Dawn, Steel and Day")
+    styles.remove("sample-photo")
+    styles.extend("sample-photo-" + key for key in photos)
     drawings = runpy.run_path(str(ROOT / "tools/make-product-examples.py"))["drawings"]
     for theme in ("dark", "light"):
         expected_icons = dict(drawings(html, theme))
@@ -343,19 +350,33 @@ def check_studio():
                 kit.getinfo(name + ".toml")
                 svg = f"{name}-{theme}.svg"
                 vector = kit.read(svg)
-                for marker in (b'id="stripes"', b'id="reading-field"', b'id="wake"',
-                               b'prefers-reduced-motion:no-preference'):
+                if vector != (ASSETS / svg).read_bytes() or kit.read(name + ".toml") != (ASSETS / (name + ".toml")).read_bytes():
+                    raise ValueError(f"Preview differs from the art kit for {svg}")
+                markers = [b'id="reading-field"', b'prefers-reduced-motion:no-preference']
+                if name.startswith("sample-photo-"):
+                    light = name.removeprefix("sample-photo-")
+                    photo = ASSETS / "landscapes" / (photos[light] + ".webp")
+                    data = b'data:image/webp;base64,' + base64.b64encode(photo.read_bytes())
+                    if vector.count(data) != 1:
+                        raise ValueError(f"Expected the original embedded {photo.name} in {svg}")
+                    markers.append(f'id="photo-{light}"'.encode())
+                else:
+                    markers.extend((b'id="stripes"', b'id="wake"'))
+                for marker in markers:
                     if marker not in vector:
                         raise ValueError(f"Missing {marker.decode()} in {svg}")
                 for key, dims in ((name, (1200, 560)), (social, (1280, 640))):
                     item = f"{key}-{theme}.png"
-                    if struct.unpack(">II", kit.read(item)[16:24]) != dims:
+                    image = kit.read(item)
+                    if image != (ASSETS / item).read_bytes():
+                        raise ValueError(f"Art kit differs from the preview for {item}")
+                    if struct.unpack(">II", image[16:24]) != dims:
                         raise ValueError(f"Wrong cover dimensions for {item}")
             if b"prefers-reduced-motion" not in kit.read(f"afterglow-{theme}.svg"):
                 raise ValueError("Afterglow must support reduced motion")
             if struct.unpack(">II", kit.read(f"afterglow-{theme}-static.png")[16:24]) != (1600, 800):
                 raise ValueError("Wrong Afterglow dimensions")
-    print(f"[ok] {2*len(slugs)} product kits, {len(styles)} cover designs and both Afterglow themes")
+    print(f"[ok] {2*len(slugs)} product kits, {len(styles)} cover variants and both Afterglow themes")
 
 
 def check_bundles():

@@ -207,6 +207,20 @@
 #cover-stage[data-small] .cover-proof { max-width: 400px; }
 .cover-bounds { display: none; position: absolute; inset: 0; pointer-events: none; }
 #cover-stage[data-guides] .cover-bounds { display: block; }
+#cover-stage[data-guides][data-photo] .cover-proof::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: var(--light-axis);
+  border-left: 1px dashed #ff9254; box-shadow: 1px 0 0 #050507aa; pointer-events: none;
+}
+@media (forced-colors: active) {
+  /* Keep the outlined guides visible on the unchanged artwork. */
+  #cover-stage .cover-bounds, #cover-stage .cover-bounds::before,
+  #cover-stage .cover-proof::after { forced-color-adjust: none; }
+}
+#photo-controls[hidden] { display: none; }
+@container (width < 30rem) {
+  #photo-controls label { justify-content: space-between; width: 100%; }
+  #photo-controls select { max-width: 100%; }
+}
 #cover-stage[data-social] .cover-bounds { inset: 6.25% 3.125%; outline: 1px dashed #fff; box-shadow: 0 0 0 1px #050507; }
 .cover-bounds::before {
   content: ""; position: absolute; inset: 10% 54% 10% 6%;
@@ -545,15 +559,21 @@
 #art-panel-ambient .art-stage { padding: 0; }
 #art-panel-ambient .wk-bar { flex-wrap: wrap; gap: .85rem; }
 #easing .wk-tabs, #covers .wk-tabs:has([name="cover-kind"]) { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); width: 100%; }
+#covers .wk-tabs:has([name="cover-kind"]) { grid-template-columns: repeat(6,minmax(0,1fr)); }
+@container (width < 43rem) {
+  #covers .wk-tabs:has([name="cover-kind"]) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@container (width < 24rem) {
+  #covers .wk-tabs:has([name="cover-kind"]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 :is(#covers, #easing) .wk-tabs label { padding-inline: .5rem; }
 @container (width < 38rem) {
-  #easing .wk-tabs, #covers .wk-tabs:has([name="cover-kind"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #easing .wk-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #easing .wk-tabs label:last-of-type { grid-column: 1/-1; }
   #durations .wk-panel > .wk-bar:first-child { display: grid; grid-template-columns: 1fr auto; gap: .65rem; }
   #durations .wk-label { grid-column: 1/-1; justify-content: space-between; }
   #durations #play-dur-race { min-width: 5.2rem; padding-inline: .55rem; }
   #durations .rfs-switch-label { gap: .5rem; font-size: .85rem; }
-  #covers .wk-tabs:has([name="cover-kind"]) label:first-of-type { grid-column: 1/-1; }
   #patterns .wk-tabs { display: grid; grid-template-columns: 1fr 1fr; }
   #patterns .wk-tabs label:first-of-type { grid-column: 1/-1; }
 }

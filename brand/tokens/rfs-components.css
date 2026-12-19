@@ -2296,9 +2296,22 @@ button.rfs-chip, input.rfs-input, select.rfs-select { min-block-size: 44px; }
   .rfs-tooltip {
     border: 2px solid CanvasText;
   }
+  /* Keep masked ticks distinct from the system canvas in either contrast theme. */
+  input[type="checkbox"]:is(.rfs-check, .rfs-check-shutter):is(:checked, :indeterminate) {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+  }
+  input[type="checkbox"]:is(.rfs-check, .rfs-check-shutter):disabled { border-color: GrayText; }
+  input[type="checkbox"].rfs-check-shutter::before { background: none; }
   input[type="checkbox"].rfs-check:is(:checked, :indeterminate)::before,
   input[type="checkbox"].rfs-check-shutter:is(:checked, :indeterminate)::after {
-    background-color: HighlightText;
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+  input[type="checkbox"].rfs-check:disabled:is(:checked, :indeterminate)::before,
+  input[type="checkbox"].rfs-check-shutter:disabled:is(:checked, :indeterminate)::after {
+    background-color: GrayText;
   }
   progress.rfs-progress-ring {
     forced-color-adjust: none;

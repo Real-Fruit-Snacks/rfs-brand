@@ -5,8 +5,7 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const extension = file => file.split(".").pop().toUpperCase();
   function artURL(name) {
-    const edition = /^(cover|social)-(dark|light)\.(png|svg)$/.test(name) ? "a91f6929c0" : "3.2.0";
-    return "assets/" + name + "?v=" + edition;
+    return "assets/" + name + "?v=3.3.0";
   }
   let playing = false;
   let revision = 0;
@@ -111,15 +110,21 @@
   const cover = get("cover-stage").querySelector("img");
   const purposes = {
     cover: "Choose one object that shows what your project does. The brass inset on this handbook holds the same Afterglow portrait as the manual header.",
+    "sample-photo-dawn": "Dawn keeps the warm reflection and the whole flock in frame. Use it to introduce a project.",
+    "sample-photo-steel": "Steel draws the eye along the misty shoreline. Its quiet light suits developer tools.",
+    "sample-photo-day": "Day pairs sunlit snow with a blue lake. Use the open sky for guides and learning materials.",
     "sample-flow": "Flow shows the input, action and output. The social card keeps the route on one line.",
     "sample-terminal": "Terminal shows a real command and a selection of its output. The social card keeps the first result.",
     "sample-orbit": "Use Orbit for related tools or services. The paths pass behind the sun and above the valley.",
     "sample-contour": "Use Contour for maps, data and visual tools. The lines follow the slope of each ridge.",
   };
   const size = () => {
-    if (!cover.naturalWidth) return;
-    get("cover-result").textContent = "[i] " + cover.naturalWidth + " × " + cover.naturalHeight +
-      " px · shown at " + Math.round(cover.getBoundingClientRect().width) + " px";
+    if (!cover.complete || !cover.naturalWidth) return;
+    const result = get("cover-result");
+    const text = "[i] " + cover.naturalWidth + " × " + cover.naturalHeight +
+      " px · shown at " + Math.round(cover.getBoundingClientRect().width) + " px" +
+      (reduced.matches && get("cover-format").value === "svg" ? " · still preview" : "");
+    if (result.textContent !== text) result.textContent = text;
   };
   const cmd = window.RFSManual.codeSample("cmd-gen", "cover generation", "command", (out, text) => {
     out.replaceChildren(...text.split(" ").map((word, index) => {
@@ -130,31 +135,48 @@
     }));
   });
   function covers() {
-    const kind = selected("cover-kind");
+    const design = selected("cover-kind");
+    const photo = design === "sample-photo";
+    const light = get("photo-light").value;
+    const kind = photo ? design + "-" + light : design;
+    get("photo-controls").hidden = get("photo-instructions").hidden = !photo;
     const theme = selected("cover-theme");
     const format = get("cover-format").value;
     const base = format === "social" ? (kind === "cover" ? "social" : kind + "-social") : kind;
     const filename = base + "-" + theme + "." + (format === "social" ? "png" : format);
-    const src = artURL(filename);
+    // Embedded SVGs may ignore the document's motion preference.
+    const src = artURL(reduced.matches && format === "svg" ? filename.replace(/\.svg$/, ".png") : filename);
     cover.alt = kind === "cover"
       ? "Clothbound RFS manual with the Afterglow portrait and an orange pencil above the lake, " + theme + " theme"
-      : "RFS brand " + kind.slice(7) + " cover, " + theme + " theme";
-    cover.height = format === "social" ? 640 : 560;
-    cover.width = format === "social" ? 1280 : 1200;
+      : photo ? "RFS brand field guide with " +
+        ({ dawn: "five birds above the rising sun", steel: "a misty lake and a small sun", day: "blue water below sunlit peaks" })[light] +
+        ", " + theme + " theme" : "RFS brand " + kind.slice(7) + " cover, " + theme + " theme";
     const social = format === "social";
+    const width = social ? 1280 : 1200;
+    const height = social ? 640 : 560;
+    cover.height = height;
+    cover.width = width;
     const landscape = social && kind !== "cover";
     const caption = landscape && (kind === "sample-flow" || kind === "sample-terminal");
     const stage = get("cover-stage");
     stage.toggleAttribute("data-social", social);
     stage.toggleAttribute("data-wide-title", landscape);
     stage.toggleAttribute("data-caption", caption);
+    stage.toggleAttribute("data-photo", photo);
+    // The same optical axis and wing clearance as photo_field in make-cover.py.
+    const axis = light === "dawn" ? (width - 56 - (.875 - .559) * height * 16 / 9) / width : .765;
+    stage.style.setProperty("--light-axis", axis * 100 + "%");
     const start = landscape ? 64 : social ? 112 : 72;
     get("cover-column").textContent = (landscape ? 630 : 480) + " px";
     get("cover-margin").textContent = "Start " + start + " px from the left edge." +
       (caption ? " Leave the lower band for the example." : " Keep the artwork clear of the title.");
-    get("cover-purpose").textContent = purposes[kind];
-    cover.src = src;
-    get("cover-save").href = src;
+    get("cover-purpose").textContent = purposes[kind] +
+      (photo && get("cover-guides").checked ? " The orange line follows the light and its reflection." : "");
+    if (cover.getAttribute("src") !== src) {
+      get("cover-result").textContent = "[i] Loading cover";
+      cover.src = src;
+    }
+    get("cover-save").href = artURL(filename);
     get("cover-save").lastChild.textContent = " Save " + extension(filename);
     get("cover-config").href = artURL(kind + ".toml");
     get("cover-config").textContent = "Download " + kind + ".toml";
@@ -167,11 +189,13 @@
     get("cover-stage").toggleAttribute("data-guides", get("cover-guides").checked);
     size();
   }
-  get("covers").addEventListener("change", e => ["check-cover", "cover-guides"].includes(e.target.id) ? resize() : covers());
+  get("covers").addEventListener("change", e => e.target.id === "check-cover" ? resize() : covers());
   cover.onload = size;
   cover.onerror = () => { get("cover-result").textContent = "[x] Cover unavailable"; };
-  new ResizeObserver(size).observe(cover);
-  reduced.addEventListener("change", () => { playing = false; banners(); downloads(); });
+  // On narrow screens the dimensions can wrap, changing the manual's height.
+  // Write after the current resize notifications have been delivered.
+  new ResizeObserver(() => requestAnimationFrame(size)).observe(cover);
+  reduced.addEventListener("change", () => { playing = false; banners(); downloads(); covers(); });
   banners();
   if (location.hash === "#profile-picture") portrait.selected = true;
   downloads();
