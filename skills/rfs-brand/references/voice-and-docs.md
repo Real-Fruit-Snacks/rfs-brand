@@ -20,7 +20,7 @@ Four voice tests govern all copy: **Plain** (actionable at 2 am), **Specific** (
 Keep every repository `README.md` scannable in this fixed order:
 1. `# repo-name`
 2. One-line summary (`<= 60` chars, sentence case, no trailing period, matches GitHub repo description).
-3. Adaptive `<picture>` cover referencing `docs/assets/cover-dark.svg` and `docs/assets/cover-light.svg`.
+3. Adaptive `<picture>` cover referencing `docs/assets/cover-dark.svg` and `docs/assets/cover-light.svg`. List both reduced-motion PNG sources first, as in `templates/repo/README.md`.
 4. Shortest real install or run snippet (1 concise code block).
 5. 3–5 concrete bullets (what goes in, what runs locally, what comes out).
 6. `## Documentation` linking to `docs/*.md` and the published Pages URL.

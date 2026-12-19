@@ -5,7 +5,9 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const extension = file => file.split(".").pop().toUpperCase();
   function artURL(name) {
-    return "assets/" + name + "?v=3.3.0";
+    // Reuse the exact URL already used by identity.css and the controls.
+    const revision = name.startsWith("rfs-horizon-") ? "afterglow" : "3.3.0";
+    return "assets/" + name + "?v=" + revision;
   }
   let playing = false;
   let revision = 0;

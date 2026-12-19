@@ -58,6 +58,15 @@ def manual(page, url):
                                 .map(link => link.href)""")
     assert not missing, f"Missing stylesheet content: {missing}"
     expect(page.locator('meta[name=color-scheme]')).to_have_attribute("content", "dark")
+    chapters = page.locator(".menu-toggle")
+    compact = chapters.is_visible()
+    if compact:
+        chapters.press("Enter")
+    identity = page.locator('#chapters a[href="#identity"]')
+    identity.press("/")
+    expect(page.locator("#manual-search")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(chapters if compact else identity).to_be_focused()
     choose(page, "frame-light", "steel")
     page.select_option("#frame-shape", "phone")
     expect(page.locator("#frame-print")).to_have_attribute("data-shape", "phone")
