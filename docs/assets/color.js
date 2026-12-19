@@ -16,6 +16,9 @@
   function value(key, theme) {
     const property = "--rfs-" + key;
     const raw = css.getPropertyValue(property + "-" + theme) || css.getPropertyValue(property);
+    // Older cached styles do not include the new web selection roles.
+    if (!raw.trim() && key === "selection") return value("steel-ink", theme);
+    if (!raw.trim() && key === "on-selection") return theme === "dark" ? "#050507" : "#FFFFFF";
     const color = raw.trim();
     return color.startsWith("#") ? color.toUpperCase() : color;
   }
@@ -42,6 +45,8 @@
       line: "Dividers are translucent in CSS. JSON provides solid colors.",
       "line-strong": "Borders on inputs and outline buttons.",
       focus: "Keyboard focus outlines.",
+      selection: "Selected text background on the web.",
+      "on-selection": "Letters on selected text.",
     },
     actions: {
       primary: "Main action button background.",

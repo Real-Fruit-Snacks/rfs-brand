@@ -34,8 +34,16 @@ Two canonical modes built on a neutral matte cyclorama ground (**Blackout `#0505
 | `fault` · Signal Crimson | `#FF5C6C` | `#B91C2E` | Error/failure ink (`x`), borders, `[fail]` tags, diff deletions. Distinct from Beacon Orange (`26°` separation). |
 | `fault-fill` | `#C92438` | `#B91C2E` | Destructive button fill. White text has 5.54:1 contrast in dark and 6.43:1 in light. Hover uses `#E02E44` and `#991525`. |
 | `code-bg` | `#08080B` | `#EEF2F5` | Terminal and code block surface. |
+| `selection` | `#74B8E8` | `#164669` | Solid selection fill on a web page. |
+| `on-selection` | `#050507` | `#FFFFFF` | Selected web text. Use the system pair in forced colors. |
 
 Machine-readable tokens, framework bridges & agent skill: [`brand/tokens/rfs.css`](brand/tokens/rfs.css), [`brand/tokens/rfs-components.css`](brand/tokens/rfs-components.css), [`brand/tokens/rfs.tokens.json`](brand/tokens/rfs.tokens.json), [`brand/tokens/rfs.dtcg.json`](brand/tokens/rfs.dtcg.json) (W3C DTCG), [`brand/tokens/rfs-tailwind.css`](brand/tokens/rfs-tailwind.css) (Tailwind v4 `@theme`), [`brand/tokens/rfs-tokens.ts`](brand/tokens/rfs-tokens.ts), [`brand/BRAND-RULES.md`](brand/BRAND-RULES.md), and [`skills/rfs-brand/SKILL.md`](skills/rfs-brand/SKILL.md).
+
+### Editor colors
+
+For code editors, preserve syntax colors by tuning the fills beneath them. Use the caret for focus, frame the active search result in amber and retain signs alongside diff colors. Check changed words over changed lines and matches over the current line. The [editor examples](docs/index.html#editor-colors) show the lowest text ratio across 31 named styles in each palette.
+
+The [VS Code overrides](brand/tokens/rfs-editor.json) apply to Cyclorama Dawn, Steel and Day. [Merge the settings](docs/USAGE.md#editor-colors) into your editor, keeping local preferences intact.
 
 ### Six-Phase Cyclorama Scale (`LX 001` – `LX 512`)
 

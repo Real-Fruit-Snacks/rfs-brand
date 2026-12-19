@@ -819,3 +819,45 @@
   .cyc-choices label:has(:checked) { outline: 2px solid Highlight; }
   .cyc-choices label:has(:checked)::after { border-color: Highlight; }
 }
+
+/* Syntax keeps its own light or dark canvas while the manual changes theme. */
+.editor-demo { background: var(--canvas); color: var(--ink); border-block: 1px solid var(--rfs-line); }
+.editor-file {
+  display: inline-flex; align-items: center; gap: .7rem;
+  font: 500 .82rem/1.45 var(--rfs-font-mono);
+  border-top: 3px solid var(--active);
+  padding: .8rem var(--pad);
+}
+.editor-file span:first-child { color: var(--active); }
+#editor-rows {
+  margin: 0; padding: 1rem 0 1.35rem; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 500 clamp(.87rem,2cqi,1rem)/1.95 var(--rfs-font-mono);
+  border-top: 1px solid color-mix(in oklab,var(--ink) 17%,transparent);
+}
+#editor-rows code {
+  display: grid; grid-template-columns: 2.25em minmax(0,1fr);
+  font: inherit; padding: .42rem var(--pad); color: inherit; background: none;
+  border: 0; border-radius: 0;
+}
+#editor-rows code > span:first-child { font-weight: 600; color: var(--ink); }
+#editor-rows [data-highlight] { padding-block: .22em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+#editor-rows [data-highlight="selection"] { box-shadow: 2px 0 var(--edge); }
+#editor-rows [data-highlight]:where(:not([data-highlight="selection"],[data-highlight="inactive"])) { outline: 1px solid var(--edge); outline-offset: 0; }
+.editor-readout { padding: var(--pad); }
+#editor-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem 2.25rem; margin-bottom: .85rem; }
+#editor-metrics > div {
+  display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline;
+  gap: .25rem 1rem; font-weight: 650; font-size: .96rem;
+}
+#editor-metrics b { font: 600 .94rem/1.4 var(--rfs-font-mono); color: var(--rfs-steel-ink); }
+@container (width < 38rem) {
+  #editor-metrics { grid-template-columns: 1fr; }
+  #editor-lab :is(.wk-tabs, .wk-label) { width: 100%; }
+  #editor-lab .wk-label select { flex: 1; }
+}
+@media (forced-colors: active) {
+  #editor-rows code [data-highlight] { outline: 1px dashed CanvasText; }
+  #editor-rows code [data-highlight]:is([data-highlight="selection"],[data-highlight="find"]) {
+    outline: 2px solid Highlight;
+  }
+}

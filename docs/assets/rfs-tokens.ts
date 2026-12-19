@@ -38,7 +38,9 @@ export const RFS_COLORS = {
     "fault-fill-hover": "#E02E44",
     "on-fault": "#FFFFFF",
     "code-bg": "#08080B",
-    "focus": "#FF9254"
+    "focus": "#FF9254",
+    "selection": "#74B8E8",
+    "on-selection": "#050507"
   },
   "light": {
     "bg": "#F5F7F9",
@@ -67,7 +69,9 @@ export const RFS_COLORS = {
     "fault-fill-hover": "#991525",
     "on-fault": "#FFFFFF",
     "code-bg": "#EEF2F5",
-    "focus": "#AD3D0A"
+    "focus": "#AD3D0A",
+    "selection": "#164669",
+    "on-selection": "#FFFFFF"
   }
 } as const;
 

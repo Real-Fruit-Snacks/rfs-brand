@@ -240,7 +240,7 @@
   document.addEventListener("selectionchange", () => {
     const selection = window.getSelection();
     const selected = selection && !selection.isCollapsed && current.contains(selection.anchorNode);
-    const description = selected ? "Text selection · 32% Beacon" : current.dataset.spec;
+    const description = selected ? "Text selection · Steel and contrasting text" : current.dataset.spec;
     if (spec.textContent !== description) spec.textContent = description;
   });
   enableHTMLCopy(output, "inline style");

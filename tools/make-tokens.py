@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+from editor_colors import build_previews
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,6 +19,8 @@ DOCS_ASSETS = os.path.join(ROOT, "docs", "assets")
 SRC_PATH = os.path.join(TOKENS_DIR, "rfs.tokens.json")
 
 COLOR_DESCRIPTIONS = {
+    "selection": "Solid selection background for web text.",
+    "on-selection": "Foreground for selected web text.",
     "bg": "Primary page canvas (matte cyclorama black in dark; alabaster paper in light).",
     "rail": "Navigation rail, table headers, and secondary structural chrome.",
     "surface": "Primary cards, panels, proof desk, and terminal frames.",
@@ -357,7 +360,7 @@ def write_manual_downloads():
                 data = (json.dumps(manifest, indent=2) + "\n").encode()
             starter.append((name, data))
     web = ["rfs.css", "rfs-components.css", "rfs-motion.js", "rfs-icons.svg", "rfs.tokens.json",
-           "rfs.dtcg.json", "rfs-tailwind.css", "rfs-tokens.ts", *font_kit]
+           "rfs.dtcg.json", "rfs-tailwind.css", "rfs-tokens.ts", "rfs-editor.json", *font_kit]
     # The copied download button uses the same artwork as the controls kit.
     web.extend(["afterglow-dark-static.png", "afterglow-light-static.png", "rfs-horizon-dark.svg"])
     starter.extend(("assets/" + f, os.path.join(DOCS_ASSETS, f)) for f in web)
@@ -407,7 +410,8 @@ def main():
     write_synced("rfs-tokens.ts", ts)
 
     # Also keep core stylesheets, motion helper, and tokens JSON byte-synced into docs/assets/
-    for core in ("rfs.css", "rfs-components.css", "rfs-motion.js", "rfs.tokens.json"):
+    Path(DOCS_ASSETS, "editor-colors.js").write_text(build_previews(), encoding="utf-8", newline="\n")
+    for core in ("rfs.css", "rfs-components.css", "rfs-motion.js", "rfs.tokens.json", "rfs-editor.json"):
         shutil.copy2(os.path.join(TOKENS_DIR, core), os.path.join(DOCS_ASSETS, core))
         print(f"synced brand/tokens/{core} -> docs/assets/{core}")
 

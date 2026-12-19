@@ -127,6 +127,14 @@ For a native `<progress>` element, set `max` to the total count. For example, `v
 
 [Templates & audit](index.html#standards) has a temporary checklist and an editable verifier command. Extract the developer kit beside the target repository. Run `python skills/rfs-brand/scripts/verify-brand.py --repo ../my-tool` from the extracted kit after replacing my-tool with the target folder. Add `--json` to capture a machine-readable result.
 
+## Editor colors
+
+1. Install the Cyclorama themes from [RFS Themes](https://github.com/Real-Fruit-Snacks/rfs-themes). Choose Cyclorama Dawn, Cyclorama Steel or Cyclorama Day.
+2. Open [Editor colors](index.html#editor-colors) and select the matching palette. Copy its JSON or [download all three](assets/rfs-editor.json).
+3. In VS Code, open **Preferences: Open User Settings (JSON)**. If you already have `workbench.colorCustomizations`, merge only the bracketed theme entries into that object. Keep a copy of any values you replace. Save and try a selection, search and diff. Restore your former values to undo the change.
+
+The [theme color reference](https://code.visualstudio.com/api/references/theme-color) describes the supported keys. This download contains color overrides only. `tools/editor-syntax.json` records the 31 named foregrounds in each 3.1.0 Cyclorama theme from [RFS Themes](https://github.com/Real-Fruit-Snacks/rfs-themes/tree/d393910839caaec77d6f49c86291f5e5217e2291/apps/vscode/themes). Running `python tools/make-tokens.py` checks each foreground against the layered fills and regenerates the examples. The calculations cover these samples. Other extensions, editor hosts and user settings can change rendering.
+
 ## Favicons
 
 To rebuild icons offline, extract the [developer kit](assets/rfs-developer.zip). From its root, use the sample `icon.svg` or your own product drawing. With Python 3.11+, Pillow and resvg-py installed, run the following command. It writes nine web files to `build/web/` and the desktop icon to `build/app.ico`.

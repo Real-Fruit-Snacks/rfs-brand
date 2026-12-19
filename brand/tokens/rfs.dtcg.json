@@ -112,6 +112,14 @@
       "focus": {
         "$value": "#FF9254",
         "$description": "Keyboard :focus-visible outline ring (2px solid, 3px offset)."
+      },
+      "selection": {
+        "$value": "#74B8E8",
+        "$description": "Solid selection background for web text."
+      },
+      "on-selection": {
+        "$value": "#050507",
+        "$description": "Foreground for selected web text."
       }
     },
     "light": {
@@ -223,6 +231,14 @@
       "focus": {
         "$value": "#AD3D0A",
         "$description": "Keyboard :focus-visible outline ring (2px solid, 3px offset)."
+      },
+      "selection": {
+        "$value": "#164669",
+        "$description": "Solid selection background for web text."
+      },
+      "on-selection": {
+        "$value": "#FFFFFF",
+        "$description": "Foreground for selected web text."
       }
     },
     "dataviz": {
