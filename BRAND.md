@@ -222,6 +222,18 @@ Every active tool repository generates its README cover (`1200×560`, 12px radiu
 
 ## 8. Motion
 
+### What to watch
+
+Use the [film studies](https://real-fruit-snacks.github.io/rfs-brand/#film-studies) to check a movement before choosing a duration. The films are slowed down for inspection with the 0.5× control. Keep interface responses short.
+
+- **Trajectory · Totality.** The Moon enters and leaves on one diagonal. A drawer follows one axis in both directions. If someone changes direction, resume from the visible position.
+- **Depth · Stormfront.** Clouds cross in front of the ridge while the rock stays fixed. Anchor the workspace and move the panel and its shadow together. Leave the text underneath still.
+- **Cause and effect · Skyfall.** The impact comes before the wave reaches shore. A press should answer immediately, progress should follow actual work, and a success message should wait for the result.
+
+Inspect the first, middle and final frames at actual size. Interrupt and reverse the action with both keyboard and pointer. On loops compare the last frame with the first, including reflections and shadows. Try reduced motion and check the result without animation. Films open on stills, play only on request and pause when out of view. Label lightning or flashes before playback. Keep the manual silent.
+
+### Timing
+
 - **Curves:**
   - `--rfs-ease: cubic-bezier(0.16, 1, 0.3, 1)` — **Expo Out** (primary entrances, DMX fader lifts, rule draws).
   - `--rfs-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1)` — **Console Crossfade** (cyclorama washes, symmetric state swaps).

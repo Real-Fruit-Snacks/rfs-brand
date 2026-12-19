@@ -563,3 +563,41 @@
   .family-strip figure:first-child { grid-column: 1 / -1; }
   .family-tab span { padding-inline: .38rem; font-size: .74rem; gap: .4rem; }
 }
+
+/* A still frame doubles as the zero-transfer state for each film. */
+#study-player > img { display: block; width: 100%; height: auto; }
+.film-image { position: relative; aspect-ratio: 16/9; background: var(--rfs-bg-dark); }
+.film-image :is(video,img) {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain;
+}
+.film-description {
+  padding: .8rem var(--pad); display: flex; flex-wrap: wrap; justify-content: space-between;
+  gap: .3rem 1rem; background: var(--proof);
+}
+.film-description :is(.film-status,.film-warning) { font: 500 .8rem/1.6 var(--rfs-font-mono); }
+.film-description .film-warning { color: var(--rfs-accent); }
+.film-bar .film-play { min-width: 6.6rem; }
+.film-bar .film-position { width: 100%; }
+.film-clock { font-variant-numeric: tabular-nums; min-width: 11ch; }
+#study-stops {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+  padding: 1rem var(--pad); gap: .7rem;
+}
+#study-stops button { flex-wrap: wrap; gap: .3rem 1rem; padding: .8rem .4rem; }
+#study-stops button span { color: var(--rfs-steel-ink); font: 500 .8rem var(--rfs-font-mono); }
+#study-stops button:hover span { color: inherit; }
+#scene-progress { color: var(--rfs-steel-ink); }
+@container (width < 42rem) {
+  #study-stops button { flex-direction: column; }
+  .film-bar .time-scrub { flex-basis: 100%; display: grid; align-items: center; min-width: 0; }
+}
+@container (width < 29rem) {
+  .scene-review .wk-actions { gap: .5rem; justify-content: space-between; width: 100%; }
+  .scene-review .wk-actions button { padding-inline: .55rem; flex: 1; }
+  #study-lab .wk-tabs { gap: .35rem; padding-inline: .6rem; }
+  #study-lab .wk-tabs label { padding-inline: .35rem; font-size: .82rem; }
+  #study-stops { grid-template-columns: 1fr; gap: .45rem; }
+  #study-stops button { flex-direction: row; justify-content: space-between; padding: .6rem .9rem; }
+  .film-bar { gap: .5rem 1rem; }
+  .film-bar .rfs-switch-label { width: 100%; justify-content: space-between; }
+}
