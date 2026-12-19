@@ -4,7 +4,7 @@ name: links
 # because external targets can move without this repository changing.
 on:
   push:
-    branches: [main]
+    branches: [main, 'codex/release-*']
     paths: ['README.md', 'BRAND.md', 'CHANGELOG.md', 'docs/*.md', 'docs/*.html', '.github/workflows/links.yml']
   schedule:
     - cron: '19 6 4 * *'

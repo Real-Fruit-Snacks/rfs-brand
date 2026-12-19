@@ -2,6 +2,18 @@
 
 The [latest release](https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest) includes the complete kit and individual files for existing projects.
 
+## 3.3.0 (2026-12-19)
+
+- Frame Dawn, Steel and Day across wide, square and portrait layouts. The composition guides follow the light and its reflection as you switch crops.
+- Check code selections, search results and diffs against all 31 syntax colors in three Cyclorama themes. Merge the optional `rfs-editor.json` overrides into your editor settings. Web selections have a matched text and background pair.
+- Scrub motion examples from start to finish. Three film studies show how to check an orbit, weather at different depths and the timing of a splash. Previews stay silent and wait for you to play or seek.
+- Try the welcome screen, file list and About dialog in the app example. The starter checks its own files locally. The controls keep checkbox marks visible in high contrast.
+- Browse 12 films in HD and 4K with stereo sound, 13 full compositions and 13 desktop wallpapers. Download just the files you want. The caption ZIP includes recording credits. Desktop samples report contrast for a specific crop, label strip and ink.
+- Create photographic README covers and social cards with `kind = "photo"` and `light = "dawn"`, `"steel"` or `"day"`. The illustrated handbook remains the default manual cover.
+- The developer kit includes the three local stills, editor colors and a guide to using Afterglow in an app. Release checks cover the manual, kit, media inventory and published downloads.
+
+Existing cover settings and token names still work. Update `rfs.css`, `rfs-components.css` and `rfs-motion.js` together. The full source kit contains previews. The original films and 4K wallpapers are separate downloads.
+
 ## 3.2.0 (2026-12-18)
 
 - The Real-Fruit-Snacks profile picture pairs the Afterglow landscape with the Sunrise lettering. The manual previews the square and circular crops on both backgrounds. The artwork ZIP includes the SVG and 256, 512 and 1024 px PNGs.

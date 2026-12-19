@@ -1,49 +1,88 @@
-# The maintainer publishes the prepared release and its tag. CI verifies the downloads.
+# Check the candidate, tag and published files independently. Publishing stays manual.
 name: release
 on:
   push:
-    tags: ["v*.*.*"]
+    branches: [main, 'codex/release-*']
+    tags: ['v*.*.*']
+  pull_request:
+  release:
+    types: [published]
+
 permissions:
   contents: read
+
 jobs:
-  release:
-    runs-on: ubuntu-latest
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
-      - name: Check the version is in CHANGELOG.md
+          python-version: '3.13'
+      - name: Match the tag with the reviewed version
         run: |
-          v="${GITHUB_REF_NAME#v}"
-          grep -q "^## ${v} " CHANGELOG.md || { echo "CHANGELOG.md has no '## ${v} ' section"; exit 1; }
-      - name: Check committed SVGs match the generators
+          version=$(python -c 'import json; print(json.load(open("brand/tokens/rfs.tokens.json"))["meta"]["version"])')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+          echo "KIT=rfs-brand-v$version" >> "$GITHUB_ENV"
+      - name: Install the build and browser tools
         run: |
-          pip install fonttools brotli resvg-py pillow
+          python -m pip install -r tools/requirements.txt
+          python -m playwright install --with-deps chromium --only-shell
+          sudo apt-get install -y ffmpeg
+      - name: Check the committed manual, media and extracted starter
+        run: |
           python -m unittest discover -s tools -p 'test_*.py'
+          python tools/verify-brand.py
+          python skills/rfs-brand/scripts/verify-brand.py --repo .
           python tools/check-manual.py
+          python tools/landscapes.py --inspect
+          python tools/check-browser.py
+      - name: Check generated artwork, themes and skill
+        run: |
           python tools/make-marks.py
           python tools/make-icons.py
           python tools/make-avatar.py
+          python tools/make-afterglow.py
           python tools/make-org-art.py
           python tools/make-cover.py docs/assets/cover.toml
+          python tools/make-art-kit.py
           python tools/make-tokens.py
           python tools/verify-brand.py
           python tools/check-manual.py
-          git diff --exit-code -- '*.svg' 'brand/tokens/*' || { echo "re-run the tools and commit their output"; exit 1; }
-      - name: Build the kit
+          git diff --exit-code --stat -- '*.svg' 'brand/tokens/*' 'docs/assets/*.js' 'docs/assets/*.css' 'docs/starter.html' 'skills/*'
+      - name: Prepare the source kit from the exact commit
         run: |
-          git archive --format=zip --prefix="rfs-brand-${GITHUB_REF_NAME}/" -o rfs-brand.zip "$GITHUB_REF_NAME"
-          unzip -tq rfs-brand.zip
-          unzip -p rfs-brand.zip "rfs-brand-${GITHUB_REF_NAME}/docs/index.html" | cmp - docs/index.html
+          git archive --format=zip --prefix="$KIT/" -o rfs-brand.zip "$GITHUB_SHA"
+          python tools/check-release.py --prepare --kit-only rfs-brand.zip "$RUNNER_TEMP/kit-only"
           unzip -q rfs-brand.zip -d "$RUNNER_TEMP/kit"
-          kit="$RUNNER_TEMP/kit/rfs-brand-${GITHUB_REF_NAME}"
+          kit="$RUNNER_TEMP/kit/$KIT"
           diff -r templates/repo/.github "$kit/templates/repo/.github"
           test ! -e "$kit/.github"
           python tools/verify-brand.py --repo "$kit"
-      - name: Compare all published downloads with the tagged kit
+          python "$kit/tools/check-manual.py"
+
+  downloads:
+    if: github.event_name == 'release'
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Verify the public kit and full-size media against the tag
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          git archive --format=zip --prefix="rfs-brand-$GITHUB_REF_NAME/" -o rfs-brand.zip "$GITHUB_SHA"
           gh release download "$GITHUB_REF_NAME" --dir "$RUNNER_TEMP/published"
           python tools/check-release.py rfs-brand.zip "$RUNNER_TEMP/published"
+          python -m pip install pillow==13.0.0 numpy
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python tools/landscapes.py --media "$RUNNER_TEMP/published" --inspect

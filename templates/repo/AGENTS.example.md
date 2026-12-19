@@ -2,7 +2,7 @@
 
 Copy this example to an ignored `AGENTS.md` in the working checkout. Put public build and test steps in `CONTRIBUTING.md`.
 
-This repository is part of **Real-Fruit-Snacks** (**RFS**) and follows the **Cyclorama Dawn — Steel & Beacon Orange** brand system (`Real-Fruit-Snacks/rfs-brand` v3.2.0).
+This repository is part of **Real-Fruit-Snacks** (**RFS**) and follows the **Cyclorama Dawn — Steel & Beacon Orange** brand system (`Real-Fruit-Snacks/rfs-brand` v3.3.0).
 
 ## Brand Skill & Machine-Readable References
 - **Installable Agent Skill:** `npx skills add Real-Fruit-Snacks/rfs-brand` (`skills/rfs-brand/SKILL.md` with the repository overhaul checklist, local review runner, starter and verifier).

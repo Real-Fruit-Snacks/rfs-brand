@@ -14,8 +14,8 @@
         aspect: 1,
         units: "1024 × 1024 u",
         pixels: "512 × 512 px",
-        svg: "assets/rfs-avatar-dark.svg?v=3.2.0",
-        png: "assets/rfs-avatar-dark-512.png?v=3.2.0",
+        svg: "assets/rfs-avatar-dark.svg?v=3.3.0",
+        png: "assets/rfs-avatar-dark-512.png?v=3.3.0",
       };
     }
     const name = "rfs-sunrise-" + variant + "-" + surface;

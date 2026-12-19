@@ -1,6 +1,6 @@
 ---
 name: Real-Fruit-Snacks — Cyclorama Dawn
-version: "3.2.0"
+version: "3.3.0"
 description: Brand-wide Cyclorama Dawn design system (Steel & Beacon Orange) with LX 263 Beacon Horizon dark default and LX 512 Alabaster Day light opt-in.
 world: "stagecraft-theater-lighting-cyclorama-dawn"
 default_theme: dark
@@ -124,7 +124,7 @@ breakpoints:
   lg: "72em"
 ---
 
-# Design System: Real-Fruit-Snacks — Cyclorama Dawn (v3.2.0)
+# Design System: Real-Fruit-Snacks — Cyclorama Dawn (v3.3.0)
 
 Authoritative `DESIGN.md` aligned with [`BRAND.md`](../BRAND.md), [`brand/BRAND-RULES.md`](../brand/BRAND-RULES.md), and [`skills/rfs-brand/SKILL.md`](../skills/rfs-brand/SKILL.md).
 
@@ -135,6 +135,8 @@ Authoritative `DESIGN.md` aligned with [`BRAND.md`](../BRAND.md), [`brand/BRAND-
 The manual and RFS profile art show a striped Maritime Beacon Orange sun above six ridgelines. Fine Glacial Steel contours, crosshairs and a circular scale connect the landscape to the mark construction drawings. Use the matching [dark](assets/rfs-horizon-dark.svg) or [light](assets/rfs-horizon-light.svg) master. Place lettering beside the landscape on wide screens and above it on phones.
 
 Product interfaces retain the physical controls of a lighting console. Neutral matte black (`#050507`) is the default ground. Calibrated washes of **Glacial Steel** (`#1F547A`) and **Maritime Beacon Orange** (`#F06E2B`) connect **LX 263 Beacon Horizon** with **LX 512 Alabaster Day**, the opt-in light mode on `#F5F7F9`.
+
+Use the illustrated Afterglow valley for the RFS signature. For welcome screens, About dialogs and photographic covers, choose Dawn, Steel or Day. Keep the light and reflection in frame. Use a quiet, solid surface for controls and text. Check the actual crop in [Composition](index.html#composition).
 
 ## 2. Color Palette & Roles
 
@@ -149,6 +151,8 @@ Product interfaces retain the physical controls of a lighting console. Neutral m
 - **Focus Ring:** `2px solid var(--rfs-focus)` (`#FF9254` dark / `#AD3D0A` light) with `3px` `outline-offset` on `:focus-visible`.
 
 Machine-readable exports: [`brand/tokens/rfs.css`](../brand/tokens/rfs.css), [`brand/tokens/rfs.tokens.json`](../brand/tokens/rfs.tokens.json), [`brand/tokens/rfs.dtcg.json`](../brand/tokens/rfs.dtcg.json) (W3C DTCG), [`brand/tokens/rfs-tailwind.css`](../brand/tokens/rfs-tailwind.css) (Tailwind v4 `@theme`), and [`brand/tokens/rfs-tokens.ts`](../brand/tokens/rfs-tokens.ts).
+
+Use `--rfs-selection` with `--rfs-on-selection` for selected text. Editors can retain syntax colors under a selection. Test all syntax roles against selected, matched and changed lines in [Editor colors](index.html#editor-colors).
 
 ## 3. Typography Rules
 
@@ -186,6 +190,8 @@ Load `rfs.css`, then `rfs-components.css`, then optional zero-dependency `rfs-mo
 - **Flat Hairline-First Architecture:** Separate resting planes using `1px` full-perimeter hairlines (`--rfs-line`, `--rfs-line-strong` >= 3.11:1) and matte luminance steps (`--rfs-bg` → `--rfs-surface` → `--rfs-raised`)—never neon glows, glassmorphic floating pills, or heavy card drop shadows.
 - **Z-Index Scale:** `base: 0`, `sticky: 20`, `nav: 40`, `popover: 60`, `modal: 80`, `toast: 100`.
 - **Motion & CAD Geometry (`[dwg] rfs-01`–`rfs-06`):** Enabled by default on web UIs (`--rfs-ease`, `--rfs-ease-detent` 3.5% mechanical settle, `--rfs-ease-in-out`, `--rfs-ease-exit`, `--rfs-dur-fast: 150ms`, `--rfs-dur-base: 250ms`, `--rfs-dur-detent: 340ms`, `--rfs-dur-jump: 360ms`, `--rfs-dur-slow: 520ms`). SVG assets strictly follow the Static-First Invariant with keyframes guarded inside `@media (prefers-reduced-motion: no-preference)`. Geometric clear-space rules: `14u` (`1×rx`) on `64×64u` Sunrise tile (`rfs-01`), `16u` + `< 160px` collapse on `400×64u` lockup (`rfs-02`), `2u` inset + `44×44px` tap target on `24×24u` icons (`rfs-03`), `1200×560` + `40px` social bleed (`1280×640`) on Repo Cover v2 (`rfs-04`), `64px` shell header scrollbar lock (`rfs-05`), and bespoke **Product Icons & Favicons (`rfs-06`)** on the shared `64×64u rx 14` rising-wash chassis (centered `44×44u` symbol slot `10u` margin, zero internal bottom bar, `Ø 51.2u` 80% maskable safe circle, crisp at `16×16px`; exported via `tools/make-app-icon.py`; never clone `[RFS] + <NAME>` for standalone apps).
+
+For a welcome screen use `.rfs-welcome-copy` alongside `.rfs-welcome-art` inside `.rfs-welcome`. Put the action first on small screens. Use `.rfs-about-art` for a shallow crop above version information. Keep motion on the action, leave the artwork still and respect reduced motion. Compare the beginning, midpoint and end of each transition against the state it describes.
 
 ## 7. Do's and Don'ts
 

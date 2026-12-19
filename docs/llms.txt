@@ -1,4 +1,4 @@
-# rfs-brand — Real-Fruit-Snacks Cyclorama Dawn Brand System (v3.2.0)
+# rfs-brand — Real-Fruit-Snacks Cyclorama Dawn Brand System (v3.3.0)
 
 > Authoritative design system, agent skill, drop-in CSS/Tailwind/DTCG/TypeScript tokens, 60-icon Precision Silkscreen library, and deterministic SVG cover/mark generators for Real-Fruit-Snacks (RFS). Tagline: "Built local-first." World: Cyclorama Dawn (Glacial Steel & Maritime Beacon Orange). Modes: LX 263 Beacon Horizon (dark default, `#050507`) and LX 512 Alabaster Day (light opt-in, `#F5F7F9`).
 
@@ -17,6 +17,7 @@
 - [Agent Brand Rules (1-page contract)](https://real-fruit-snacks.github.io/rfs-brand/assets/BRAND-RULES.md): Concise rules block for `AGENTS.md` / `CLAUDE.md`.
 - [Installable Agent Skill (SKILL.md)](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/SKILL.md) bundles the references, verifier, favicon generator, repository review runner and starter.
 - [Repository overhaul checklist](https://real-fruit-snacks.github.io/rfs-brand/assets/repository-overhaul.md) covers public file selection, product UI, CLI, identity, artwork, Pages, docs, GitHub, distribution and live checks. Use `python skills/rfs-brand/scripts/overhaul.py --repo <checkout>` to start or resume a private evidence record. Inspect `public-files.md` for the full index, identical copies and possible additions. Add `--check` to verify completion.
+- [Afterglow in products](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/references/afterglow.md) covers light placement, static fallbacks, app surfaces, editor selections, media review and cover exports.
 - [Page Archetypes Reference](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/references/page-archetypes.md): 5 bespoke layout archetypes and decision tree.
 - [Web UI & Data Viz Reference](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/references/web-ui-components.md): Copy-ready HTML patterns, `--rfs-viz-1..6` chart palette, Tailwind v4 & TS bridges.
 - [Motion, 60-Icon Verbs, Product Icons & CAD Geometry Reference](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/skills/rfs-brand/references/motion-and-icons.md): Full 60-icon `part-*` verb table, `--rfs-ease-detent` hardware controls, 4 loaders, Product & App Icon contract, and `[dwg] rfs-01`–`rfs-06` clear-space specs.
@@ -27,10 +28,13 @@
 
 ## Machine-Readable Tokens & Drop-In Kits
 
-- [Developer starter](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-developer.zip) includes the [Theme check example](https://real-fruit-snacks.github.io/rfs-brand/starter.html), both Afterglow stills, tokens, fonts, templates, the skill and its repository verifier.
+- [Developer starter](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-developer.zip) includes the [Theme check example](https://real-fruit-snacks.github.io/rfs-brand/starter.html), three photographic stills, both illustrated Afterglow stills, web and editor colors, fonts, templates, the skill and its repository verifier.
+- [Editor overlays](https://real-fruit-snacks.github.io/rfs-brand/#editor-colors) preview three Cyclorama palettes. Merge the matching [color settings](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-editor.json) into the installed theme.
+- [Composition](https://real-fruit-snacks.github.io/rfs-brand/#composition) checks wide, square and phone layouts. [Motion studies](https://real-fruit-snacks.github.io/rfs-brand/#film-studies) show movement across depth, an eclipse path and impact timing.
+- [Film and wallpaper library](https://real-fruit-snacks.github.io/rfs-brand/#library) has silent previews and separate full-size media downloads. See [recording credits](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/docs/LANDSCAPES.md) and [English captions](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-captions.zip).
 - [Controls](https://real-fruit-snacks.github.io/rfs-brand/#controls) includes seven interactive examples with portable HTML.
 - [Motion](https://real-fruit-snacks.github.io/rfs-brand/#easing) compares five easing functions and durations taken from the published CSS tokens.
-- [Artwork](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-artwork.zip) includes Afterglow, the signature landscape, both themes and configurations for Afterglow, Flow, Terminal, Orbit and Contour covers. [From a cover to a tab](https://real-fruit-snacks.github.io/rfs-brand/#afterglow) shows how the valley becomes the profile mark and the letterless 16 px favicon.
+- [Artwork](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-artwork.zip) includes Afterglow, the signature landscape, both themes and configurations for Afterglow, Photo, Flow, Terminal, Orbit and Contour covers. [From a cover to a tab](https://real-fruit-snacks.github.io/rfs-brand/#afterglow) shows how the valley becomes the profile mark and the letterless 16 px favicon.
 - [GitHub profile picture](https://real-fruit-snacks.github.io/rfs-brand/#profile-picture) uses the same static Afterglow portrait in both themes, in the manual header and on the handbook cover. Upload the full [512 px PNG](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-avatar-dark-512.png). The [SVG](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs-avatar-dark.svg) keeps the Sunrise letters and segmented bar.
 
 - [CSS Custom Properties (`rfs.css`)](https://real-fruit-snacks.github.io/rfs-brand/assets/rfs.css): Full dark/light tokens, data-viz series, syntax roles, forced-colors, print, and `.rfs-shell` lock.

@@ -5,7 +5,6 @@ Small previews, proof data and captions live in Git. Full-size downloads
 are separate, versioned release assets. Only --media needs NumPy.
 """
 import argparse
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -15,26 +14,16 @@ import sys
 
 from PIL import Image
 
+from media_catalog import MANIFEST, VARIABLE, file_digest, load_manifest
+
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "docs/assets"
 ART = ASSETS / "landscapes"
-MANIFEST = ASSETS / "landscape-data.js"
-VARIABLE = "window.RFSLandscapeData"
 RELEASE = "v3.3.0"
 CROPS = {"wide": 3840, "square": 2160, "portrait": 1215}
 INKS = {"type": (244, 245, 248), "white": (255, 255, 255), "mute": (179, 181, 192)}
 SCENES = json.loads((ASSETS / "landscape-scenes.js").read_text(encoding="utf8")
                     .split("window.RFSLandscapeScenes = ", 1)[1].strip().removesuffix(";"))
-
-
-def load_manifest(data=None):
-    text = MANIFEST.read_text(encoding="utf8") if data is None else data.decode("utf8")
-    return json.loads(text.split(VARIABLE + " = ", 1)[1].strip().removesuffix(";"))
-
-
-def file_digest(file):
-    with file.open("rb") as stream:
-        return {"size": file.stat().st_size, "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
 
 
 def image_size(path, dimensions):
@@ -48,7 +37,10 @@ def image_size(path, dimensions):
 
 def movie(path, seconds, resolution, fps, stereo):
     """Check timing, channels and both stream types. Return the audio packet digest."""
-    probe = subprocess.check_output(["ffprobe", "-v", "error", "-of", "json", "-show_streams",
+    # A truncated fast-start MP4 can retain a valid-looking frame count in its header.
+    # Decode the local previews. Originals are checked byte for byte before probing.
+    count = [] if stereo else ["-count_frames"]
+    probe = subprocess.check_output(["ffprobe", "-v", "error", *count, "-of", "json", "-show_streams",
                                      "-show_format", str(path)])
     metadata = json.loads(probe)
     tags = [entry.get("tags", {}) for entry in [*metadata["streams"], metadata["format"]]]
@@ -58,7 +50,8 @@ def movie(path, seconds, resolution, fps, stereo):
     v = streams[0]
     if (len(streams) != (2 if stereo else 1) or v["codec_name"] != "h264"
             or (v["width"], v["height"]) != resolution or v["r_frame_rate"] != f"{fps}/1"
-            or int(v["nb_frames"]) != seconds * fps or float(v["duration"]) != seconds):
+            or int(v["nb_frames"]) != seconds * fps or float(v["duration"]) != seconds
+            or (not stereo and int(v.get("nb_read_frames", 0)) != seconds * fps)):
         raise ValueError(f"Video format mismatch in {path.name}")
     if stereo:
         a = streams[1]

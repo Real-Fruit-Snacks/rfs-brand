@@ -4,6 +4,8 @@ RFS brand manual, artwork and favicon generator
 
 <a href="https://real-fruit-snacks.github.io/rfs-brand/">
   <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover-light.png">
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
     <img alt="RFS Brand. The Afterglow portrait in a brass setting on a clothbound manual, with an orange pencil above the lake." src="docs/assets/cover-light.svg" width="100%">
   </picture>
@@ -16,20 +18,23 @@ RFS brand manual, artwork and favicon generator
 - [Choose a mark](https://real-fruit-snacks.github.io/rfs-brand/#identity) for an RFS page or draw a distinct icon for an app.
 - [Build an icon set](https://real-fruit-snacks.github.io/rfs-brand/#favicons) from a symbol or transparent PNG. Files stay on your device.
 - [Choose a cover](https://real-fruit-snacks.github.io/rfs-brand/#covers) and save it as a README image or a social card.
+- [Browse the Afterglow collection](https://real-fruit-snacks.github.io/rfs-brand/#library) for 12 short films and 4K artwork and desktop wallpapers.
 - [Try the developer kit](https://real-fruit-snacks.github.io/rfs-brand/#setup) with local fonts, 60 animated icons, components and design tokens.
 
 ## Run the manual locally
 
 Download and extract [rfs-brand.zip](https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest/download/rfs-brand.zip) or clone this repository.
-Run this command from the folder containing `docs/`.
+With Python 3.11 or newer, run this command from the folder containing `docs/`.
 
 ```powershell
-python -m http.server 8263 --bind 127.0.0.1 --directory docs
+python -m http.server 8263 --bind 127.0.0.1 --directory docs --protocol HTTP/1.1
 ```
 
 Open [the local manual](http://127.0.0.1:8263/). Press `/` to search all eight chapters.
 
 ## Reference
+
+[Editor colors](https://real-fruit-snacks.github.io/rfs-brand/#editor-colors) · [Motion studies](https://real-fruit-snacks.github.io/rfs-brand/#film-studies) · [Artwork and audio credits](docs/LANDSCAPES.md)
 
 [Run a repository overhaul](docs/USAGE.md#repository-overhaul) · [Review the full checklist](skills/rfs-brand/references/repository-overhaul.md)
 

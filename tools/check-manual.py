@@ -87,7 +87,7 @@ def check_contrast():
         raise ValueError("Regenerate the editor colors with tools/make-tokens.py")
     if (ASSETS / "rfs-editor.json").read_bytes() != (ROOT / "brand/tokens/rfs-editor.json").read_bytes():
         raise ValueError("Stale editor overrides in the manual")
-    print("[ok] 31 foregrounds on ten editor states in each of three Cyclorama palettes")
+    print("[ok] 31 foregrounds on 18 editor states in each of three Cyclorama palettes")
 
 
 def check_contrast_themes():
@@ -404,7 +404,8 @@ def check_bundles():
                 if kit.read(example) != (ROOT / example).read_bytes():
                     raise ValueError("Stale local instructions example")
                 skill = ROOT / "skills/rfs-brand"
-                for file in ("SKILL.md", "references/repository-overhaul.md", "references/motion-and-icons.md", "scripts/overhaul.py"):
+                for file in ("SKILL.md", "references/repository-overhaul.md", "references/motion-and-icons.md",
+                             "references/afterglow.md", "scripts/overhaul.py"):
                     if kit.read("skills/rfs-brand/" + file) != (skill / file).read_bytes():
                         raise ValueError(f"Stale review kit file {file}")
                 if (ASSETS / "repository-overhaul.md").read_bytes() != (skill / "references/repository-overhaul.md").read_bytes():
@@ -418,6 +419,8 @@ def check_bundles():
                     kit.getinfo(f"assets/afterglow-{theme}-static.png")
                 for asset in ("rfs-icons.svg", "rfs-horizon-dark.svg", "rfs-motion.js", "rfs-components.css", "rfs-editor.json"):
                     kit.getinfo("assets/" + asset)
+                for landscape in ("afterglow", "stillwater", "alpine-day"):
+                    kit.getinfo(f"assets/landscapes/{landscape}.webp")
                 kit.getinfo("skills/rfs-brand/scripts/make-app-icon.py")
                 with ZipFile(ASSETS / "identity/products/theme-check-dark.zip") as example:
                     for name in example.namelist():

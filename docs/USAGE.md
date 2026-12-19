@@ -15,12 +15,15 @@ Complete download links, repository layout, asset regeneration commands, and new
 
 ## Release Downloads
 
-Each GitHub release ships the full kit zip alongside the standalone CSS, DTCG/Tailwind/TypeScript exports, icon sprite, JSON tokens, and agent rules:
+The v3.3.0 release includes the source and previews, standalone kit files, full-size media and a SHA-256 checksum list. Download only the files you use.
 
 | File | Link |
 |---|---|
 | Full brand kit | https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest/download/rfs-brand.zip |
 | Developer starter | [rfs-developer.zip](assets/rfs-developer.zip) |
+| Editor settings | [rfs-editor.json](assets/rfs-editor.json) |
+| Film captions and recording credits | [rfs-captions.zip](assets/rfs-captions.zip) |
+| HD and 4K films, artwork and wallpapers | [Choose a scene](https://real-fruit-snacks.github.io/rfs-brand/#library) |
 | Artwork and cover files | [rfs-artwork.zip](assets/rfs-artwork.zip) |
 | Icon drawings and motion examples | [rfs-icons.zip](assets/rfs-icons.zip) |
 | CSS variables | https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest/download/rfs.css |
@@ -41,7 +44,7 @@ npx skills add Real-Fruit-Snacks/rfs-brand
 
 ## Preview and download artwork
 
-From a checkout, run `python -m http.server 8263 --bind 127.0.0.1 --directory docs` and open [the manual](http://127.0.0.1:8263/). The local server lets the browser load the SVG sprite. Press `/` to search, use the arrow keys to select a section, and press Enter to jump to it. Escape closes search.
+From a checkout with Python 3.11 or newer, run `python -m http.server 8263 --bind 127.0.0.1 --directory docs --protocol HTTP/1.1` and open [the manual](http://127.0.0.1:8263/). The local server lets the browser load the SVG sprite. Press `/` to search, use the arrow keys to select a section, and press Enter to jump to it. Escape closes search.
 
 [Chapter 01](index.html#identity) opens on the Afterglow portrait used in the header and on the handbook. The preview shows the circular crop. Both downloads retain the full square. Choose a variant and a background to download the SVG or PNG. The [Sunrise ZIP](assets/identity/rfs-sunrise.zip) contains all six variants for both backgrounds in both formats. The preview grid stays out of the exported artwork.
 
@@ -107,7 +110,13 @@ For a native `<progress>` element, set `max` to the total count. For example, `v
 
 [Easing curves](index.html#easing) samples the browser’s actual CSS easing functions, including the detent’s overshoot. Drag the time control to compare positions. [Duration](index.html#durations) compares five durations with a shared clock. The tile tracks elapsed time along the selected bar. The CSS example pairs that duration with the chosen easing curve. Copy the transition and change the selector and property for your interface. Quarter speed applies only to playback.
 
-[Motion patterns](index.html#patterns) groups 12 examples by use. Select a scene, pause it or drag the playhead. The theme change stays inside the preview. With reduced motion, you can still inspect the graph and copy CSS.
+[Motion patterns](index.html#patterns) groups 12 examples by use. Select a scene, pause it or drag the playhead. The theme change stays inside the preview. Use **Start**, **Midpoint** and **Finish** to inspect a state directly, including with reduced motion enabled.
+
+[Film studies](index.html#film-studies) uses three stops per clip. Follow the Moon through Totality, compare cloud depth in Stormfront and watch the sequence of events in Skyfall. Press Play or choose a frame to load a silent preview.
+
+[Composition](index.html#composition) frames Dawn, Steel and Day across wide, square and phone layouts. Use the guides to keep the light and its reflection clear. The WebP download keeps the original 16∶9 frame.
+
+[Films and wallpapers](index.html#library) has 12 scenes. Choose Artwork for an unlettered PNG, Desktop for a darker left edge or Film for a silent preview with separate HD and 4K stereo downloads. The crop and extra shading only change the example. Skyfall also includes a Splash still. See [captions and recording credits](LANDSCAPES.md).
 
 [From a cover to a tab](index.html#afterglow) compares a named social card, the Afterglow profile picture and the letterless 16 px valley.
 
@@ -119,7 +128,9 @@ For a native `<progress>` element, set `max` to the total count. For example, `v
 
 [Repository covers](index.html#covers) compares Afterglow, Photo, Flow, Terminal, Orbit and Contour designs for README, still and social exports. Show guides outlines the title column and the social crop. The cover generator loads make-afterglow.py from the same tools folder for Flow, Terminal, Orbit and Contour. **400 px preview** caps the displayed width and reports the measured size. Downloads keep their original dimensions.
 
-[Downloads & setup](index.html#setup) includes the [local developer kit](assets/rfs-developer.zip). [Preview Theme check](starter.html) in dark or light mode and choose **Check files** to verify two local stylesheets, the SVG sprite and the Afterglow and Stillwater images. Stop interrupts the check. Retry checks all five again. Back keeps the last report in the tab. Clear results asks for confirmation and leaves the files untouched. To run the same example locally, extract the kit, open a terminal in the folder containing `index.html`, run `python -m http.server 8264 --bind 127.0.0.1` and visit http://127.0.0.1:8264/. Replace the sample title, then extract the [favicon generator](index.html#favicons) ZIP beside `index.html` to replace the example artwork and manifest. For an existing page, switch to **Existing site** and use the supplied head snippet. Published release commands are separate.
+[Downloads & setup](index.html#setup) includes the [local developer kit](assets/rfs-developer.zip). [Preview Theme check](starter.html) in dark or light mode and choose **Check files** to verify two local stylesheets, the SVG sprite and the Afterglow and Stillwater images. Stop interrupts the check. Retry checks all five again. Back keeps the last report in the tab. Clear results asks for confirmation and leaves the files untouched. To run the same example locally, extract the kit, open a terminal in the folder containing `index.html`, run `python -m http.server 8264 --bind 127.0.0.1 --protocol HTTP/1.1` and visit http://127.0.0.1:8264/. Replace the sample title, then extract the [favicon generator](index.html#favicons) ZIP beside `index.html` to replace the example artwork and manifest. For an existing page, switch to **Existing site** and use the supplied head snippet. Published release commands are separate.
+
+Select **Artwork** for the three 1920 × 1080 WebP stills, the cover and banner archive or the English caption files. The developer kit includes the three stills in `assets/landscapes/`. See [Afterglow in products](../skills/rfs-brand/references/afterglow.md) for responsive welcome screens and About dialogs. Choose **Token exports** to download the CSS, JSON, TypeScript or optional editor settings separately.
 
 [Syntax & Mermaid](index.html#syntax) lets you compare code, a diff or the diagram in either theme. Copy the Mermaid source including its theme settings. The source uses the same direction as the preview, left to right on wide screens and top to bottom in narrow layouts. The manual uses a local diagram and ships no Mermaid runtime.
 
@@ -130,10 +141,10 @@ For a native `<progress>` element, set `max` to the total count. For example, `v
 ## Editor colors
 
 1. Install the Cyclorama themes from [RFS Themes](https://github.com/Real-Fruit-Snacks/rfs-themes). Choose Cyclorama Dawn, Cyclorama Steel or Cyclorama Day.
-2. Open [Editor colors](index.html#editor-colors) and select the matching palette. Copy its JSON or [download all three](assets/rfs-editor.json).
+2. Open [Editor colors](index.html#editor-colors) and select the matching palette. Try **Diff search** to see a match over a highlighted line and word. Copy its JSON or [download all three](assets/rfs-editor.json).
 3. In VS Code, open **Preferences: Open User Settings (JSON)**. If you already have `workbench.colorCustomizations`, merge only the bracketed theme entries into that object. Keep a copy of any values you replace. Save and try a selection, search and diff. Restore your former values to undo the change.
 
-The [theme color reference](https://code.visualstudio.com/api/references/theme-color) describes the supported keys. This download contains color overrides only. `tools/editor-syntax.json` records the 31 named foregrounds in each 3.1.0 Cyclorama theme from [RFS Themes](https://github.com/Real-Fruit-Snacks/rfs-themes/tree/d393910839caaec77d6f49c86291f5e5217e2291/apps/vscode/themes). Running `python tools/make-tokens.py` checks each foreground against the layered fills and regenerates the examples. The calculations cover these samples. Other extensions, editor hosts and user settings can change rendering.
+The [theme color reference](https://code.visualstudio.com/api/references/theme-color) describes the supported keys. This download contains color overrides only. `tools/editor-syntax.json` records the 31 named foregrounds in each 3.1.0 Cyclorama theme from [RFS Themes](https://github.com/Real-Fruit-Snacks/rfs-themes/tree/d393910839caaec77d6f49c86291f5e5217e2291/apps/vscode/themes). Running `python tools/make-tokens.py` checks each foreground against 18 fills, including search and inactive selections over inserted and removed text, and regenerates the examples. The calculations cover these samples. Other extensions, editor hosts and user settings can change rendering.
 
 ## Favicons
 
@@ -169,7 +180,7 @@ Photo, Flow, Terminal, Orbit and Contour have dedicated 1280 × 640 social cards
 
 Keep [handbook.svg](assets/handbook.svg) beside [cover.toml](assets/cover.toml) and run `python tools/make-cover.py docs/assets/cover.toml` to rebuild the manual’s README and social preview. For the lake without the handbook, set `file = "cover-art.svg"` and `file_light = "cover-art-light.svg"` in `[panel]`. Both landscapes are in the [artwork ZIP](assets/rfs-artwork.zip).
 
-All scripts use Python 3.11+, `fonttools`, `brotli`, `resvg-py`, and `pillow`. Every SVG outlines its glyphs from the self-hosted `.woff2` variable fonts in `tools/fonts/`, so assets render identically on GitHub, browsers, and image viewers with zero font dependencies.
+The generators use Python 3.11+ with `fonttools`, `brotli`, `resvg-py` and `pillow`. Every SVG outlines its glyphs from the self-hosted `.woff2` variable fonts in `tools/fonts/`, so assets render identically on GitHub, browsers, and image viewers with zero font dependencies.
 
 ```powershell
 python -m pip install fonttools brotli resvg-py pillow
@@ -177,9 +188,9 @@ python tools/make-marks.py
 python tools/make-product-examples.py
 python tools/make-icons.py
 python tools/make-avatar.py
+python tools/make-afterglow.py
 python tools/make-org-art.py
 python tools/make-cover.py docs/assets/cover.toml
-python tools/make-afterglow.py
 python tools/make-art-kit.py
 python tools/make-tokens.py
 python tools/check-manual.py
@@ -191,16 +202,30 @@ python tools/verify-brand.py --repo ../<target-repo> --json
 
 The manual lists its own version and kit date. The latest GitHub release can be older. Compare files from the same revision. A release keeps its original downloads when the manual changes.
 
-For a release, finish the checks above, review the working tree and commit the version and changelog. Run these commands from that clean checkout. Use the new version in place of `v3.2.0`.
+For the full check, run these commands in a clean Python 3.13 environment from the repository root. The preview check uses `ffprobe` from FFmpeg. The browser check uses two temporary loopback servers. It opens the manual and the extracted developer kit at phone and desktop widths.
 
 ```sh
-git archive --format=zip --prefix=rfs-brand-v3.2.0/ -o ../rfs-brand-v3.2.0.zip HEAD
-python tools/check-release.py --prepare ../rfs-brand-v3.2.0.zip ../downloads-v3.2.0
+python -m pip install -r tools/requirements.txt
+python -m playwright install chromium --only-shell
+python -m unittest discover -s tools -p "test_*.py"
+python tools/landscapes.py --inspect
+python tools/check-browser.py
 ```
 
-The second command creates a new folder with the full kit and 12 individual downloads. It refuses to overwrite an existing folder. The maintainer publishes those files together on GitHub, targeting the reviewed commit. Publishing creates the tag. Pushing a tag alone only runs verification.
+The release starts from a clean, reviewed commit. For v3.3.0, put the 24 original MP4 files and 26 PNGs listed in `docs/assets/landscape-data.js` in a separate folder called `media` beside the checkout. Keep the original files out of Git. Install NumPy for full-resolution contrast checks. The full check also uses `ffmpeg` to compare the audio in the two editions.
 
-To check an existing release, build the archive from its tag in place of `HEAD`. Download the 13 release assets to a separate, empty folder. Pass that folder as the second argument and omit `--prepare`. The check compares the full archive entry by entry and each individual download byte for byte. It also reads the developer, artwork and icon ZIPs to check their integrity.
+```sh
+python -m pip install numpy
+python tools/landscapes.py --media ../media --inspect
+git archive --format=zip --prefix=rfs-brand-v3.3.0/ -o ../rfs-brand-v3.3.0.zip HEAD
+python tools/check-release.py --prepare --media ../media ../rfs-brand-v3.3.0.zip ../downloads-v3.3.0
+```
+
+The last command creates a fresh folder with the full source ZIP, 14 individual kit files, 50 originals and `SHA256SUMS`. It refuses to overwrite an existing folder. With `--kit-only` in place of `--media ../media`, the command checks just the source package and its individual kit files. This smaller folder is for testing and lacks the release media.
+
+Before publishing, require passing checks on the candidate and its matching tag. Upload the 66 files to a draft release, check the uploaded digests, then publish as Real-Fruit-Snacks. The release workflow verifies the public downloads separately. A tag alone does not publish a release.
+
+To check a published release, build the same archive from the tag instead of `HEAD`. Download all 66 assets into an empty folder and run `python tools/check-release.py ../rfs-brand-v3.3.0.zip ../downloads-v3.3.0`. The verifier compares the source archive entry by entry, checks the standalone files against the tagged versions and verifies every media size and SHA-256 digest. The release checksum file covers all 65 other downloads.
 
 ## Repository overhaul
 

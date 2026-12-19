@@ -49,19 +49,29 @@ def build_previews():
                 raise ValueError(f"{label} {key} check {worst}, {fill} and {edge}")
             checks[key] = dict(fill=fill, edge=edge, ratio=round(ratio, 2), style=worst)
 
+        # Search matches and repeated selections share the same fill and edge.
+        # Require both to keep the checked compositing behavior.
+        for prop in ("Background", "Border"):
+            if colors["editor.selectionHighlight" + prop] != colors["editor.findMatchHighlight" + prop]:
+                raise ValueError(f"{label} repeated selections differ from the checked search colors")
+
         check("selection", colors["editor.selectionBackground"], colors["editorCursor.foreground"])
         check("find", colors["editor.findMatchBackground"], colors["editor.findMatchBorder"])
-        for suffix, backdrop in [("", bg), ("Line", line)]:
-            check("inactive" + suffix, over(colors["editor.inactiveSelectionBackground"], backdrop),
-                  colors["tab.unfocusedActiveBorderTop"])
-            check("match" + suffix, over(colors["editor.findMatchHighlightBackground"], backdrop),
-                  colors["editor.findMatchHighlightBorder"])
+        backdrops = {"": bg, "Line": line}
         for key in ("removed", "inserted"):
             prefix = "diffEditor." + key
             strip = over(colors[prefix + "LineBackground"], bg)
             edge = colors[prefix + "TextBorder"]
             check(key + "Line", strip, edge)
-            check(key, over(colors[prefix + "TextBackground"], strip), edge)
+            text = over(colors[prefix + "TextBackground"], strip)
+            check(key, text, edge)
+            backdrops[key.title() + "Line"] = strip
+            backdrops[key.title()] = text
+        for suffix, backdrop in backdrops.items():
+            check("inactive" + suffix, over(colors["editor.inactiveSelectionBackground"], backdrop),
+                  colors["tab.unfocusedActiveBorderTop"])
+            check("match" + suffix, over(colors["editor.findMatchHighlightBackground"], backdrop),
+                  colors["editor.findMatchHighlightBorder"])
         for key in ["activeBorderTop", "unfocusedActiveBorderTop", "activeModifiedBorder"]:
             if contrast(colors["tab." + key], bg) < 3:
                 raise ValueError(f"Tab edge too faint for {label} {key}")
