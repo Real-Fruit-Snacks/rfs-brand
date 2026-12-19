@@ -25,6 +25,7 @@
 .wk-bar > .rfs-link-prose, #kit-generate:not([hidden]) { display: inline-flex; justify-self: start; align-items: center; min-height: 44px; font-weight: 600; font-size: .94rem; }
 .wk-status, .wk-mono, .ld-grid .wk-row span, #ld-scrub-out { font: 500 .8rem/1.55 var(--rfs-font-mono); color: var(--rfs-steel-ink); }
 .wk-status[data-state="ok"] { color: var(--rfs-signal); }
+.wk-status[data-state="warn"] { color: var(--rfs-accent); }
 .wk-status[data-state="x"] { color: var(--rfs-fault); }
 .wk-code.rfs-code-card { margin: 0; border-radius: 0; border-width: 1px 0 0; }
 .wk-code .rfs-code-head { flex-wrap: wrap; gap: .7rem; padding: .35rem var(--pad); }
@@ -578,7 +579,84 @@
   .family-tab span { padding-inline: .38rem; font-size: .74rem; gap: .4rem; }
 }
 
-/* A still frame doubles as the zero-transfer state for each film. */
+/* Film and wallpaper library. The selected image never carries a control. */
+#library-panel [hidden] { display: none; }
+#library-panel .library-navigation button { padding-inline: .85rem; min-width: 44px; }
+#library-panel .library-navigation .wk-actions { gap: .8rem; }
+#library-scene { min-width: 12.25rem; }
+#library-mode { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#wall-moment { padding: 1rem var(--pad); border-bottom: 1px solid var(--rfs-line); }
+#wall-controls .rfs-select { font-variant-numeric: tabular-nums; }
+#wall-matte { background: var(--proof); }
+#wall-preview {
+  position: relative; margin: auto; width: 100%; aspect-ratio: 16/9;
+  background: var(--rfs-bg-dark); container: wallpaper / inline-size;
+}
+#wall-preview[data-crop=square] { width: min(100%, 32rem); aspect-ratio: 1; }
+#wall-preview[data-crop=portrait] { width: min(100%, 18rem); aspect-ratio: 9/16; }
+#wall-preview img { display: block; height: 100%; width: 100%; object-fit: cover; }
+#wall-preview::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg in oklab, rgb(5 5 7 / var(--wall-shade,0%)) 15%, transparent 45%);
+}
+#wall-strip {
+  position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 15%;
+  border-right: 1px dashed white; box-shadow: 1px 0 0 #050507aa;
+}
+#wall-strip b {
+  position: absolute; inset-inline: 0; text-align: center; color: var(--wall-ink);
+  top: clamp(6%,var(--wall-sample),94%); transform: translateY(-50%);
+  font: 600 min(4.5rem,9cqi)/1 var(--rfs-font-sans); letter-spacing: -.03em;
+}
+#wall-preview[data-crop=wide] #wall-strip b { top: clamp(10%,var(--wall-sample),90%); }
+#wall-readings {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 1rem var(--pad);
+  gap: .8rem; margin: 0; color: var(--rfs-mute); font-size: .9rem;
+}
+#wall-readings dd { margin: .4rem 0 0; font: 550 .94rem var(--rfs-font-mono); color: var(--rfs-text); }
+#wall-proof .code-disclosure p { margin-bottom: 1rem; }
+#library-panel .code-disclosure, #app-primitives .wk-panel .code-disclosure { margin: 0; padding-inline: var(--pad); border-bottom: 0; }
+#library-panel .code-disclosure[open], #app-primitives .wk-panel .code-disclosure[open] { padding-bottom: var(--pad); }
+#library-notes { border-top: 1px solid var(--rfs-line); }
+#library-title { color: var(--rfs-text); font-weight: 750; }
+#library-downloads .wk-bar { border: 0; padding-bottom: .55rem; }
+#library-help { font-size: .875rem; padding: 0 var(--pad) var(--pad); }
+#library-thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
+#library-thumbs button {
+  display: grid; align-content: start; gap: .5rem; padding: 0 0 .75rem; text-align: center;
+  border: 1px solid var(--rfs-line); border-radius: var(--rfs-radius-sm);
+  color: var(--rfs-text); background: var(--rfs-rail); font: 650 .93rem/1.4 var(--rfs-font-sans);
+}
+#library-thumbs img { display: block; width: 100%; height: auto; border-radius: 5px 5px 0 0; }
+#library-thumbs button:is(:hover,[aria-pressed=true]) { border-color: var(--rfs-beacon-ink); color: var(--rfs-beacon-ink); }
+#library-thumbs button[aria-pressed=true] { text-decoration: underline; text-underline-offset: .2em; }
+#library-thumbs button:focus-visible { outline: 2px solid var(--rfs-focus); outline-offset: 3px; }
+@media (forced-colors: active) {
+  #wall-preview, #wall-strip, #wall-strip b { forced-color-adjust: none; }
+  #library-thumbs button[aria-pressed=true] { border: 2px solid Highlight; }
+}
+@container (width < 38rem) {
+  #library-thumbs { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #library-actions { width: 100%; gap: .6rem; }
+  #library-actions :is(a,button) { flex: auto; }
+  #wall-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #wall-controls label { display: grid; gap: .35rem; }
+}
+@container (width < 30rem) {
+  #library-mode { padding-inline: .65rem; gap: .35rem; }
+  #library-mode label { padding-inline: .3rem; font-size: .86rem; }
+  #library-panel .library-navigation > * { width: 100%; justify-content: space-between; }
+  #library-scene { flex: 1; min-width: 0; }
+  #wall-controls { grid-template-columns: 1fr; }
+  #wall-controls label { grid-template-columns: 3rem 1fr; }
+  #wall-readings { grid-template-columns: 1fr; }
+  #wall-readings > div { display: flex; justify-content: space-between; gap: .4rem; flex-wrap: wrap; }
+  #wall-readings dd { margin: 0; }
+  #library-thumbs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #library-thumbs button { font-size: .825rem; }
+}
+
+/* Each film starts on a still frame. */
 #study-player > img { display: block; width: 100%; height: auto; }
 .film-image { position: relative; aspect-ratio: 16/9; background: var(--rfs-bg-dark); }
 .film-image :is(video,img) {
