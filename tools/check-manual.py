@@ -12,6 +12,8 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
+from editor_colors import build_previews
+
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 ASSETS = DOCS / "assets"
@@ -71,6 +73,7 @@ def check_contrast():
                 check(c[fg], c[bg], 4.5, f"{theme} {fg} on {bg}")
             check(c["line-strong"], c[bg], 3, f"{theme} control edge on {bg}")
         for fg, states in [
+            ("on-selection", ("selection",)),
             ("on-primary", ("primary", "primary-hover", "primary-press")),
             ("on-fault", ("fault-fill", "fault-fill-hover")),
             ("on-steel", ("steel-fill",)),
@@ -79,6 +82,11 @@ def check_contrast():
                 check(c[fg], c[bg], 4.5, f"{theme} {fg} on {bg}")
     print("[ok] Both themes pass text, control edge and solid button contrast checks")
     check_contrast_themes()
+    if (ASSETS / "editor-colors.js").read_text(encoding="utf-8") != build_previews():
+        raise ValueError("Regenerate the editor colors with tools/make-tokens.py")
+    if (ASSETS / "rfs-editor.json").read_bytes() != (ROOT / "brand/tokens/rfs-editor.json").read_bytes():
+        raise ValueError("Stale editor overrides in the manual")
+    print("[ok] 31 foregrounds on ten editor states in each of three Cyclorama palettes")
 
 
 def check_contrast_themes():
@@ -383,7 +391,7 @@ def check_bundles():
                     raise ValueError("The developer kit contains an outdated brand checker")
                 for theme in ("dark", "light"):
                     kit.getinfo(f"assets/afterglow-{theme}-static.png")
-                for asset in ("rfs-icons.svg", "rfs-horizon-dark.svg", "rfs-motion.js", "rfs-components.css"):
+                for asset in ("rfs-icons.svg", "rfs-horizon-dark.svg", "rfs-motion.js", "rfs-components.css", "rfs-editor.json"):
                     kit.getinfo("assets/" + asset)
                 kit.getinfo("skills/rfs-brand/scripts/make-app-icon.py")
                 with ZipFile(ASSETS / "identity/products/theme-check-dark.zip") as example:

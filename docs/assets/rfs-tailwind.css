@@ -31,6 +31,8 @@
   --color-rfs-on-fault: var(--rfs-on-fault);
   --color-rfs-code-bg: var(--rfs-code-bg);
   --color-rfs-focus: var(--rfs-focus);
+  --color-rfs-selection: var(--rfs-selection);
+  --color-rfs-on-selection: var(--rfs-on-selection);
 
   /* Ordered 6-series data visualization palette */
   --color-rfs-viz-1: var(--rfs-viz-1);

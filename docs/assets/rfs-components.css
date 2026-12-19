@@ -29,8 +29,9 @@
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--rfs-beacon) 32%, transparent);
-  color: var(--rfs-text);
+  background-color: var(--rfs-selection);
+  color: var(--rfs-on-selection);
+  text-shadow: none;
 }
 
 /* ---- Buttons (zero gradient border bleed) ---- */
