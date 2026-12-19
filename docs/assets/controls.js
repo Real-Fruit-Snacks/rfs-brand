@@ -455,9 +455,13 @@
 (() => {
   const shell = document.querySelector("#shell-example");
   const files = shell.querySelector(".rfs-scroll-region");
-  const sort = shell.querySelector("button");
+  const sort = shell.querySelector("#shell-sort");
+  const back = shell.querySelector("#shell-back"), home = shell.querySelector("#shell-home");
+  const browse = shell.querySelector("#shell-browse"), about = shell.querySelector("#shell-about");
+  const info = document.querySelector("#shell-info");
   const position = document.querySelector("#shell-position");
   const update = () => {
+    if (files.hidden) return;
     const box = files.getBoundingClientRect();
     const links = Array.from(files.children);
     const visible = links.filter(el => {
@@ -467,6 +471,32 @@
     const start = links.indexOf(visible[0]) + 1;
     position.textContent = "[i] Files " + start + "–" + (start + visible.length - 1) + " of " + links.length;
   };
+  function showHome(welcome, focus = true) {
+    shell.toggleAttribute("data-home", welcome);
+    home.hidden = about.hidden = !welcome;
+    files.hidden = back.hidden = sort.hidden = welcome;
+    if (welcome) {
+      position.textContent = "[i] Welcome · " + files.children.length + " files";
+    } else {
+      files.scrollTop = 0;
+      update();
+    }
+    if (focus) {
+      const target = welcome ? browse : files;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
+  }
+  const sorted = Array.from(files.children).sort((a, b) => a.textContent.trim().localeCompare(b.textContent.trim(), "en"));
+  files.append(...sorted);
+  showHome(true, false);
+  browse.addEventListener("click", () => showHome(false));
+  back.addEventListener("click", () => showHome(true));
+  about.addEventListener("click", () => info.showModal());
+  info.addEventListener("close", () => about.focus({ preventScroll: true }));
+  shell.addEventListener("keydown", e => {
+    if (!files.hidden && e.key === "Escape") { e.stopPropagation(); showHome(true); }
+  });
   for (const radio of document.querySelectorAll('[name="app-width"]')) {
     radio.addEventListener("change", () => shell.toggleAttribute("data-phone", radio.value === "compact"));
   }
@@ -474,15 +504,44 @@
   sort.addEventListener("click", () => {
     const reversed = sort.getAttribute("aria-pressed") === "true";
     sort.setAttribute("aria-pressed", String(!reversed));
-    files.append(...Array.from(files.children).reverse());
+    files.append(...(reversed ? sorted : [...sorted].reverse()));
     files.scrollTop = 0;
     update();
   });
   files.addEventListener("scroll", update, { passive: true });
-  new ResizeObserver(update).observe(files);
+  // Layout changes caused by the status belong to the next paint.
+  new ResizeObserver(() => requestAnimationFrame(update)).observe(files);
   window.RFSManual.codeSample("shell-code", "app shell")(
-    '<body class="rfs-shell">\n  <header class="rfs-shell-header">Artwork files</header>\n' +
-    '  <main class="rfs-scroll-region" tabindex="0" aria-label="Artwork files">\n    <!-- File list -->\n  </main>\n</body>'
+    `<body class="rfs-shell">
+  <header class="rfs-shell-header">
+    <span id="back" hidden><button class="rfs-btn rfs-btn-ghost">Back</button></span>
+    Artwork files
+  </header>
+  <main class="rfs-scroll-region" tabindex="0" aria-label="Artwork files">
+    <section class="rfs-welcome" id="welcome" hidden>
+      <div class="rfs-welcome-copy">
+        <h1>Afterglow</h1>
+        <button id="browse" class="rfs-btn rfs-btn-beacon">Browse files</button>
+      </div>
+      <img class="rfs-welcome-art" src="assets/landscapes/afterglow.webp" alt="">
+    </section>
+    <div id="files" tabindex="-1">
+      <a class="rfs-btn rfs-btn-outline" href="assets/landscapes/afterglow.webp" download>Afterglow · WebP</a>
+    </div>
+  </main>
+  <script>
+    const get = id => document.getElementById(id);
+    function showFiles(open, focus = true) {
+      get("welcome").hidden = open;
+      get("back").hidden = get("files").hidden = !open;
+      document.querySelector("main").scrollTop = 0;
+      if (focus) get(open ? "files" : "browse").focus();
+    }
+    get("browse").onclick = () => showFiles(true);
+    get("back").querySelector("button").onclick = () => showFiles(false);
+    showFiles(false, false);
+  </script>
+</body>`
   );
 })();
 

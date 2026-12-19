@@ -294,6 +294,14 @@ Every Real-Fruit-Snacks CLI speaks the same plain, scannable console grammar—m
 
 ## 12. UI States, Layer Scale & Print / Transparency
 
+### Welcome, work and About
+
+Use `.rfs-welcome` with `.rfs-welcome-copy` on a solid surface and `.rfs-welcome-art` alongside. When the container is narrower than 38 rem, the image moves below the action. Use decorative alt text (`alt=""`) when the copy explains the task. A welcome or empty screen should name the next action.
+
+Move keyboard focus to the workspace on entry and restore it to the action on return. Keep lists, forms and progress on opaque surfaces. Keep the header fixed above the scroll region. If a task can stop, handle cancellation during the work and surface a retry. Keep reports until the user clears them or closes the tab.
+
+Use `.rfs-about-art` for a short landscape in an About dialog. Keep the title, description and Close button visible. Return focus to the opener after Escape or Close. The [starter](https://real-fruit-snacks.github.io/rfs-brand/starter.html) and [app shell](https://real-fruit-snacks.github.io/rfs-brand/#app-primitives) demonstrate these states.
+
 - **Component Kit (`brand/tokens/rfs-components.css`):** Load directly after `rfs.css` for standardized `.rfs-btn*` (including `.rfs-btn-fault` for destructive confirmations), `.rfs-badge` (`D · Terminal Token`), `.rfs-shell` / `.rfs-scroll-region`, `.rfs-dialog`, `.rfs-link-*`, `.rfs-mark-*`, `.rfs-kbd`, `.rfs-callout`, `.rfs-input`, `.rfs-progress`, and `.rfs-state-box`.
 - **Scrollbar Placement (App-Shell Rule):** The vertical scrollbar must **never** extend to the top of the screen alongside a top header or navigation bar. Use `.rfs-shell` (`height: 100dvh; overflow: hidden; display: flex; flex-direction: column`) with the header in `.rfs-shell-header` and all scrollable content inside `.rfs-scroll-region` (`flex: 1; min-height: 0; overflow-y: auto`) so the scrollbar begins cleanly at the header's bottom hairline. Style scrollbars with `scrollbar-width: thin` and `scrollbar-color: var(--rfs-sb-thumb) var(--rfs-sb-track)` (≥ 3:1 thumb contrast, high-contrast override under `prefers-contrast: more`, WebKit fallback inside `@supports not (scrollbar-color: auto)`, and `overflow: visible` reset in `@media print`).
 - **Zero Native Browser Modals or Popups:** Never use `window.alert()`, `window.confirm()`, or `window.prompt()` in any RFS web app or tool. All dialogs must be branded Cyclorama Dawn HTML `<dialog class="rfs-dialog">` modals opened via `command="show-modal"` / `showModal()` (with `overscroll-behavior: contain` on both `dialog:modal` and `dialog::backdrop`, `overflow: hidden` on `::backdrop`, and `@starting-style` + `transition-behavior: allow-discrete` transitions).

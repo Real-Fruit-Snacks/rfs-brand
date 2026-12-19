@@ -2189,12 +2189,12 @@
           <p class="wk-note" id="states-cap">The <a href="#controls">controls kit</a> includes the styles for all four indicators. Load <code>rfs-motion.js</code> to draw the LED cells and sync the ring.</p>
         </div>
 
-        <div class="sub-block wk" id="app-primitives" tabindex="-1" data-keywords="shell blueprint scroll focus keyboard touch target">
+        <div class="sub-block wk" id="app-primitives" tabindex="-1" data-keywords="shell blueprint scroll focus keyboard touch target welcome screen app empty states about workspace">
           <div class="type-heading">
             <div><span class="sub-tag">05.3 / Layout</span><h3>App shell</h3></div>
 
           </div>
-          <p class="type-intro">Scroll the files or tab through the links. The header stays in place, and the scrollbar starts below it.</p>
+          <p class="type-intro">Open the artwork list and tab through the downloads. The landscape gives way to a solid workspace. The header stays in place as the files scroll.</p>
           <div class="wk-panel">
             <div class="wk-bar">
               <fieldset class="logo-options wk-tabs"><legend class="visually-hidden">Shell width</legend>
@@ -2206,10 +2206,23 @@
             <div class="shell-stage">
               <div class="rfs-shell" id="shell-example">
                 <header class="rfs-shell-header wk-row">
+                  <button type="button" id="shell-back" class="rfs-btn rfs-btn-ghost" hidden>Back</button>
                   <strong>Artwork files</strong>
-                  <button type="button" class="rfs-btn rfs-btn-ghost" aria-label="Sort files in reverse order" aria-pressed="false"><svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-chevron-down"/></svg> Sort</button>
+                  <button type="button" class="rfs-btn rfs-btn-ghost" id="shell-about" aria-haspopup="dialog" hidden>About</button>
+                  <button type="button" id="shell-sort" class="rfs-btn rfs-btn-ghost" aria-label="Sort files in reverse order" aria-pressed="false"><svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-chevron-down"/></svg> Sort</button>
                 </header>
-                <div class="rfs-scroll-region" role="region" aria-label="Artwork files" tabindex="0">
+                <div class="rfs-welcome" id="shell-home" hidden>
+                  <div class="rfs-welcome-copy">
+                    <h4>Afterglow</h4>
+                    <p>Choose a landscape, a cover or a mark to save on this device.</p>
+                    <button type="button" class="rfs-btn rfs-btn-beacon" id="shell-browse">Browse files<svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-arrow-right"/></svg></button>
+                  </div>
+                  <img class="rfs-welcome-art" src="assets/landscapes/afterglow.webp" width="1920" height="1080" alt="" loading="lazy">
+                </div>
+                <div id="shell-list" class="rfs-scroll-region" role="region" aria-label="Artwork files" tabindex="0">
+                  <a href="assets/landscapes/afterglow.webp" download><img src="assets/landscapes/afterglow.webp" loading="lazy" alt="" width="56" height="32"><span>afterglow.webp</span><svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-download"/></svg></a>
+                  <a href="assets/landscapes/alpine-day.webp" download><img src="assets/landscapes/alpine-day.webp" loading="lazy" alt="" width="56" height="32"><span>alpine-day.webp</span><svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-download"/></svg></a>
+                  <a href="assets/landscapes/stillwater.webp" download><img src="assets/landscapes/stillwater.webp" loading="lazy" alt="" width="56" height="32"><span>stillwater.webp</span><svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-download"/></svg></a>
                   <a href="assets/cover-dark.png?v=3.3.0" download><img src="assets/cover-dark.png?v=3.3.0" loading="lazy" alt="" width="56" height="32"><span>cover-dark.png</span><svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-download"/></svg></a>
                   <a href="assets/cover-dark.svg?v=3.3.0" download><img src="assets/cover-dark.png?v=3.3.0" loading="lazy" alt="" width="56" height="32"><span>cover-dark.svg</span><svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-download"/></svg></a>
                   <a href="assets/cover-light.png?v=3.3.0" download><img src="assets/cover-light.png?v=3.3.0" loading="lazy" alt="" width="56" height="32"><span>cover-light.png</span><svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-download"/></svg></a>
@@ -2224,12 +2237,23 @@
               </div>
             </div>
             <div class="wk-bar"><span class="wk-status" id="shell-position"></span><span class="wk-mono">64 px header · 44 px minimum target</span></div>
-            <div class="rfs-code-card wk-code">
-              <div class="rfs-code-head"><span class="rfs-badge b-steel"><span class="k">[html]</span></span></div>
-              <pre class="rfs-code-block"><code id="shell-code"></code></pre>
-            </div>
+            <details class="code-disclosure">
+              <summary>Welcome and Back example</summary>
+              <div class="rfs-code-card wk-code">
+                <div class="rfs-code-head"><span class="rfs-badge b-steel"><span class="k">[html]</span></span></div>
+                <pre class="rfs-code-block"><code id="shell-code"></code></pre>
+              </div>
+            </details>
           </div>
-          <p class="wk-note">Give the scroll region a name and a place in the tab order. Keep at least 5 px around focused controls for the outline and its offset.</p>
+          <dialog class="rfs-dialog" id="shell-info" aria-labelledby="shell-info-name" aria-describedby="shell-info-desc">
+            <img class="rfs-about-art" loading="lazy" src="assets/landscapes/stillwater.webp" alt="" width="1920" height="1080">
+            <form method="dialog" class="rfs-dialog-body">
+              <h4 class="rfs-dialog-title" id="shell-info-name">About Artwork files</h4>
+              <p class="rfs-dialog-copy" id="shell-info-desc">The landscapes are 1920 × 1080 WebP images. Choose SVG for scalable artwork or PNG for a fixed-size cover. Files download individually.</p>
+              <div class="rfs-dialog-actions"><button type="submit" class="rfs-btn rfs-btn-outline" autofocus>Close</button></div>
+            </form>
+          </dialog>
+          <p class="wk-note">Give the scroll region a name and a place in the tab order. Leave 5 px around each control for its focus ring. Try the <a href="starter.html">starter app</a> to see the same layout with live file checks.</p>
           <details class="code-disclosure">
             <summary>Header, scrolling and keyboard focus</summary>
             <dl id="shell-blueprint" class="layout-measures">

@@ -15,7 +15,8 @@
       }
     } catch (e) {}
   </script>
-  <title>theme-check — Real-Fruit-Snacks</title>
+  <title>Theme check — Real-Fruit-Snacks</title>
+  <meta name="description" content="Check the local styles, artwork and icons in an RFS starter project.">
   <!-- Always ship this app's own bespoke Product Icon ([dwg] rfs-06, 64x64u rx 14 Cyclorama chassis) — never reuse the parent RFS monogram -->
   <link rel="icon" href="assets/identity/products/theme-check-dark-favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="assets/identity/products/theme-check-dark-icon.svg" type="image/svg+xml" sizes="any">
@@ -30,43 +31,39 @@
     .wrap { width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
     .hdr { background: var(--rfs-rail); border-bottom: 1px solid var(--rfs-line); }
     .hdr-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 4rem; }
-    .brand { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--rfs-text); text-decoration: none; font: 800 1.4rem/1 var(--rfs-font-display); letter-spacing: 0.055em; text-transform: uppercase; }
-    main { padding-block: clamp(2rem, 5vw, 3.5rem); display: grid; gap: 2rem; }
-    h1 { margin: 0; font: 800 clamp(2.4rem, 1.5rem + 3vw, 4.2rem)/0.96 var(--rfs-font-display); letter-spacing: 0.055em; text-transform: uppercase; }
-    .lede { margin: 0; max-width: 41ch; color: var(--rfs-mute); line-height: 1.5; }
-    .intro {
-      --art: url("assets/afterglow-dark-static.png");
-      position: relative;
-      isolation: isolate;
-      display: grid;
-      align-content: center;
-      gap: 1.15rem;
-      min-height: clamp(23rem, 38vw, 29rem);
-      padding: 2.5rem 52% 2.5rem clamp(1.2rem, 3vw, 2.8rem);
-      border: 1px solid var(--rfs-line);
-      border-radius: var(--rfs-radius-md);
-      overflow: hidden;
-    }
-    :root:has(meta[name="color-scheme"][content="light"]) .intro { --art: url("assets/afterglow-light-static.png"); }
-    .intro::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: 0 0 0 33%;
-      background: var(--art) 50% 48% / cover;
-      mask-image: linear-gradient(90deg in oklab, transparent, black 44%);
-    }
-    .intro .rfs-badge { justify-self: start; }
-    .rfs-btn { min-height: 44px; }
+    [hidden] { display: none !important; }
+    .brand { display: inline-flex; min-block-size: 44px; align-items: center; gap: .65rem; color: var(--rfs-text); text-decoration: none; font: 750 1.15rem/1.15 var(--rfs-font-sans); }
+    main { padding-block: clamp(1rem, 4vw, 3rem); display: grid; gap: 1.25rem; }
+    main > * { min-width: 0; }
+    .intro, .report { border: 1px solid var(--rfs-line); border-radius: var(--rfs-radius-md); }
+    h1, .intro h2 { margin: 0; font: 800 clamp(2.1rem, 6cqi, 4.3rem)/1 var(--rfs-font-display); letter-spacing: .045em; text-transform: uppercase; }
+    .rfs-btn { min-height: 44px; min-width: 44px; }
     .rfs-code-block .rfs-tok-kw { white-space: nowrap; }
-    .demo { display: grid; gap: .9rem; }
-    .demo h2 { font-size: 1.2rem; margin: 0; }
-    .demo output { color: var(--rfs-steel-ink); font: .85rem/1.5 var(--rfs-font-mono); }
-    @media (max-width: 52rem) {
-      .intro { padding: 1.4rem 1rem 53vw; }
-      .intro::before { inset: auto 0 0; height: 51vw; mask-image: linear-gradient(180deg in oklab, transparent, black 23%); }
-      .brand { font-size: 1.12rem; }
-      .hdr-inner { gap: .5rem; }
+    .report { display: grid; gap: 1rem; padding: clamp(1rem, 3vw, 2.25rem); background: var(--rfs-rail); }
+    .report h2 { margin: 0; font: 750 1.45rem/1.1 var(--rfs-font-sans); }
+    .report output { color: var(--rfs-steel-ink); font: .88rem/1.6 var(--rfs-font-mono); }
+    .report ul { list-style: none; margin: 0; padding: 0; }
+    .report li { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .5rem; padding-block: .75rem; border-bottom: 1px solid var(--rfs-line); }
+    .report code { font: .86rem/1.5 var(--rfs-font-mono); overflow-wrap: anywhere; }
+    .report button:focus-visible, .brand:focus-visible, .report h2:focus-visible { outline: 2px solid var(--rfs-focus); outline-offset: 3px; }
+    .report .rfs-progress { width: 100%; }
+    .report .rfs-progress[data-failed] { --progress-bar-fill: var(--rfs-fault); --progress-bar-animation: none; }
+    .report .rfs-progress[data-stopped] { --progress-bar-fill: var(--rfs-mute); --progress-bar-animation: none; }
+    @media (max-width: 29rem) {
+      .report li { flex-direction: column; align-items: flex-start; gap: .45rem; }
+      .report .row { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+      #remove { grid-column: 1/-1; }
+    }
+    .report output[data-state="fail"] { color: var(--rfs-fault); }
+    details { border-block: 1px solid var(--rfs-line); }
+    summary { padding-block: 1rem; cursor: pointer; font-weight: 650; }
+    details p { margin-top: 0; color: var(--rfs-mute); line-height: 1.55; }
+    details .rfs-code-card { margin-bottom: 1.15rem; }
+    @media (max-width: 32rem) {
+      .hdr-inner { padding-block: .5rem; gap: .5rem; }
+      .brand { font-size: 1rem; max-width: 11ch; }
+      .hdr-inner .rfs-btn { padding-inline: .6rem; font-size: .87rem; }
+      .hdr-inner .row { flex-wrap: nowrap; gap: .4rem; }
     }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
   </style>
@@ -76,42 +73,42 @@
   <header class="rfs-shell-header hdr">
     <div class="wrap hdr-inner">
       <!-- Pair with this app's own bespoke Product Icon (aria-hidden="true" beside visible name; never [RFS] + <NAME>) -->
-      <a class="brand" href="#top"><img src="assets/identity/products/theme-check-dark-icon.svg" alt="" width="28" height="28">theme-check</a>
-      <button class="rfs-btn rfs-btn-outline rfs-btn-sm" type="button" data-theme-toggle>
-        Light mode
-      </button>
+      <a class="brand" href="#top"><img src="assets/identity/products/theme-check-dark-icon.svg" alt="" width="28" height="28">Theme check</a>
+      <div class="row">
+        <button class="rfs-btn rfs-btn-ghost" type="button" aria-haspopup="dialog" id="about-open">About</button>
+        <button class="rfs-btn rfs-btn-outline" type="button" data-theme-toggle>Light mode</button>
+      </div>
     </div>
   </header>
 
   <div class="rfs-scroll-region" id="page-scroll" tabindex="0" role="region" aria-label="Main content">
     <main class="wrap" id="top">
-      <header class="intro">
-        <span class="rfs-badge b-steel"><span class="k">[local]</span> Starter page</span>
-        <h1>Theme check</h1>
-        <p class="lede">Check the local styles, icons and artwork, then download the design tokens.</p>
-        <div class="row">
-          <a class="rfs-btn rfs-btn-beacon" href="assets/rfs.tokens.json" download>Download tokens</a>
+      <section class="intro rfs-welcome" id="welcome" aria-labelledby="intro-title">
+        <div class="rfs-welcome-copy">
+          <span class="rfs-badge b-steel"><span class="k">[local]</span> Starter app</span>
+          <h1 id="intro-title">Theme check</h1>
+          <p>Check that your starter can load its styles, icons and landscapes.</p>
+          <div class="row">
+            <button type="button" id="run" class="rfs-btn rfs-btn-beacon">Check files</button>
+            <a class="rfs-btn rfs-btn-outline" href="assets/rfs.tokens.json" download>Download tokens</a>
+          </div>
         </div>
-      </header>
-      <section class="demo">
-        <h2>Local preview</h2>
-        <div class="row">
-          <button class="rfs-btn rfs-btn-outline rfs-icon-live" type="button" data-rfs-motion="part-spin" data-rfs-icon-click>
-            <svg class="rfs-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <g class="rfs-p rfs-p-spin">
-                <path d="M19.5 10A7.5 7.5 0 0 0 6.2 7.2L4.5 9"/>
-                <path d="M4.5 4.5V9H9"/>
-                <path d="M4.5 14A7.5 7.5 0 0 0 17.8 16.8L19.5 15"/>
-                <path d="M19.5 19.5V15H15"/>
-              </g>
-            </svg>
-            <span>Check files</span>
-          </button>
-          <button class="rfs-btn rfs-btn-fault" type="button" command="show-modal" commandfor="confirm-delete">Remove result</button>
-        </div>
-        <output id="result">[i] Check the styles, icons and artwork on this page.</output>
+        <img class="rfs-welcome-art" src="assets/landscapes/afterglow.webp" width="1920" height="1080" alt="">
       </section>
-
+      <section class="report" id="report" aria-labelledby="result-heading" hidden>
+        <h2 id="result-heading" tabindex="-1">File check</h2>
+        <progress class="rfs-progress" id="progress" aria-label="Files checked" value="0" max="5"></progress>
+        <output id="result" role="status"></output>
+        <ul id="checks"></ul>
+        <div class="row">
+          <button class="rfs-btn rfs-btn-beacon" type="button" id="repeat">Stop check</button>
+          <button class="rfs-btn rfs-btn-outline" type="button" id="return">Back</button>
+          <button class="rfs-btn rfs-btn-fault" type="button" id="remove" aria-haspopup="dialog" disabled>Clear results</button>
+        </div>
+      </section>
+      <details id="server-help">
+        <summary>Run the starter on your computer</summary>
+        <p>Extract the developer kit. In the folder containing index.html, run this command and open http://127.0.0.1:8264/ in your browser. Press Ctrl+C in the terminal to stop the server.</p>
       <div class="rfs-code-card">
         <div class="rfs-code-head">
           <span class="rfs-badge b-steel"><span class="k">[shell]</span></span>
@@ -119,25 +116,32 @@
         </div>
         <pre class="rfs-code-block"><code><span class="rfs-tok-fn">python</span> <span class="rfs-tok-kw">-m</span> http.server 8264 <span class="rfs-tok-kw">--bind</span> <span class="rfs-tok-str">127.0.0.1</span></code></pre>
       </div>
+      </details>
     </main>
   </div>
 
-  <!-- Branded Native Confirmation Modal (zero window.alert / confirm / prompt) -->
-  <dialog id="confirm-delete" class="rfs-dialog is-destructive" closedby="any" aria-labelledby="del-h" aria-describedby="del-p">
-    <div class="rfs-dialog-bar" aria-hidden="true"></div>
-    <form class="rfs-dialog-body" method="dialog">
-      <span class="rfs-badge b-fail"><span class="k">[!]</span> Preview only</span>
-      <h2 class="rfs-dialog-title" id="del-h">Remove the check result?</h2>
-      <p class="rfs-dialog-copy" id="del-p">This clears the message on this page. Your local files stay in place.</p>
-      <div class="rfs-dialog-actions">
-        <button class="rfs-btn rfs-btn-outline" value="cancel" autofocus>Cancel</button>
-        <button class="rfs-btn rfs-btn-fault" value="delete">Remove result</button>
-      </div>
+  <dialog id="about" class="rfs-dialog" aria-labelledby="about-title" aria-describedby="about-note">
+    <img src="assets/landscapes/stillwater.webp" class="rfs-about-art" width="1920" height="1080" loading="lazy" alt="">
+    <form method="dialog" class="rfs-dialog-body">
+      <h2 id="about-title" class="rfs-dialog-title">About Theme check</h2>
+      <p id="about-note" class="rfs-dialog-copy">This example checks five assets served with this page. It keeps the results in this tab. Your theme choice is saved in this browser.</p>
+      <div class="rfs-dialog-actions"><button type="submit" class="rfs-btn rfs-btn-outline" autofocus>Close</button></div>
     </form>
   </dialog>
 
-  <!-- Non-blocking semantic toast region -->
-  <div id="rfs-toast-stack" class="rfs-toast-region" popover="manual" role="region" aria-label="Notifications"></div>
+  <!-- Destructive actions require explicit confirmation. -->
+  <dialog id="confirm-delete" class="rfs-dialog is-destructive" closedby="any" aria-labelledby="del-h" aria-describedby="del-p">
+    <div class="rfs-dialog-bar" aria-hidden="true"></div>
+    <form class="rfs-dialog-body" method="dialog">
+      <span class="rfs-badge b-fail"><span class="k">[!]</span> Clear results</span>
+      <h2 class="rfs-dialog-title" id="del-h">Clear these results?</h2>
+      <p class="rfs-dialog-copy" id="del-p">This clears the results in this tab. Your local files stay in place.</p>
+      <div class="rfs-dialog-actions">
+        <button class="rfs-btn rfs-btn-outline" value="cancel" autofocus>Cancel</button>
+        <button class="rfs-btn rfs-btn-fault" value="delete">Clear results</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="assets/rfs-motion.js"></script>
   <script>
@@ -155,7 +159,12 @@
         const next = meta.content === "light" ? "dark" : "light";
         const apply = () => {
           meta.content = next;
-          try { next === "dark" ? localStorage.removeItem("rfs-theme") : localStorage.setItem("rfs-theme", "light"); } catch {}
+          try {
+            for (const key of ["rfs-theme", "color-scheme"]) {
+              if (next === "dark") localStorage.removeItem(key);
+              else localStorage.setItem(key, "light");
+            }
+          } catch {}
           sync();
         };
         if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -163,33 +172,123 @@
         } else apply();
       });
       sync();
-      const check = document.querySelector("[data-rfs-icon-click]");
-      const result = document.querySelector("#result");
-      const dialog = document.querySelector("#confirm-delete");
-      const remove = document.querySelector('[commandfor="confirm-delete"]');
-      remove.disabled = true;
-      check.addEventListener("click", async () => {
-        const files = ["rfs.css", "rfs-components.css", "rfs-icons.svg", "afterglow-dark-static.png", "afterglow-light-static.png"];
-        check.disabled = remove.disabled = true;
+      const get = id => document.getElementById(id);
+      const result = get("result"), meter = get("progress"), list = get("checks");
+      const report = get("report"), welcome = get("welcome"), confirm = get("confirm-delete");
+      const check = get("run"), repeat = get("repeat"), back = get("return"), remove = get("remove");
+      const files = ["rfs.css", "rfs-components.css", "rfs-icons.svg", "landscapes/afterglow.webp", "landscapes/stillwater.webp"];
+      let running;
+      function home() {
+        report.hidden = true;
+        welcome.hidden = false;
+        check.focus({preventScroll: true});
+        get("page-scroll").scrollTop = 0;
+      }
+      function assetRow(name) {
+        const row = document.createElement("li");
+        const file = document.createElement("code"), state = document.createElement("span");
+        file.textContent = name;
+        row.append(file, state);
+        list.append(row);
+        return (type, label) => {
+          state.className = "rfs-badge b-" + type;
+          const key = document.createElement("span");
+          key.className = "k";
+          key.textContent = label.split(" ")[0];
+          state.replaceChildren(key, label.slice(key.textContent.length));
+        };
+      }
+      async function inspect(name, signal) {
+        const response = await fetch("assets/" + name, {signal, cache:"no-cache"});
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.blob();
+        if (!data.size) throw new Error("Empty");
+        if (name.endsWith(".css")) {
+          if (data.type.split(";")[0] !== "text/css") throw new Error("Invalid CSS");
+          const css = await data.text();
+          const markers = name === "rfs.css" ? [":root", "--rfs-bg-dark:", "--rfs-font-sans:"] :
+            [".rfs-welcome", ".rfs-shell", ".rfs-btn-beacon"];
+          if (markers.some(marker => !css.includes(marker))) throw new Error("Invalid CSS");
+        } else if (name.endsWith(".svg")) {
+          const svg = new DOMParser().parseFromString(await data.text(), "image/svg+xml");
+          if (!svg.getElementById("rfs-i-download")) throw new Error("Invalid sprite");
+        } else {
+          const picture = new Image();
+          picture.src = URL.createObjectURL(data);
+          try {
+            await picture.decode();
+            if (picture.naturalWidth !== 1920 || picture.naturalHeight !== 1080) throw new Error("Invalid size");
+          } finally { URL.revokeObjectURL(picture.src); }
+        }
+      }
+      async function run() {
+        if (running) return;
+        running = new AbortController();
+        welcome.hidden = true;
+        report.hidden = false;
+        remove.disabled = back.disabled = true;
+        repeat.textContent = "Stop check";
+        list.replaceChildren();
+        meter.value = 0;
+        meter.max = files.length;
+        meter.removeAttribute("data-failed");
+        meter.removeAttribute("data-stopped");
         result.textContent = "[i] Checking five local files…";
-        try {
-          const responses = await Promise.all(files.map(file => fetch("assets/" + file)));
-          const missing = files.filter((_, i) => !responses[i].ok);
-          result.textContent = missing.length ? "[x] Missing " + missing.join(", ") : "[ok] All five files are available.";
-        } catch {
-          result.textContent = "[x] Start the local server below and open the page over HTTP.";
-        } finally {
-          check.disabled = remove.disabled = false;
+        result.dataset.state = "info";
+        const rows = files.map(assetRow);
+        rows.forEach(set => set("steel", "[i] Waiting"));
+        get("result-heading").focus({preventScroll: true});
+        get("page-scroll").scrollTop = 0;
+        let failed = 0;
+        for (const [i, name] of files.entries()) {
+          if (running.signal.aborted) { rows[i]("steel", "[i] Skipped"); continue; }
+          rows[i]("steel", "[i] Checking");
+          try {
+            await inspect(name, running.signal);
+            running.signal.throwIfAborted();
+            rows[i]("ok", "[ok] Ready");
+          } catch (error) {
+            if (running.signal.aborted) { rows[i]("steel", "[i] Stopped"); continue; }
+            failed++;
+            meter.toggleAttribute("data-failed", true);
+            rows[i]("fail", "[x] " + (/^(HTTP |Empty|Invalid)/.test(error.message) ? error.message : "Unavailable"));
+          }
+          meter.value = i + 1;
         }
+        const stopped = running.signal.aborted;
+        meter.toggleAttribute("data-stopped", stopped);
+        const localFile = location.protocol === "file:";
+        result.dataset.state = failed ? "fail" : "info";
+        result.textContent = stopped ? "[i] Stopped after " + meter.value + " of " + files.length + " checks." :
+          failed && localFile ? "[x] Start the local server below, then open the starter over HTTP." :
+          failed ? "[x] " + failed + " of " + files.length + " file checks failed." : "[ok] All five files are ready.";
+        if (failed && localFile) get("server-help").open = true;
+        running = null;
+        repeat.textContent = failed || stopped ? "Retry" : "Check again";
+        remove.disabled = back.disabled = false;
+      }
+      check.addEventListener("click", () => {
+        if (list.children.length) {
+          welcome.hidden = true;
+          report.hidden = false;
+          get("result-heading").focus({preventScroll: true});
+          get("page-scroll").scrollTop = 0;
+        } else run();
       });
-      if (!("commandForElement" in remove)) remove.addEventListener("click", () => dialog.showModal());
-      dialog.addEventListener("close", () => {
-        if (dialog.returnValue === "delete") {
-          result.textContent = "[i] Result removed. Check files to run again.";
-          remove.disabled = true;
-          check.focus();
-        }
-        dialog.returnValue = "";
+      repeat.addEventListener("click", () => running ? running.abort() : run());
+      back.addEventListener("click", () => { check.textContent = "View results"; home(); });
+      get("about-open").addEventListener("click", () => get("about").showModal());
+      get("about").addEventListener("close", () => get("about-open").focus());
+      remove.addEventListener("click", () => confirm.showModal());
+      confirm.addEventListener("close", () => {
+        if (confirm.returnValue === "delete") {
+          list.replaceChildren();
+          result.textContent = "";
+          meter.value = 0;
+          check.textContent = "Check files";
+          home();
+        } else remove.focus();
+        confirm.returnValue = "";
       });
     })();
   </script>

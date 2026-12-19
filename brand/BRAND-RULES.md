@@ -5,6 +5,7 @@ Source of truth: `rfs-brand/BRAND.md` · Agent Skill: `skills/rfs-brand/SKILL.md
 
 ## 1. Visual Identity & Color
 - **Modes & Motion (Default Rule):** Dark mode (**Beacon Horizon `LX 263`** on neutral matte `#050507`, zero blue-slate tint) is the **explicit default** on every RFS page (`<meta name="color-scheme" content="dark">`); Light (**Alabaster Day `LX 512`** on `#F5F7F9`) is an opt-in user toggle. Keep browser animations, motion transitions, and View Transitions **enabled by default**—never turn them off by default.
+- **App surfaces.** Pair welcome copy with artwork. Keep data, controls and results on an opaque background. A short About image must leave room for the title and Close button. Restore focus on return and keep it visible on short screens.
 - **Motion review.** Anchor the background, keep reversing objects on one path and tie progress and confirmation to real work. Check start, middle, finish, interruption, loop seams and reduced motion. Keep films on stills until requested, warn before flashes and pause offscreen.
 - **Two chromatic poles only:** Glacial Steel (`#1F547A` / `#18496B` fill / `#74B8E8` dark ink / `#164669` light ink) and Maritime Beacon Orange (`#F06E2B` / `#FF9254` dark ink / `#AD3D0A` light ink).
 - **Cartesian `in oklab` gradients always:** Never interpolate Steel → Beacon in polar `in oklch` (introduces mud/green-pink drift). Use `--rfs-horizon-gradient` and `--rfs-horizon-rule`.

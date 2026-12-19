@@ -363,6 +363,7 @@ def write_manual_downloads():
            "rfs.dtcg.json", "rfs-tailwind.css", "rfs-tokens.ts", "rfs-editor.json", *font_kit]
     # The copied download button uses the same artwork as the controls kit.
     web.extend(["afterglow-dark-static.png", "afterglow-light-static.png", "rfs-horizon-dark.svg"])
+    web.extend(["landscapes/afterglow.webp", "landscapes/stillwater.webp"])
     starter.extend(("assets/" + f, os.path.join(DOCS_ASSETS, f)) for f in web)
     # The hosted preview and the ZIP share one template. The hosted copy
     # uses the sample product assets without registering an app manifest.
@@ -384,7 +385,7 @@ def write_manual_downloads():
     write_manual_zip("rfs-text-styles.zip", ["rfs.css", "rfs-components.css", *font_kit])
     write_manual_zip("rfs-controls.zip", [
         "rfs.css", "rfs-components.css", "rfs-motion.js", "rfs-icons.svg",
-        "rfs-horizon-dark.svg", *font_kit,
+        "rfs-horizon-dark.svg", "landscapes/afterglow.webp", "landscapes/stillwater.webp", *font_kit,
     ])
     with open(os.path.join(DOCS_ASSETS, "icons.json"), encoding="utf-8") as manifest:
         icons = json.load(manifest)["icons"]
