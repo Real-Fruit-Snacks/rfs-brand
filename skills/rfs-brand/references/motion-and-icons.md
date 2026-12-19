@@ -2,6 +2,15 @@
 
 Canonical reference for `--rfs-ease-detent` hardware controls, the 4 upgraded native `<progress>` loaders, all 60 Precision Silkscreen icons with their bespoke `part-*` click verbs, the 6 CAD geometric drawings (`[dwg] rfs-01`–`rfs-06`) including bespoke Product & Application Icons, and the 3-tier SVG art motion contract.
 
+## Review the movement
+
+Inspect the rendered first, middle and final frames of each state. Use the [landscape studies](https://real-fruit-snacks.github.io/rfs-brand/#film-studies) as a reference.
+
+1. **Trajectory.** Reverse a drawer halfway through. The position stays continuous along one axis. Check the final edge and focus ring.
+2. **Depth.** Keep the workspace fixed behind the moving surface. Follow its shadow, clipping and any reflections through the whole move.
+3. **Feedback.** Press twice, cancel, wait for a slow result and simulate failure. Show actual progress, confirm only completed work and keep the result readable.
+4. **Playback.** Compare both sides of every loop seam. Check the still and reduced-motion versions with a keyboard. Keep video silent and opt-in. Warn about flashes before Play, stop on tab changes and pause offscreen.
+
 ## 1. Mechanical Detent Curves & Timing Tokens
 
 | Token | Value | Use |

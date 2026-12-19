@@ -208,6 +208,7 @@
                 <a href="#easing">Easing curves</a>
                 <a href="#durations">Duration</a>
                 <a href="#patterns">Motion patterns</a>
+                <a href="#film-studies">Motion in the landscape</a>
               </div>
             </div>
             <div class="toc-group">
@@ -2537,9 +2538,62 @@
               <span id="scene-clock" class="wk-mono"></span>
               <label class="rfs-switch-label"><input class="rfs-switch" id="scene-slow" type="checkbox" switch role="switch">0.5× speed</label>
             </div>
+            <div class="wk-bar scene-review">
+              <div class="wk-actions" role="group" aria-label="Inspect a frame">
+                <button type="button" class="rfs-btn rfs-btn-outline" data-seek="0">Start</button>
+                <button type="button" class="rfs-btn rfs-btn-outline" data-seek="0.5">Midpoint</button>
+                <button type="button" class="rfs-btn rfs-btn-outline" data-seek="1">Finish</button>
+              </div>
+              <p id="scene-progress" class="wk-mono"></p>
+            </div>
           </div>
-          <p class="wk-note">For motion inside a button, try the <a href="#icon-browser">60 animated icons</a>. Reduced motion keeps previews still until you drag a playhead.</p>
+          <p class="wk-note">For motion inside a button, try the <a href="#icon-browser">60 animated icons</a>. With reduced motion, use the slider or the frame buttons to inspect the examples.</p>
         </div>
+
+        <div class="sub-block wk" id="film-studies" data-task="Stop a film at three moments and compare the timing" data-aliases="motion studies|trajectory|eclipse|totality|lightning|stormfront|skyfall" data-keywords="meteor trajectory depth cause effect reflection timing film motion continuity moon waves" tabindex="-1">
+          <div class="type-heading">
+            <div><span class="sub-tag">06.4 / Studies</span><h3>Motion in the landscape</h3></div>
+          </div>
+          <p class="type-intro">Watch the movement or jump to a single frame. Each study connects one feature of the landscape to an interface decision.</p>
+          <div id="study-lab" class="wk-panel">
+            <fieldset class="logo-options wk-tabs" hidden>
+              <legend class="visually-hidden">Film study</legend>
+              <label><input name="study-kind" value="totality" type="radio" checked>Totality</label>
+              <label><input name="study-kind" value="stormfront" type="radio" aria-describedby="study-lightning">Stormfront<span class="visually-hidden" id="study-lightning">Contains lightning.</span></label>
+              <label><input name="study-kind" value="skyfall" type="radio" aria-describedby="study-flash">Skyfall<span class="visually-hidden" id="study-flash">Contains a bright flash.</span></label>
+            </fieldset>
+            <div id="study-player">
+              <img src="assets/landscapes/totality-start.webp" alt="The Sun over the lake before the eclipse" width="1152" height="648" loading="lazy">
+            </div>
+            <div id="study-stops" role="group" aria-label="Jump to a still frame"></div>
+            <div class="frame-notes">
+              <p id="study-title">Trajectory · Totality</p>
+              <p id="study-guide">The Moon crosses on one diagonal. The shot slows for the corona and returns to the same speed on exit.</p>
+              <p id="study-ui">Keep a drawer on one axis when it reverses. Let the easing change its speed.</p>
+            </div>
+          </div>
+          <p class="wk-note">When testing your own interface, pause halfway through a transition and reverse it. Check both ends at normal speed, inspect the seam of any loop and try reduced motion.</p>
+        </div>
+
+        <template id="film-template">
+          <div class="film-box">
+            <div class="film-image">
+              <img class="film-poster" loading="lazy" width="1152" height="648" alt="">
+            </div>
+            <div class="film-description">
+              <p class="film-status" role="status"></p>
+              <p class="film-warning" hidden></p>
+            </div>
+            <div class="wk-bar film-bar">
+              <button type="button" class="rfs-btn rfs-btn-beacon film-play">Play</button>
+              <div class="time-scrub">
+                <input type="range" class="rfs-fader film-position" min="0" max="450" value="0" step="1" data-rfs-fader="manual" aria-label="Film position">
+              </div>
+              <span class="wk-mono film-clock" aria-hidden="true"></span>
+              <label class="rfs-switch-label"><input class="rfs-switch film-slow" type="checkbox" switch role="switch">0.5× speed</label>
+            </div>
+          </div>
+        </template>
       </div>
     </section>
 
@@ -3175,6 +3229,7 @@ console = <span class="rfs-tok-fn">Console</span>(theme=RFS_THEME) <span class="
   <script src="assets/icons.js?v=3.3.0"></script>
   <script src="assets/controls.js?v=3.3.0"></script>
   <script src="assets/motion.js?v=3.3.0"></script>
+  <script src="assets/films.js?v=3.3.0"></script>
   <script src="assets/artwork.js?v=3.3.0"></script>
   <script src="assets/landscapes.js?v=3.3.0"></script>
   <script src="assets/kit.js?v=3.3.0"></script>

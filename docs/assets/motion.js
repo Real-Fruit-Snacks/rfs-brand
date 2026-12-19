@@ -118,6 +118,10 @@
     button.addEventListener("click", () => frame ? stop() : play(ready || position === 1 ? 0 : position));
     slider.addEventListener("input", () => seek(slider.valueAsNumber / slider.max));
     reduced.addEventListener("change", () => seek(position));
+    // A hidden tab must not silently finish an example during a frame inspection.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && frame !== undefined) stop();
+    });
     return { play, seek, refresh: () => announce(frame !== undefined, position) };
   }
 
@@ -230,7 +234,7 @@
           tween(".light", {clipPath:["circle(0% at 92% 13%)","circle(150% at 92% 13%)"]}, 80, 1080, "ease-in-out");
           tween(".dark", {visibility:["visible","hidden"]}, 1160, 1, "steps(1, end)");
         }],
-      ["Adjust levels", "Stagger three changes and let each handle settle at its own value.", 1600,
+      ["Adjust levels", "Start the sliders 225 ms apart. Steel settles at 75%, Sky at 40% and Beacon at 92%.", 1600,
         '<div class="sc-mixer">' + ["Steel","Sky","Beacon"].map(n => '<div>'+n+'<span><i></i></span></div>').join("") + '</div>',
         tween => [75, 40, 92].forEach((value, i) => {
           tween(`.sc-mixer > div:nth-child(${i + 1}) > span > i`,
@@ -254,6 +258,8 @@
     scrub.setAttribute("aria-valuetext", ms + " of " + scrub.max + " milliseconds");
     for (const effect of effects) effect.currentTime = ms;
     get("scene-clock").textContent = ms + " / " + scrub.max + " ms";
+    get("scene-progress").textContent = ms === Number(scrub.max) ? "Final frame" :
+      ms === 0 ? "First frame" : Math.floor(t * 100) + "% elapsed";
   }, () => scrub.max * (get("scene-slow").checked ? 2 : 1), "Replay");
   function scene(selected, [title, note, length, html, build], play) {
     for (const button of options.children) button.setAttribute("aria-pressed", button === selected);
@@ -265,7 +271,9 @@
     stage.innerHTML = html;
     build((selector, frames, delay, duration, easing = "ease") => {
       const animation = new Animation(new KeyframeEffect(stage.querySelector(selector), frames,
-        { duration, delay, easing: curves.find(c => c.name === easing)?.easing || easing, fill: "both" }), null);
+        { duration, delay, easing: curves.find(c => c.name === easing)?.easing || easing, fill: "both" }), document.timeline);
+      // A detached timeline can paint the preceding sample on a single seek.
+      animation.pause();
       effects.push(animation);
     });
     if (play && !reduced.matches) playerScenes.play();
@@ -283,9 +291,9 @@
     scene(options.firstChild, scenes[key][0], play);
   }
   motion.querySelectorAll('[name="scene-group"]').forEach(input => input.addEventListener("change", () => group(input.value, true)));
-  // A speed change must not throw away a paused frame.
-  get("scene-slow").addEventListener("change", () => {
-    if (!reduced.matches && scrub.valueAsNumber === Number(scrub.max)) playerScenes.play();
+  // The clock reads the speed on every tick. Changing speed preserves a held frame.
+  motion.querySelectorAll("[data-seek]").forEach(button => {
+    button.addEventListener("click", () => playerScenes.seek(Number(button.dataset.seek)));
   });
   group("text", false);
 })();
