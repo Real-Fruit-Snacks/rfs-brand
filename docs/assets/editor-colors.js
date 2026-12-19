@@ -16,6 +16,30 @@ window.RFSEditors = {
         "ratio": 4.9,
         "style": "Comments"
       },
+      "removedLine": {
+        "fill": "#1B0C10",
+        "edge": "#FF5C6C",
+        "ratio": 5.9,
+        "style": "Comments"
+      },
+      "removed": {
+        "fill": "#240F14",
+        "edge": "#FF5C6C",
+        "ratio": 5.66,
+        "style": "Comments"
+      },
+      "insertedLine": {
+        "fill": "#091713",
+        "edge": "#3DDC97",
+        "ratio": 5.71,
+        "style": "Comments"
+      },
+      "inserted": {
+        "fill": "#0B1F18",
+        "edge": "#3DDC97",
+        "ratio": 5.34,
+        "style": "Comments"
+      },
       "inactive": {
         "fill": "#181414",
         "edge": "#637284",
@@ -40,28 +64,52 @@ window.RFSEditors = {
         "ratio": 5.19,
         "style": "Comments"
       },
-      "removedLine": {
-        "fill": "#1B0C10",
-        "edge": "#FF5C6C",
-        "ratio": 5.9,
+      "inactiveRemovedLine": {
+        "fill": "#231718",
+        "edge": "#637284",
+        "ratio": 5.41,
         "style": "Comments"
       },
-      "removed": {
-        "fill": "#240F14",
-        "edge": "#FF5C6C",
-        "ratio": 5.66,
+      "matchRemovedLine": {
+        "fill": "#21171E",
+        "edge": "#637284",
+        "ratio": 5.42,
         "style": "Comments"
       },
-      "insertedLine": {
-        "fill": "#091713",
-        "edge": "#3DDC97",
-        "ratio": 5.71,
+      "inactiveRemoved": {
+        "fill": "#28191A",
+        "edge": "#637284",
+        "ratio": 5.25,
         "style": "Comments"
       },
-      "inserted": {
-        "fill": "#0B1F18",
-        "edge": "#3DDC97",
-        "ratio": 5.34,
+      "matchRemoved": {
+        "fill": "#291A21",
+        "edge": "#637284",
+        "ratio": 5.17,
+        "style": "Comments"
+      },
+      "inactiveInsertedLine": {
+        "fill": "#1A1D1A",
+        "edge": "#637284",
+        "ratio": 5.29,
+        "style": "Comments"
+      },
+      "matchInsertedLine": {
+        "fill": "#102120",
+        "edge": "#637284",
+        "ratio": 5.18,
+        "style": "Comments"
+      },
+      "inactiveInserted": {
+        "fill": "#1B211C",
+        "edge": "#637284",
+        "ratio": 5.1,
+        "style": "Comments"
+      },
+      "matchInserted": {
+        "fill": "#122925",
+        "edge": "#637284",
+        "ratio": 4.77,
         "style": "Comments"
       }
     },
@@ -110,6 +158,30 @@ window.RFSEditors = {
         "ratio": 5.53,
         "style": "HTML & XML Tags"
       },
+      "removedLine": {
+        "fill": "#1B0C10",
+        "edge": "#FF5C6C",
+        "ratio": 6.32,
+        "style": "HTML & XML Tags"
+      },
+      "removed": {
+        "fill": "#240F14",
+        "edge": "#FF5C6C",
+        "ratio": 6.07,
+        "style": "HTML & XML Tags"
+      },
+      "insertedLine": {
+        "fill": "#091713",
+        "edge": "#3DDC97",
+        "ratio": 6.12,
+        "style": "HTML & XML Tags"
+      },
+      "inserted": {
+        "fill": "#0B1F18",
+        "edge": "#3DDC97",
+        "ratio": 5.72,
+        "style": "HTML & XML Tags"
+      },
       "inactive": {
         "fill": "#0F1C29",
         "edge": "#637284",
@@ -134,28 +206,52 @@ window.RFSEditors = {
         "ratio": 5.35,
         "style": "HTML & XML Tags"
       },
-      "removedLine": {
-        "fill": "#1B0C10",
-        "edge": "#FF5C6C",
-        "ratio": 6.32,
+      "inactiveRemovedLine": {
+        "fill": "#171E2C",
+        "edge": "#637284",
+        "ratio": 5.56,
         "style": "HTML & XML Tags"
       },
-      "removed": {
-        "fill": "#240F14",
-        "edge": "#FF5C6C",
-        "ratio": 6.07,
+      "matchRemovedLine": {
+        "fill": "#21171E",
+        "edge": "#637284",
+        "ratio": 5.8,
         "style": "HTML & XML Tags"
       },
-      "insertedLine": {
-        "fill": "#091713",
-        "edge": "#3DDC97",
-        "ratio": 6.12,
+      "inactiveRemoved": {
+        "fill": "#1B1F2E",
+        "edge": "#637284",
+        "ratio": 5.46,
         "style": "HTML & XML Tags"
       },
-      "inserted": {
-        "fill": "#0B1F18",
-        "edge": "#3DDC97",
-        "ratio": 5.72,
+      "matchRemoved": {
+        "fill": "#291A21",
+        "edge": "#637284",
+        "ratio": 5.54,
+        "style": "HTML & XML Tags"
+      },
+      "inactiveInsertedLine": {
+        "fill": "#11222D",
+        "edge": "#637284",
+        "ratio": 5.42,
+        "style": "HTML & XML Tags"
+      },
+      "matchInsertedLine": {
+        "fill": "#102120",
+        "edge": "#637284",
+        "ratio": 5.55,
+        "style": "HTML & XML Tags"
+      },
+      "inactiveInserted": {
+        "fill": "#11252F",
+        "edge": "#637284",
+        "ratio": 5.26,
+        "style": "HTML & XML Tags"
+      },
+      "matchInserted": {
+        "fill": "#122925",
+        "edge": "#637284",
+        "ratio": 5.11,
         "style": "HTML & XML Tags"
       }
     },
@@ -204,30 +300,6 @@ window.RFSEditors = {
         "ratio": 4.95,
         "style": "Numbers & Booleans"
       },
-      "inactive": {
-        "fill": "#EBF0F5",
-        "edge": "#6E7682",
-        "ratio": 5.2,
-        "style": "Numbers & Booleans"
-      },
-      "match": {
-        "fill": "#EEF1F4",
-        "edge": "#6E7682",
-        "ratio": 5.26,
-        "style": "Numbers & Booleans"
-      },
-      "inactiveLine": {
-        "fill": "#DCE4EC",
-        "edge": "#6E7682",
-        "ratio": 4.64,
-        "style": "Numbers & Booleans"
-      },
-      "matchLine": {
-        "fill": "#DDE3EA",
-        "edge": "#6E7682",
-        "ratio": 4.61,
-        "style": "Numbers & Booleans"
-      },
       "removedLine": {
         "fill": "#F7E8EC",
         "edge": "#B91C2E",
@@ -251,16 +323,88 @@ window.RFSEditors = {
         "edge": "#127247",
         "ratio": 4.97,
         "style": "Numbers & Booleans"
+      },
+      "inactive": {
+        "fill": "#EBF0F5",
+        "edge": "#6E7682",
+        "ratio": 5.2,
+        "style": "Numbers & Booleans"
+      },
+      "match": {
+        "fill": "#F0F3F6",
+        "edge": "#6E7682",
+        "ratio": 5.35,
+        "style": "Numbers & Booleans"
+      },
+      "inactiveLine": {
+        "fill": "#DCE4EC",
+        "edge": "#6E7682",
+        "ratio": 4.64,
+        "style": "Numbers & Booleans"
+      },
+      "matchLine": {
+        "fill": "#DEE4EB",
+        "edge": "#6E7682",
+        "ratio": 4.66,
+        "style": "Numbers & Booleans"
+      },
+      "inactiveRemovedLine": {
+        "fill": "#EDE4EA",
+        "edge": "#6E7682",
+        "ratio": 4.79,
+        "style": "Numbers & Booleans"
+      },
+      "matchRemovedLine": {
+        "fill": "#F2E4E9",
+        "edge": "#6E7682",
+        "ratio": 4.84,
+        "style": "Numbers & Booleans"
+      },
+      "inactiveRemoved": {
+        "fill": "#EBDDE4",
+        "edge": "#6E7682",
+        "ratio": 4.54,
+        "style": "Numbers & Booleans"
+      },
+      "matchRemoved": {
+        "fill": "#F0DCE2",
+        "edge": "#6E7682",
+        "ratio": 4.55,
+        "style": "Numbers & Booleans"
+      },
+      "inactiveInsertedLine": {
+        "fill": "#DFEDEC",
+        "edge": "#6E7682",
+        "ratio": 4.96,
+        "style": "Numbers & Booleans"
+      },
+      "matchInsertedLine": {
+        "fill": "#E2EFEB",
+        "edge": "#6E7682",
+        "ratio": 5.05,
+        "style": "Numbers & Booleans"
+      },
+      "inactiveInserted": {
+        "fill": "#D9E9E6",
+        "edge": "#6E7682",
+        "ratio": 4.75,
+        "style": "Numbers & Booleans"
+      },
+      "matchInserted": {
+        "fill": "#DAEAE4",
+        "edge": "#6E7682",
+        "ratio": 4.79,
+        "style": "Numbers & Booleans"
       }
     },
     "settings": {
       "editor.selectionBackground": "#DCE7F0",
       "editor.inactiveSelectionBackground": "#B5CCDF27",
-      "editor.selectionHighlightBackground": "#16466908",
+      "editor.selectionHighlightBackground": "#16466906",
       "editor.selectionHighlightBorder": "#6E7682",
       "editor.findMatchBackground": "#F5E9CE",
       "editor.findMatchBorder": "#885800",
-      "editor.findMatchHighlightBackground": "#16466908",
+      "editor.findMatchHighlightBackground": "#16466906",
       "editor.findMatchHighlightBorder": "#6E7682",
       "editorCursor.foreground": "#AD3D0A",
       "focusBorder": "#AD3D0A",

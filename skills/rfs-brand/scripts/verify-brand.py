@@ -10,6 +10,7 @@ Exit codes (RFS CLI standard):
     2  invalid arguments
 """
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -227,6 +228,35 @@ def github_metadata_check(repo_dir: str, name: str, readme_summary: str, rep: "R
         rep.ok(f"[{name}] GitHub metadata verified ({len(topics)} topics, local-first, homepage, social preview)")
 
 
+def check_photo_pair(folder, name, rep):
+    """Validate generated Photo covers using the standard library in the portable skill."""
+    lights = []
+    for theme in ("dark", "light"):
+        path = os.path.join(folder, f"cover-{theme}.svg")
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8", errors="replace") as file:
+            source = file.read()
+        if 'id="photo-' not in source:
+            continue
+        match = re.search(r'<image\b[^>]*id="photo-(dawn|steel|day)"[^>]*\shref="data:image/webp;base64,([^"]+)"', source)
+        if not match or 'id="reading-field"' not in source:
+            rep.fail(f"[{name}] {theme} Photo cover needs a local still and a reading field")
+            continue
+        try:
+            pixels = base64.b64decode(match[2], validate=True)
+        except ValueError:
+            pixels = b""
+        if pixels[:4] != b"RIFF" or pixels[8:12] != b"WEBP" or int.from_bytes(pixels[4:8], "little") + 8 != len(pixels):
+            rep.fail(f"[{name}] invalid embedded WebP in cover-{theme}.svg")
+        lights.append((match[1], hashlib.sha256(pixels).digest()))
+    if lights:
+        if len(lights) != 2 or lights[0] != lights[1]:
+            rep.fail(f"[{name}] export both Photo covers with the same lighting and image")
+        else:
+            rep.ok(f"[{name}] {lights[0][0]} Photo covers use the same embedded still")
+
+
 def audit_repo(repo_path: str, rep: Reporter, github: bool = False):
     repo_dir = os.path.abspath(repo_path)
     name = os.path.basename(repo_dir)
@@ -311,6 +341,7 @@ def audit_repo(repo_path: str, rep: Reporter, github: bool = False):
             rep.warn(f"[{name}] description drift vs README line 1 {summary!r}: {'; '.join(drift)}")
 
     # 2. Cover SVG wash & reduced-motion guard
+    check_photo_pair(os.path.join(repo_dir, "docs", "assets"), name, rep)
     cover_light = os.path.join(repo_dir, "docs", "assets", "cover-light.svg")
     cover_dark = os.path.join(repo_dir, "docs", "assets", "cover-dark.svg")
     if os.path.exists(cover_light):
@@ -473,7 +504,20 @@ def verify_brand_kit(args, rep: Reporter):
     if version:
         preview = LightingCues()
         with open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8") as manual:
-            preview.feed(manual.read())
+            page = manual.read()
+            preview.feed(page)
+        version_targets = [
+            ("docs/index.html", f"Manual v{version}"),
+            ("docs/llms.txt", f"(v{version})"),
+            ("docs/DESIGN.md", f'version: "{version}"'),
+            ("skills/rfs-brand/SKILL.md", f'version: "{version}"'),
+            ("templates/repo/AGENTS.example.md", f"v{version}"),
+            ("docs/assets/landscape-data.js", f'"release": "v{version}"'),
+        ]
+        for relative, expected in version_targets:
+            with open(os.path.join(ROOT, relative), encoding="utf-8") as source:
+                if expected not in source.read():
+                    rep.fail(f"Check the version in {relative} against v{version}")
         expected = [(c.get("lx"), c.get("mode"), c.get("stops"), list(map(str, c.get("positions", []))),
                      str(c.get("angle"))) for c in tokens.get("cyclorama", [])]
         if len(expected) != 6 or preview.cues != expected:
@@ -602,6 +646,7 @@ def verify_brand_kit(args, rep: Reporter):
         ("brand/tokens/rfs-motion.js", "docs/assets/rfs-motion.js"),
         ("brand/tokens/rfs.tokens.json", "docs/assets/rfs.tokens.json"),
         ("brand/tokens/rfs.dtcg.json", "docs/assets/rfs.dtcg.json"),
+        ("brand/tokens/rfs-editor.json", "docs/assets/rfs-editor.json"),
         ("brand/tokens/rfs-tailwind.css", "docs/assets/rfs-tailwind.css"),
         ("brand/tokens/rfs-tokens.ts", "docs/assets/rfs-tokens.ts"),
         ("brand/BRAND-RULES.md", "docs/assets/BRAND-RULES.md"),

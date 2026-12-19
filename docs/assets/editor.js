@@ -22,7 +22,9 @@
     find: [["find", "Current result"], ["matchLine", "Match on active line"],
       "Frame the current result in amber. Check the second match over the line highlight, where the two fills overlap."],
     diff: [["removed", "Removed word"], ["inserted", "Added word"],
-      "Tint the line first and the changed word second. Keep the minus and plus signs visible without color."]
+      "Tint the line first and the changed word second. Keep the minus and plus signs visible without color."],
+    "diff-find": [["matchRemoved", "Match in deletion"], ["matchInserted", "Match in addition"],
+      "Check a search result over the changed word. The text needs to stay readable through all three layers of color."]
   };
   const snippets = {
     dawn: ["js", "landscape.js", "comment", ["keyword", "let "], ["text", "y = "], ["number", "12"], ["text", "; "], ["comment", "// "], ["target", "horizon"]],
@@ -50,10 +52,11 @@
       const { ratio, fill, edge } = palette.checks[name];
       const line = document.createElement("code");
       const sign = document.createElement("span");
-      if (mode === "diff") {
-        line.style.backgroundColor = palette.checks[name + "Line"].fill;
-        sign.textContent = name === "removed" ? "−" : "+";
-        sign.style.color = edge;
+      const change = mode.startsWith("diff") ? (name === first[0] ? "removed" : "inserted") : "";
+      if (change) {
+        line.style.backgroundColor = palette.checks[change + "Line"].fill;
+        sign.textContent = change === "removed" ? "−" : "+";
+        sign.style.color = palette.checks[change].edge;
       } else {
         sign.textContent = name === first[0] ? "1" : "2";
         sign.setAttribute("aria-hidden", "true");
@@ -72,7 +75,7 @@
           if (text === '"lake"') span.textContent = '"sky"';
         }
         if (focus) {
-          if (mode === "diff" && name === "removed") {
+          if (change === "removed") {
             span.textContent = {dawn:"ridge", steel:"article", day:"1280"}[key];
           }
           span.dataset.highlight = name;

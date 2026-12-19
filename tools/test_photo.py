@@ -3,6 +3,7 @@
 from io import BytesIO
 from pathlib import Path
 import runpy
+import tempfile
 import unittest
 from xml.etree import ElementTree as ET
 
@@ -31,6 +32,28 @@ class PhotoTests(unittest.TestCase):
     def test_photo_needs_v2(self):
         with self.assertRaisesRegex(SystemExit, "layout v2"):
             cover["compose"]({"layout": "v1", "panel": {"kind": "photo"}}, "dark", ".")
+
+    def test_portable_checker_compares_both_lights_and_image_data(self):
+        verifier = runpy.run_path(str(Path(__file__).with_name("verify-brand.py")))
+        docs = Path(__file__).resolve().parents[1] / "docs" / "assets"
+        with tempfile.TemporaryDirectory() as folder:
+            def review():
+                reporter = verifier["Reporter"](as_json=True)
+                verifier["check_photo_pair"](folder, "sample", reporter)
+                return reporter
+
+            light = Path(folder) / "cover-light.svg"
+            dark = Path(folder) / "cover-dark.svg"
+            light.write_bytes((docs / "sample-photo-steel-light.svg").read_bytes())
+            self.assertTrue(review().errors)
+            dark.write_bytes((docs / "sample-photo-day-dark.svg").read_bytes())
+            self.assertTrue(review().errors)
+            dark.write_bytes((docs / "sample-photo-steel-dark.svg").read_bytes())
+            good = review()
+            self.assertEqual(good.errors, [])
+            self.assertTrue(good.passed)
+            dark.write_bytes(dark.read_bytes().replace(b"data:image/webp;base64,", b"data:image/webp;base64,!", 1))
+            self.assertTrue(review().errors)
 
     def test_framing_and_title_contrast(self):
         for light, axis in [("dawn", .559), ("steel", .602), ("day", .630)]:

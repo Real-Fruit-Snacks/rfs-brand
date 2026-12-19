@@ -88,7 +88,7 @@
     <div class="hero-band">
       <div class="hero-landscape" aria-hidden="true"></div>
       <div class="wrap hero-inner">
-        <p class="eyebrow">Cyclorama Dawn <span>/</span> Manual v3.2.0</p>
+        <p class="eyebrow">Cyclorama Dawn <span>/</span> Manual v3.3.0</p>
         <h1 class="hero-title" id="main-heading" tabindex="-1" aria-label="Real-Fruit-Snacks">Real-Fruit-<span>Snacks</span></h1>
         <p class="hero-lede">Build an RFS interface, make an app icon or choose artwork for your project.</p>
         <div class="hero-actions">
@@ -1291,6 +1291,7 @@
                   <option value="select">Selection</option>
                   <option value="find">Search</option>
                   <option value="diff">Changes</option>
+                  <option value="diff-find">Diff search</option>
                 </select>
               </label>
             </div>
@@ -2970,18 +2971,19 @@
           <p class="sec-lede">Start a local page, add the styles to an existing project or check a repository against the RFS rules.</p>
         </div>
 
-        <div class="sub-block wk" id="setup" data-aliases="developer kit|starter|rfs.css|tokens|rfs.tokens.json" data-task="Get the starter and design tokens" data-keywords="tokens css json tailwind typescript dtcg zip install download" tabindex="-1">
+        <div class="sub-block wk" id="setup" data-aliases="developer kit|starter|rfs.css|tokens|rfs.tokens.json|rfs-editor.json|rfs-developer.zip" data-task="Get the starter and design tokens" data-keywords="tokens css json tailwind typescript dtcg zip install download" tabindex="-1">
           <div class="type-heading">
             <div><span class="sub-tag">08.1 / Files</span><h3>Downloads &amp; setup</h3></div>
             <a class="rfs-btn rfs-btn-outline" href="assets/rfs-developer.zip?v=3.3.0" download><svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-download"/></svg> Developer kit · ZIP</a>
           </div>
-          <p class="type-intro">The current manual kit (18 December 2026) includes the starter page, local fonts, styles, icons, motion, repository templates and the brand skill.</p>
+          <p class="type-intro">The v3.3.0 kit (19 December 2026) includes a working starter, fonts, controls, icons, editor colors, three landscape stills, templates and the brand skill.</p>
           <div class="wk-panel">
             <fieldset class="logo-options wk-tabs">
               <legend class="visually-hidden">Setup task</legend>
               <label><input type="radio" name="kit-task" value="start" checked>Starter page</label>
               <label><input type="radio" name="kit-task" value="existing">Existing site</label>
               <label><input type="radio" name="kit-task" value="tokens">Token exports</label>
+              <label><input type="radio" name="kit-task" value="art">Artwork</label>
             </fieldset>
             <div class="wk-two" id="kit-options">
               <div>
@@ -2990,11 +2992,18 @@
               </div>
               <div>
                 <strong id="kit-heading">Run the starter</strong>
-                <p id="kit-copy">Extract the ZIP, open a terminal in the folder containing index.html and start the local server below. Visit http://127.0.0.1:8264/ in a browser.</p>
-                <p id="kit-hint">The starter includes both Afterglow themes. Replace the sample name and icons with your product’s own files.</p>
+                <p id="kit-copy">Extract the ZIP and open a terminal beside index.html. Start the server below with Python 3.11 or newer. Visit http://127.0.0.1:8264/ in your browser.</p>
+                <p id="kit-hint">Select Check files to test the starter’s local assets. Replace the sample name and icons with your product’s own files.</p>
                 <div class="wk-actions" id="kit-start-links">
                   <a class="rfs-btn rfs-btn-outline" href="starter.html" target="_blank" rel="noopener">Preview starter</a>
                   <a class="rfs-link-prose" id="kit-generate" href="#favicons">Open the favicon generator</a>
+                </div>
+                <div class="wk-actions" id="kit-art-links" hidden>
+                  <a class="rfs-link-prose" href="#composition">Check a crop</a>
+                  <a class="rfs-link-prose" href="#library">Films &amp; 4K wallpapers</a>
+                </div>
+                <div class="wk-actions" id="kit-token-links" hidden>
+                  <a class="rfs-link-prose" href="#editor-colors">Preview editor colors</a>
                 </div>
               </div>
             </div>
@@ -3012,7 +3021,7 @@
             <p class="wk-note">The GitHub commands fetch the <a href="https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest">latest release</a>. It can lag behind this manual. Use the downloads above for this edition. Run each command in an empty folder.</p>
             <div class="code-disclosure-body" id="release-cards">
               <div class="rfs-code-card wk-code">
-                <div class="rfs-code-head"><span class="rfs-badge b-steel"><span class="k">[shell]</span></span> Full release</div>
+                <div class="rfs-code-head"><span class="rfs-badge b-steel"><span class="k">[shell]</span></span> Source and previews</div>
                 <pre class="rfs-code-block"><code id="cmd-zip"><span class="rfs-tok-fn">curl</span> <span class="rfs-tok-kw">-LO</span> <span class="rfs-tok-str">https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest/download/rfs-brand.zip</span></code></pre>
               </div>
               <div class="rfs-code-card wk-code">
@@ -3301,7 +3310,7 @@ console = <span class="rfs-tok-fn">Console</span>(theme=RFS_THEME) <span class="
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>Manual v3.2.0 · <a class="rfs-link-prose" href="https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest">Latest GitHub release</a> · Tools MIT · Fonts SIL OFL</span>
+      <span>Manual v3.3.0 · <a class="rfs-link-prose" href="https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest">Latest GitHub release</a> · Tools MIT · Fonts SIL OFL</span>
       <span>
         <a class="rfs-link-prose" href="llms.txt">llms.txt</a> ·
         <a class="rfs-link-prose" href="https://real-fruit-snacks.github.io/">Catalog</a> ·

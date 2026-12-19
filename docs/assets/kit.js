@@ -28,7 +28,7 @@
     ["com", "str", "kw", "num", "fn"]);
   const run = codeSample("kit-run", "local server", "command", shell);
   const head = codeSample("kit-head", "existing site");
-  run("python -m http.server 8264 --bind 127.0.0.1");
+  run("python -m http.server 8264 --bind 127.0.0.1 --protocol HTTP/1.1");
   head('<meta name="color-scheme" content="dark">\n' +
     '<link rel="stylesheet" href="assets/rfs.css">\n<link rel="stylesheet" href="assets/rfs-components.css">\n' +
     '<link rel="stylesheet" href="assets/rfs-fonts.css">\n<script defer src="assets/rfs-motion.js"></script>');
@@ -48,10 +48,17 @@
       hint: "Paste the snippet inside the page head. Load your own stylesheet last.",
     },
     tokens: {
-      files: ["rfs.css", "rfs.tokens.json", "rfs.dtcg.json", "rfs-tailwind.css", "rfs-tokens.ts"],
+      files: ["rfs.css", "rfs.tokens.json", "rfs.dtcg.json", "rfs-tailwind.css", "rfs-tokens.ts", "rfs-editor.json"],
       heading: "Choose a token format",
       copy: "Use CSS variables on the web, JSON for a build script or DTCG for a design tool. The TypeScript export contains typed values.",
-      hint: "For Tailwind v4, import Tailwind and rfs.css before rfs-tailwind.css.",
+      hint: "For Tailwind v4, import Tailwind and rfs.css before rfs-tailwind.css. For VS Code, merge just the overrides for your installed Cyclorama theme.",
+    },
+    art: {
+      files: ["landscapes/afterglow.webp", "landscapes/stillwater.webp", "landscapes/alpine-day.webp",
+        "rfs-artwork.zip", "rfs-captions.zip"],
+      heading: "Choose an image for the space",
+      copy: "Use the three WebP stills in welcome screens and About dialogs. Keep them in assets/landscapes/ when using the starter.",
+      hint: "The artwork ZIP contains banners, covers and TOML settings. The caption ZIP pairs English sound descriptions with recording credits. Download films and 4K wallpapers separately.",
     },
   };
   listen("setup", () => {
@@ -61,16 +68,18 @@
     get("kit-copy").textContent = task.copy;
     get("kit-hint").textContent = task.hint;
     get("kit-start-links").hidden = mode !== "start";
+    get("kit-token-links").hidden = mode !== "tokens";
+    get("kit-art-links").hidden = mode !== "art";
     get("kit-filename").textContent = mode === "start" ? "rfs-developer.zip" : "Download files";
     get("kit-tree").replaceChildren(...task.files.map(file => {
       const row = document.createElement(mode === "start" ? "span" : "a");
       if (mode !== "start") {
-        row.href = "assets/" + file;
-        row.download = file;
+        row.href = "assets/" + file + "?v=3.3.0";
+        row.download = file.split("/").pop();
       }
       const icon = get("setup").querySelector("svg").cloneNode(true);
       if (mode === "start") icon.querySelector("use").setAttribute("href","assets/rfs-icons.svg#rfs-i-" + (file.endsWith("/") ? "folder" : "file"));
-      row.append(icon, file);
+      row.append(icon, file.replace(/^landscapes\//, ""));
       return row;
     }));
     card("kit-run").hidden = mode !== "start";
