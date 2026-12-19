@@ -1,0 +1,126 @@
+/* The scene's lighting and the reader's interface theme are independent. */
+.frame-stage {
+  background: var(--rfs-bg);
+  display: grid;
+  justify-items: center;
+  border-top: 1px solid var(--rfs-line);
+}
+#frame-print {
+  --paper: var(--rfs-bg-dark);
+  --ink: var(--rfs-text-dark);
+  /* A 16:9 image covering the right 79% of a 2:1 print has a 16.056% left origin. */
+  --focal: 55.9%;
+  --axis: calc(16.05556% + var(--focal) * 8 / 9);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  width: 100%;
+  container-type: inline-size;
+  aspect-ratio: 2;
+  background-color: var(--paper);
+  color: var(--ink);
+}
+#frame-print:not([data-shape="wide"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border: 1px solid color-mix(in oklab, var(--ink) 24%, transparent);
+}
+#frame-print[data-light="day"] {
+  --paper: var(--rfs-bg-light);
+  --ink: var(--rfs-text-light);
+}
+#frame-print img, #frame-print::before {
+  position: absolute;
+  inset: auto 0 0 auto;
+  height: 100%;
+  width: 79%;
+  object-fit: cover;
+}
+#frame-print::before {
+  content: "";
+  z-index: 1;
+  background: linear-gradient(90deg in oklab, var(--paper), color-mix(in oklab,var(--paper) 87%,transparent) 22%, transparent 54%);
+}
+.frame-title {
+  position: absolute;
+  z-index: 2;
+  inset: 50% auto auto 6%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.frame-title span {
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  font: 600 clamp(8px,1.35cqw,16px)/1.3 var(--rfs-font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.frame-title span::before {
+  content: "";
+  width: 1.6em;
+  height: .78em;
+  transform: skew(-24deg);
+  background: repeating-linear-gradient(90deg in oklab, var(--rfs-beacon) 0 23%,transparent 23% 38%);
+}
+.frame-title strong {
+  display: block;
+  font: 830 8cqw/.98 var(--rfs-font-display);
+  text-transform: uppercase;
+  letter-spacing: .055em;
+  margin-top: .24em;
+}
+#frame-print[data-shape="square"] { aspect-ratio: 1; max-width: 30rem; --axis: 50%; }
+#frame-print[data-shape="phone"] { aspect-ratio: 9/16; max-width: 17rem; --axis: 50%; }
+#frame-print:not([data-shape="wide"]) img {
+  height: 78%;
+  width: auto;
+  max-width: none;
+  right: auto;
+  left: 50%;
+  transform: translateX(calc(-1 * var(--focal)));
+}
+#frame-print[data-shape="phone"] img { height: 75%; }
+#frame-print:not([data-shape="wide"])::before {
+  width: 100%;
+  height: 78%;
+  background: linear-gradient(180deg in oklab,var(--paper),transparent 26%);
+}
+#frame-print:not([data-shape="wide"]) .frame-title { inset: 6% 0 auto; transform: none; text-align: center; }
+#frame-print:not([data-shape="wide"]) .frame-title span { justify-content: center; font-size: 2.75cqw; }
+#frame-print:not([data-shape="wide"]) .frame-title strong { font-size: 13cqw; }
+#frame-print[data-shape="phone"] .frame-title { top: 8%; }
+#frame-print[data-shape="phone"] .frame-title span { font-size: 3.6cqw; }
+#frame-print[data-shape="phone"] .frame-title strong { font-size: 16cqw; }
+#frame-print[data-shape="phone"]::before { display: none; }
+#frame-print[data-guides] i, #frame-print[data-guides] .frame-title::after {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px var(--rfs-bg-dark);
+}
+#frame-print[data-guides] i {
+  left: var(--axis);
+  inset-block: 0;
+  border-inline-start: 1px dashed var(--rfs-text-dark);
+}
+#frame-print[data-guides] .frame-title::after {
+  content: "";
+  inset: -2cqw;
+  border: 1px dashed var(--ink);
+  box-shadow: none;
+}
+#frame-print[data-guides]:not([data-shape="wide"]) .frame-title::after { inset-inline: 5%; }
+#frame-print[data-guides]:not([data-shape="wide"]) i { top: 25%; }
+.frame-notes { display: grid; gap: .35rem; padding: var(--pad); border-top: 1px solid var(--rfs-line); }
+.frame-notes p:first-child { color: var(--rfs-text); font-weight: 650; }
+@container (width < 36rem) {
+  #frame-lab .wk-tabs, #frame-lab .wk-label { width: 100%; }
+  #frame-lab .wk-label select { flex: 1; }
+}
+@media (forced-colors: active) {
+  #frame-print { forced-color-adjust: none; }
+}

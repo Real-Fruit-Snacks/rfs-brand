@@ -2,6 +2,8 @@
 # Keep text in generated downloads identical on Windows and Linux.
 *               text=auto eol=lf
 *.png           binary
+*.webp          binary
+*.mp4           binary
 *.ico           binary
 *.zip           binary
 *.woff2         binary

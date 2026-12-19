@@ -45,6 +45,7 @@
   <link rel="stylesheet" href="assets/icons.css?v=3.2.0">
   <link rel="stylesheet" href="assets/controls.css?v=3.2.0">
   <link rel="stylesheet" href="assets/workshop.css?v=3.2.0">
+  <link rel="stylesheet" href="assets/landscapes.css?v=3.3.0">
 </head>
 <body class="rfs-shell">
   <a class="skip-link visually-hidden" href="#main-heading">Skip to main content</a>
@@ -211,6 +212,7 @@
             <div class="toc-group">
               <a class="toc-ch" href="#art-covers"><span class="toc-n">07</span> Artwork &amp; covers</a>
               <div class="toc-subs">
+                <a href="#composition">Art direction</a>
                 <a href="#assets">Landscape &amp; banners</a>
                 <a href="#art-downloads">Download artwork</a>
                 <a href="#covers">Repository covers</a>
@@ -2497,7 +2499,7 @@
       </div>
     </section>
 
-    <!-- Chapter 07 · Org Art & Repo Covers (v2) -->
+    <!-- Chapter 07 · Artwork and repository covers -->
     <section class="doc-section" id="art-covers" tabindex="-1" aria-labelledby="art-covers-h">
       <div class="wrap">
         <div class="sec-head">
@@ -2506,9 +2508,57 @@
           <p class="sec-lede">Afterglow is the RFS landscape. Keep the sun and its reflection on the same vertical line. Set type beside the valley so the light stays visible.</p>
         </div>
 
+        <div id="composition" class="sub-block wk" data-task="Frame a landscape for your layout" data-aliases="composition|art direction|photographic|photography" data-keywords="Dawn Steel Day Stillwater Alpine Day layout photography safe zone square phone light reflection" tabindex="-1">
+          <div class="type-heading">
+            <div><span class="sub-tag">07.1 / Composition</span><h3>Art direction</h3></div>
+          </div>
+          <p class="type-intro">Choose the light for the story, then frame the valley for the space. These scenes use generated landscapes and simulated light.</p>
+          <div class="wk-panel" id="frame-lab">
+            <div class="wk-bar">
+              <fieldset class="logo-options wk-tabs"><legend class="visually-hidden">Lighting direction</legend>
+                <label><input type="radio" name="frame-light" value="dawn" checked>Dawn</label>
+                <label><input type="radio" name="frame-light" value="steel">Steel</label>
+                <label><input type="radio" name="frame-light" value="day">Day</label>
+              </fieldset>
+              <label class="wk-label">Layout
+                <select class="rfs-select" id="frame-shape">
+                  <option value="wide">Wide · 2∶1</option>
+                  <option value="square">Square · 1∶1</option>
+                  <option value="phone">Phone · 9∶16</option>
+                </select>
+              </label>
+            </div>
+            <div class="frame-stage">
+              <div id="frame-print" data-shape="wide" data-light="dawn">
+                <img src="assets/landscapes/afterglow.webp" width="1920" height="1080" loading="lazy" alt="An orange sun between blue ridges, reflected in the lake">
+                <div class="frame-title">
+                  <span>Real-Fruit-Snacks</span>
+                  <strong>Afterglow</strong>
+                </div>
+                <i aria-hidden="true"></i>
+              </div>
+            </div>
+            <div class="wk-bar">
+              <label class="rfs-check-label"><input class="rfs-check" type="checkbox" id="frame-grid">Show guides</label>
+              <a class="rfs-btn rfs-btn-outline" id="frame-source" href="assets/landscapes/afterglow.webp" download>
+                <svg class="rfs-icon" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-download"/></svg> Full still · 16∶9 WebP
+              </a>
+            </div>
+            <div id="frame-error" class="wk-bar" hidden>
+              <p role="status">[x] The landscape could not load. Check the artwork files or try another scene.</p>
+              <button type="button" class="rfs-btn rfs-btn-outline" id="frame-retry">Retry</button>
+            </div>
+            <div class="frame-notes" aria-live="polite">
+              <p id="frame-style">Dawn uses a warm reflection to draw attention to a flagship project.</p>
+              <p id="frame-caption">Leave the left side clear for the title. Keep the light and its reflection together on the right.</p>
+            </div>
+          </div>
+          <p class="wk-note">Use the full scene on a welcome screen or cover. Keep forms and data on solid surfaces. For small sizes, use the <a class="rfs-link-prose" href="#profile-picture">Afterglow portrait</a> for the account and a <a class="rfs-link-prose" href="#app-icons">distinct symbol</a> for each app.</p>
+        </div>
+
         <div class="sub-block wk" id="assets" data-aliases="afterglow|banner|landscape|afterglow.svg" data-task="Play the landscape or save a still" data-keywords="profile header horizon landscape animated sunset sunrise afterglow valley lake" tabindex="-1">
           <div class="type-heading">
-            <div><span class="sub-tag">07.1 / Profile</span><h3>Landscape &amp; banners</h3></div>
+            <div><span class="sub-tag">07.2 / Profile</span><h3>Landscape &amp; banners</h3></div>
 
           </div>
           <p class="type-intro">Afterglow follows the sun across an alpine lake. Play the 18-second loop or download a still. For a profile header, choose the wide banner or the one-time sunrise.</p>
@@ -2565,7 +2615,7 @@
 
         <div class="sub-block wk" id="art-downloads" data-keywords="afterglow profile header banner social card landscape svg png" tabindex="-1">
           <div class="type-heading" id="profile-picture" data-aliases="avatar|profile|profile picture|github avatar|portrait|rfs-avatar-dark.svg" data-task="Check the crop and save the PNG" data-search-title="GitHub profile picture" data-keywords="rfs afterglow portrait avatar crop account circular square download png svg" tabindex="-1">
-            <div><span class="sub-tag">07.2 / Files</span><h3>Download artwork</h3></div>
+            <div><span class="sub-tag">07.3 / Files</span><h3>Download artwork</h3></div>
             <a class="rfs-btn rfs-btn-outline" href="assets/rfs-artwork.zip?v=a91f6929c0" download><svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-download"/></svg> All artwork · ZIP</a>
           </div>
           <p class="type-intro">Choose a destination to preview its crop. The GitHub picture, manual header and handbook cover share the same Afterglow portrait.</p>
@@ -2618,7 +2668,7 @@
 
         <div class="sub-block wk" id="covers" data-aliases="cover.toml|cover|covers|handbook.svg|social preview|social card" data-task="Preview a cover and get its source" tabindex="-1" data-keywords="repository repo cover panel toml social preview README afterglow handbook landscape flow terminal orbit contour">
           <div class="type-heading">
-            <div><span class="sub-tag">07.3 / Repositories</span><h3>Repository covers</h3></div>
+            <div><span class="sub-tag">07.4 / Repositories</span><h3>Repository covers</h3></div>
 
           </div>
           <p class="type-intro">Use the SVG for a README and the social PNG for shared links. Check the title at preview size.</p>
@@ -3079,7 +3129,8 @@ console = <span class="rfs-tok-fn">Console</span>(theme=RFS_THEME) <span class="
   <script src="assets/icons.js?v=3.2.0"></script>
   <script src="assets/controls.js?v=3.2.0"></script>
   <script src="assets/motion.js?v=a91f6929c0"></script>
-  <script src="assets/artwork.js?v=a91f6929c0"></script>
+  <script src="assets/artwork.js?v=3.3.0"></script>
+  <script src="assets/landscapes.js?v=3.3.0"></script>
   <script src="assets/kit.js?v=3.2.0"></script>
   <script src="assets/favicons.js?v=3.2.0"></script>
 </body>

@@ -152,9 +152,23 @@ The [dark](assets/rfs-horizon-dark.svg) and [light](assets/rfs-horizon-light.svg
 
 - **First introductions.** Put Real-Fruit-Snacks in full on banners and social cards. Set the name on the clear side of the image and leave the sun and the reflection unobstructed.
 - **Crops.** Place the sun about three quarters of the way across wide banners. Center it on narrow covers. Keep the sun circular and its reflection directly below. On phones, place the view beneath the text.
-- **Small sizes.** Use the [Afterglow profile picture](docs/index.html#profile-picture) for the Real-Fruit-Snacks account. Keep the Sunrise tile on RFS sites and the letterless valley in their browser tabs. Each app gets its own symbol.
+- **Small sizes.** Use the [Afterglow profile picture](docs/index.html#profile-picture) for the Real-Fruit-Snacks account, brand manual header and handbook cover. Use the Sunrise tile for other compact organization marks and the letterless valley in RFS browser tabs. Each app gets its own symbol.
 - **Interfaces.** Save the full scene for lead images. Use steel for structure and orange for the main action. Leave reading areas, tables and form controls on plain surfaces.
 - **Motion.** Start with a still. For the optional ambient view, move the sunlight, birds and ripples while the ridges stay fixed.
+
+### Photographic compositions
+
+[Try the three directions](docs/index.html#composition). These images use generated landscapes and simulated light. Keep the vector artwork for identity and scalable graphics. Use a single image to introduce a project. Let the interface take over as soon as work starts.
+
+| Direction | Subject | Where to use it |
+| --- | --- | --- |
+| Dawn | Afterglow or First Light, low sun and a warm reflection | Flagship covers and introductions |
+| Steel | Stillwater, First Snow or Totality, cool ridges and a small point of light | Developer tools and quiet welcome screens |
+| Day | Alpine Day, bright snow and a clear sky | Guides and light artwork |
+
+These directions describe artwork. Keep the selected UI theme independent. Reserve encounters, lightning and the aurora for editorial features and optional wallpapers. Keep their colors out of status indicators.
+
+For a wide introduction, give the left 40% to type and place the reflection near the right third. Center the valley in a square layout and put the title above the bright sky. On a phone, move type onto a solid panel above the picture. Get the crop right before adding shade. Check the complete label area at its final size using its actual foreground, including muted text. Use a solid backing if shading would obscure the scene.
 
 ### Motion and placement
 
