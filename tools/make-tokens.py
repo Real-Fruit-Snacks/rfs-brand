@@ -341,6 +341,11 @@ def write_manual_downloads():
     ]
     font_kit = ["rfs-fonts.css", "fonts/OFL.txt", *fonts]
     write_manual_zip("rfs-fonts.zip", font_kit)
+    captions = sorted(Path(DOCS_ASSETS, "landscapes").glob("*.en.vtt"))
+    write_manual_zip("rfs-captions.zip", [], extras=[
+        ("LANDSCAPES.md", Path(ROOT, "docs", "LANDSCAPES.md")),
+        *((path.name, path) for path in captions),
+    ])
     # Ship the same starter, templates and local brand files as the manual.
     starter = [
         ("index.html", os.path.join(ROOT, "skills", "rfs-brand", "assets", "starter-page.html")),

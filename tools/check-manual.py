@@ -370,6 +370,10 @@ def check_bundles():
                     raise ValueError(f"Local instructions in {path.name} / {entry}")
             if path.parent != ASSETS:
                 continue
+            if path.name == "rfs-captions.zip":
+                captions = list((ASSETS / "landscapes").glob("*.en.vtt"))
+                if len(captions) != 12 or set(kit.namelist()) != {"LANDSCAPES.md", *(f.name for f in captions)}:
+                    raise ValueError("Incomplete captions download")
             if path.name == "rfs-artwork.zip":
                 kit.getinfo("rfs-avatar-dark.svg")
                 for size in (256, 512, 1024):
@@ -411,6 +415,8 @@ def check_bundles():
                     if not name.startswith("assets/"):
                         continue
                     src = DOCS / name
+                elif path.name == "rfs-captions.zip":
+                    src = DOCS / name if name == "LANDSCAPES.md" else ASSETS / "landscapes" / name
                 elif path.name == "rfs-favicons.zip":
                     src = ROOT / "brand" / "web" / name
                 elif path.name == "rfs-artwork.zip" and name.startswith("rfs-avatar-"):

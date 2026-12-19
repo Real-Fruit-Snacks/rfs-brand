@@ -215,6 +215,7 @@
               <a class="toc-ch" href="#art-covers"><span class="toc-n">07</span> Artwork &amp; covers</a>
               <div class="toc-subs">
                 <a href="#composition">Art direction</a>
+                <a href="#library">Films &amp; wallpapers</a>
                 <a href="#assets">Landscape &amp; banners</a>
                 <a href="#art-downloads">Download artwork</a>
                 <a href="#covers">Repository covers</a>
@@ -2678,9 +2679,104 @@
           <p class="wk-note">Use the full scene on a welcome screen or cover. Keep forms and data on solid surfaces. For small sizes, use the <a class="rfs-link-prose" href="#profile-picture">Afterglow portrait</a> for the account and a <a class="rfs-link-prose" href="#app-icons">distinct symbol</a> for each app.</p>
         </div>
 
+        <div id="library" class="sub-block wk" tabindex="-1" data-task="Preview a film or download a 4K wallpaper" data-aliases="wallpaper|film library|background|afterglow|4k|desktop" data-keywords="screensaver desktop contrast crop dawn day steel afterglow first light northern lights totality alpine day stillwater silver leap trout deep water stormfront skyfall meteor first snow fireflies stereo captions">
+          <div class="type-heading">
+            <div><span class="sub-tag">07.2 / Collection</span><h3>Films &amp; wallpapers</h3></div>
+          </div>
+          <p class="type-intro">Explore twelve scenes from the same valley. Choose Artwork for an unobstructed view, Desktop to check label contrast or Film to play a silent preview.</p>
+          <div class="wk-panel" id="library-panel">
+            <div class="wk-bar library-navigation" hidden>
+              <label class="wk-label" for="library-scene">Scene
+                <select class="rfs-select" id="library-scene"></select>
+              </label>
+              <div class="wk-actions">
+                <button type="button" id="library-prev" class="rfs-btn rfs-btn-outline" aria-label="Previous scene"><svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-arrow-left"/></svg></button>
+                <span id="library-count" class="wk-mono" aria-hidden="true"></span>
+                <button type="button" id="library-next" class="rfs-btn rfs-btn-outline" aria-label="Next scene"><svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-arrow-right"/></svg></button>
+              </div>
+            </div>
+            <fieldset class="logo-options wk-tabs" id="library-mode" hidden>
+              <legend class="visually-hidden">Preview and download</legend>
+              <label><input type="radio" value="art" name="library-view" checked>Artwork</label>
+              <label><input type="radio" value="desktop" name="library-view">Desktop</label>
+              <label><input type="radio" value="film" name="library-view">Film</label>
+            </fieldset>
+            <div id="wall-panel">
+              <div class="wk-bar" id="wall-controls" hidden>
+                <label class="wk-label">Crop
+                  <select class="rfs-select" id="wall-crop">
+                    <option value="wide">16∶9 · Wide</option>
+                    <option value="square">1∶1 · Square</option>
+                    <option value="portrait">9∶16 · Phone</option>
+                  </select>
+                </label>
+                <label class="wk-label">Text
+                  <select class="rfs-select" id="wall-ink">
+                    <option value="type">RFS · #F4F5F8</option>
+                    <option value="white">White · #FFFFFF</option>
+                    <option value="mute">Muted · #B3B5C0</option>
+                  </select>
+                </label>
+              </div>
+              <div id="wall-matte">
+                <div id="wall-preview">
+                  <img id="wall-image" src="assets/landscapes/afterglow.webp" width="1920" height="1080" alt="An orange sun above a lake between pine-covered mountains" loading="lazy">
+                  <span id="wall-strip" aria-hidden="true" hidden><b>Aa</b></span>
+                </div>
+              </div>
+              <div id="wall-error" class="wk-bar" hidden>
+                <span class="wk-status" data-state="x" role="alert">[x] Image unavailable</span>
+                <button id="wall-retry" type="button" class="rfs-btn rfs-btn-outline">Retry</button>
+              </div>
+              <fieldset class="logo-options wk-tabs" id="wall-moment" hidden>
+                <legend class="visually-hidden">Skyfall still</legend>
+                <label><input type="radio" value="approach" name="wall-take" checked>Approach</label>
+                <label><input type="radio" value="splash" name="wall-take">Splash</label>
+              </fieldset>
+              <div id="wall-proof" hidden>
+                <div class="wk-bar">
+                  <label class="rfs-switch-label"><input type="checkbox" role="switch" class="rfs-switch" id="wall-shade" switch> <span id="wall-shade-label">Preview shade</span></label>
+                  <span id="wall-result" class="wk-status" role="status"></span>
+                </div>
+                <dl id="wall-readings">
+                  <div><dt>Original minimum</dt><dd id="wall-min"></dd></div>
+                  <div><dt>Below 4.5∶1</dt><dd id="wall-fraction"></dd></div>
+                  <div><dt>With shade</dt><dd id="wall-after"></dd></div>
+                </dl>
+                <details class="code-disclosure">
+                  <summary>How to read the proof and apply the shade</summary>
+                  <p>The dashed line marks the left 15% of the centered crop. We check every pixel there in the 4K Desktop PNG. The letters sit on a bright patch. The lowest contrast may occur elsewhere.</p>
+                  <p>The shade covers that strip with the lightest 5% step of #050507 that brings every pixel to 4.5∶1. Ratios round down. Check your final display after resizing.</p>
+                  <div class="rfs-code-card wk-code">
+                    <div class="rfs-code-head"><span class="rfs-badge b-steel"><span class="k">[css]</span> Recommended crop</span></div>
+                    <pre class="rfs-code-block"><code id="wall-css"></code></pre>
+                  </div>
+                </details>
+              </div>
+            </div>
+            <div id="library-player" hidden></div>
+            <div class="frame-notes" id="library-notes" aria-live="polite" aria-atomic="true">
+              <p id="library-title">Afterglow · Dawn</p>
+              <p id="library-note">Five geese clear the sun. The reflection carries the orange of Dawn down the middle of the lake.</p>
+            </div>
+            <div id="library-downloads" hidden>
+              <div class="wk-bar">
+                <span id="library-format" class="wk-mono"></span>
+                <div class="wk-actions" id="library-actions"></div>
+              </div>
+              <p id="library-help"></p>
+            </div>
+            <details class="code-disclosure" id="library-index" hidden>
+              <summary>Browse all twelve scenes</summary>
+              <div id="library-thumbs"></div>
+            </details>
+          </div>
+          <p class="wk-note">These scenes use generated landscapes and simulated motion. Read the <a href="https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/docs/LANDSCAPES.md">field recording credits</a> or <a href="assets/rfs-captions.zip" download>download all captions and credits</a>. Full-size downloads are hosted on <a href="https://github.com/Real-Fruit-Snacks/rfs-brand/releases">GitHub Releases</a>.</p>
+        </div>
+
         <div class="sub-block wk" id="assets" data-aliases="afterglow|banner|landscape|afterglow.svg" data-task="Play the landscape or save a still" data-keywords="profile header horizon landscape animated sunset sunrise afterglow valley lake" tabindex="-1">
           <div class="type-heading">
-            <div><span class="sub-tag">07.2 / Profile</span><h3>Landscape &amp; banners</h3></div>
+            <div><span class="sub-tag">07.3 / Profile</span><h3>Landscape &amp; banners</h3></div>
 
           </div>
           <p class="type-intro">Afterglow follows the sun across an alpine lake. Play the 18-second loop or download a still. For a profile header, choose the wide banner or the one-time sunrise.</p>
@@ -2737,7 +2833,7 @@
 
         <div class="sub-block wk" id="art-downloads" data-keywords="afterglow profile header banner social card landscape svg png" tabindex="-1">
           <div class="type-heading" id="profile-picture" data-aliases="avatar|profile|profile picture|github avatar|portrait|rfs-avatar-dark.svg" data-task="Check the crop and save the PNG" data-search-title="GitHub profile picture" data-keywords="rfs afterglow portrait avatar crop account circular square download png svg" tabindex="-1">
-            <div><span class="sub-tag">07.3 / Files</span><h3>Download artwork</h3></div>
+            <div><span class="sub-tag">07.4 / Files</span><h3>Download artwork</h3></div>
             <a class="rfs-btn rfs-btn-outline" href="assets/rfs-artwork.zip?v=3.3.0" download><svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-download"/></svg> All artwork · ZIP</a>
           </div>
           <p class="type-intro">Choose a destination to preview its crop. The GitHub picture, manual header and handbook cover share the same Afterglow portrait.</p>
@@ -2790,7 +2886,7 @@
 
         <div class="sub-block wk" id="covers" data-aliases="cover.toml|cover|covers|handbook.svg|social preview|social card" data-task="Preview a cover and get its source" tabindex="-1" data-keywords="repository repo cover panel toml social preview README afterglow handbook landscape flow terminal orbit contour">
           <div class="type-heading">
-            <div><span class="sub-tag">07.4 / Repositories</span><h3>Repository covers</h3></div>
+            <div><span class="sub-tag">07.5 / Repositories</span><h3>Repository covers</h3></div>
 
           </div>
           <p class="type-intro">Use the SVG for a README and the social PNG for shared links. Check the title at preview size.</p>
@@ -3256,6 +3352,9 @@ console = <span class="rfs-tok-fn">Console</span>(theme=RFS_THEME) <span class="
   <script src="assets/films.js?v=3.3.0"></script>
   <script src="assets/artwork.js?v=3.3.0"></script>
   <script src="assets/landscapes.js?v=3.3.0"></script>
+  <script src="assets/landscape-scenes.js?v=3.3.0"></script>
+  <script src="assets/landscape-data.js?v=3.3.0"></script>
+  <script src="assets/library.js?v=3.3.0"></script>
   <script src="assets/kit.js?v=3.3.0"></script>
   <script src="assets/favicons.js?v=3.3.0"></script>
 </body>

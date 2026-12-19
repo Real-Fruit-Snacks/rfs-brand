@@ -210,7 +210,7 @@
     new IntersectionObserver(entries => {
       if (!entries[0].isIntersecting) pause();
     }).observe(host);
-    const controls = { select, pause, seek };
+    const controls = { select, pause, seek, unload: reset };
     playerHosts.add(controls);
     return controls;
   }
