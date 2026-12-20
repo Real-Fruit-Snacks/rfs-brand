@@ -194,6 +194,8 @@
   ];
   const output = get("cli-log");
   card("cli-log").querySelector(".rfs-code-head").append(copyButton("terminal transcript", () => output.textContent, "text", get("terminal")));
+  const result = get("cli-result");
+  const exitLabel = reserve(result, "[ok] Exit 0", "[x] Exit 1", "[x] Exit 2");
   const environment = reserve(get("cli-env-meta"), "stdout · non-interactive", "stdout · interactive");
   const badge = reserve(get("cli-mode-badge"), "24-bit color", "NO_COLOR=1", "Piped");
   listen("terminal", () => {
@@ -205,7 +207,8 @@
     badge.textContent = {tty:"24-bit color",plain:"NO_COLOR=1",pipe:"Piped"}[mode];
     get("cli-live-demo").dataset.nocolor = String(mode !== "tty");
     environment.textContent = mode === "pipe" ? "stdout · non-interactive" : "stdout · interactive";
-    status(get("cli-result"), exit ? "x" : "ok", "Exit " + exit);
+    result.dataset.state = exit ? "x" : "ok";
+    exitLabel.textContent = "[" + result.dataset.state + "] Exit " + exit;
     if (mode === "tty") mark(output, text, /^(\$)|(\[i\])|(\[ok\])|(\[!\])|(\[x\])/gm, ["fn","kw","add","str","del"]);
     else output.textContent = text;
     toml('[panel]\nkind = "terminal"\ntitle = "shell"\nlines = [\n  ' + lines.map(line => JSON.stringify(line)).join(",\n  ") + "\n]");

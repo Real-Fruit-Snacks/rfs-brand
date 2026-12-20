@@ -1051,7 +1051,7 @@
 }
 
 /* Text, file choices and source samples keep a common footprint. */
-#kit :is(#kit-filename, #kit-heading, #kit-copy, #kit-hint, #syntax-note, #cli-env-meta, #cli-mode-badge, #audit-hint) .rfs-label-slot {
+#kit :is(#kit-filename, #kit-heading, #kit-copy, #kit-hint, #syntax-note, #cli-env-meta, #cli-result, #cli-mode-badge, #audit-hint) .rfs-label-slot {
   display: grid;
   align-items: start;
   text-align: start;
@@ -1075,7 +1075,6 @@
 #mermaid-dialog .rfs-code-card { margin-top: 1rem; }
 #syntax-card > .rfs-panel-stack > pre { border: 0; border-radius: 0; }
 #syntax-live, #syntax-diff, #cli-log { overflow-wrap: anywhere; }
-#cli-result { min-inline-size: 11ch; }
 #terminal #output-case { inline-size: 12rem; max-inline-size: 100%; }
 #cli-live-demo .rfs-reading-area { --rfs-reading-height: calc(4lh + 2.5rem); }
 #native-tui-tabs .rfs-code-head { min-block-size: 3.75rem; flex-wrap: wrap; }
