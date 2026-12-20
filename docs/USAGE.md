@@ -57,7 +57,7 @@ For short panels, place the alternatives in one grid cell. The hidden panel stil
 </div>
 ```
 
-Use a separate text span for a button with an icon. Pass the span to `reserveLabel` once and write to the returned element. Keep the icon slot in every state.
+Use a separate text span for a button with an icon. Pass the span to `reserveLabel` once and write to the returned element. Keep the icon slot in every state. Measure the actual strings, including status prefixes. On some platforms, rounding a character width in `ch` leaves the longest label a few pixels short.
 
 ```js
 const label = RFS.reserveLabel(button.querySelector("span"), "Copying", "Copied", "Copy failed")
