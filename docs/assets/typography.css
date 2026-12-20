@@ -110,7 +110,7 @@
   font: 650 .86rem/1.2 var(--rfs-font-sans);
 }
 .type-copy:hover { color: var(--rfs-beacon-ink); }
-.type-copy[data-result] svg { display: none; }
+.type-copy[data-result] svg { visibility: hidden; }
 .type-copy[data-result="ok"] { color: var(--rfs-signal); }
 .type-copy[data-result="fail"] { color: var(--rfs-fault); }
 .type-foot { display: flex; flex-wrap: wrap; gap: .5rem .85rem; align-items: baseline; font-size: .94rem; }
@@ -236,6 +236,7 @@
   display: grid;
   grid-auto-rows: 1fr;
   gap: var(--preview-gap);
+  padding-block: calc((var(--rfs-space-9) - var(--preview-gap)) / 2);
   width: min(100%, 29rem);
   min-width: 0;
 }
@@ -386,6 +387,7 @@
   gap: 1rem;
   padding-block: .75rem;
 }
+.inline-examples.rfs-panel-stack { align-items: center; }
 .inline-examples p {
   margin: 0;
   max-width: 32ch;
@@ -453,4 +455,20 @@
   .editorial-rules p { font-size: .91rem; }
   .editorial-rules .type-copy { font-size: .8rem; }
   #highlights .rfs-code-block { font-size: .76rem; }
+}
+
+/* The second abbreviation field and the longest keyboard example set the
+   available space. Edits can still wrap without clipping the text. */
+.inline-fields { align-content: start; }
+.inline-code .rfs-reading-area { --rfs-reading-height: calc(4lh + 2.5rem); }
+.inline-settings { min-block-size: calc(max(9.9rem, 156px) + 7rem + 2 * var(--inset)); align-content: start; }
+#inline-spec { min-block-size: 2lh; }
+#space-advice { min-block-size: 2lh; }
+@container (width < 33rem) {
+  .inline-code .rfs-reading-area { --rfs-reading-height: calc(6lh + 2.5rem); }
+  #space-advice { min-block-size: 3lh; }
+}
+@container (width < 22rem) {
+  .inline-settings { min-block-size: calc(max(11rem, 175px) + 8.5rem + 2 * var(--inset)); }
+  #space-advice { min-block-size: 4lh; }
 }

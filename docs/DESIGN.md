@@ -1,6 +1,6 @@
 ---
 name: Real-Fruit-Snacks — Cyclorama Dawn
-version: "3.3.0"
+version: "3.3.1"
 description: Brand-wide Cyclorama Dawn design system (Steel & Beacon Orange) with LX 263 Beacon Horizon dark default and LX 512 Alabaster Day light opt-in.
 world: "stagecraft-theater-lighting-cyclorama-dawn"
 default_theme: dark
@@ -124,7 +124,7 @@ breakpoints:
   lg: "72em"
 ---
 
-# Design System: Real-Fruit-Snacks — Cyclorama Dawn (v3.3.0)
+# Design System: Real-Fruit-Snacks — Cyclorama Dawn (v3.3.1)
 
 Authoritative `DESIGN.md` aligned with [`BRAND.md`](../BRAND.md), [`brand/BRAND-RULES.md`](../brand/BRAND-RULES.md), and [`skills/rfs-brand/SKILL.md`](../skills/rfs-brand/SKILL.md).
 
@@ -176,6 +176,10 @@ Load `rfs.css`, then `rfs-components.css`, then optional zero-dependency `rfs-mo
 
 ## 5. Layout Principles & Page Archetypes
 
+Keep repeated actions in place. At a fixed viewport, text size and theme, switching tabs, stepping through items or changing status must keep each shared control and its frame in the same position, size and shape. Reserve room for the longest wrapped copy. Keep every line readable. Let the layout reflow when the available space or type size changes.
+
+For short examples use `.rfs-panel-stack`. For large bodies of code use a named, keyboard-accessible `.rfs-reading-area`. Reserve label variants with `RFS.reserveLabel` before changing text. Fit new artwork into a shared frame without stretching the image. See [Using the kit](USAGE.md#keeping-controls-in-place).
+
 - **4px Base Spacing Scale:** `--rfs-space-1` (`4px`) through `--rfs-space-9` (`96px`).
 - **App-Shell Scrollbars:** Top headers sit inside `.rfs-shell-header` above `.rfs-scroll-region` inside a `100dvh` `.rfs-shell` (`overflow: hidden`) so vertical scrollbars always start cleanly below top navigation chrome.
 - **Five Bespoke Page Archetypes** (choose per tool domain; never clone one template blindly across distinct tools — full decision tree in `skills/rfs-brand/references/page-archetypes.md`):
@@ -186,6 +190,8 @@ Load `rfs.css`, then `rfs-components.css`, then optional zero-dependency `rfs-mo
   5. **Full-Viewport Offline App** (`open-file`, `identity-gen`)
 
 ## 6. Depth, Elevation & Motion
+
+Check the flock at presentation size and at full resolution. Keep necks, bodies and both wings readable, vary the wingbeats and leave clear space around every silhouette. Check the whole flight for clipped tips, collisions, sudden jumps and a visible loop seam. Omit the flock when a crop cannot show it clearly.
 
 - **Flat Hairline-First Architecture:** Separate resting planes using `1px` full-perimeter hairlines (`--rfs-line`, `--rfs-line-strong` >= 3.11:1) and matte luminance steps (`--rfs-bg` → `--rfs-surface` → `--rfs-raised`)—never neon glows, glassmorphic floating pills, or heavy card drop shadows.
 - **Z-Index Scale:** `base: 0`, `sticky: 20`, `nav: 40`, `popover: 60`, `modal: 80`, `toast: 100`.

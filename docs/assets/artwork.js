@@ -6,9 +6,11 @@
   const extension = file => file.split(".").pop().toUpperCase();
   function artURL(name) {
     // Reuse the exact URL already used by identity.css and the controls.
-    const revision = name.startsWith("rfs-horizon-") ? "afterglow" : "3.3.0";
-    return "assets/" + name + "?v=" + revision;
+    return "assets/" + name + "?v=3.3.1";
   }
+  const reserve = window.RFS.reserveLabel;
+  const toggle = reserve(get("board-toggle-play"), "Stop");
+  const board = reserve(get("board-state-badge"), "[i] Playing · 18 s loop");
   let playing = false;
   let revision = 0;
 
@@ -37,8 +39,8 @@
     get("banner-help").textContent = reduced.matches
       ? "[i] Reduced motion is on. The preview is still. You can download the animation."
       : "Choose Dark or Light to preview this artwork and the examples below.";
-    get("board-toggle-play").textContent = live ? "Stop" : "Play Afterglow";
-    get("board-state-badge").textContent = live ? "[i] Playing · 18 s loop" : "[i] Still preview";
+    toggle.textContent = live ? "Stop" : "Play Afterglow";
+    board.textContent = live ? "[i] Playing · 18 s loop" : "[i] Still preview";
   }
   get("art-standards-tabs").addEventListener("change", () => {
     playing = false;
@@ -55,7 +57,7 @@
   const artwork = get("file-preview");
   const portrait = get("profile-option");
   function updateFileSize() {
-    get("art-size").textContent = artwork.naturalWidth + " × " + artwork.naturalHeight + " px · " + extension(select.value);
+    dimensions.textContent = artwork.naturalWidth + " × " + artwork.naturalHeight + " px · " + extension(select.value);
   }
   const captions = [
     "This crop centers the sun above the reflection. Keep text clear of both.",
@@ -63,10 +65,15 @@
     "The sunrise plays once. Use the still banner for a static preview.",
     "Use the full frame for links to the organization.",
     "The wide header fits a three-to-one crop.",
-    "Upload the square PNG to GitHub without zooming in. The circular crop keeps the sun, RFS letters and full bar in view.",
+    "Use this PNG for both GitHub themes. Keep the full square so the circle shows the sun, RFS letters and bar.",
     "Afterglow at 1600 × 800 px. Keep the reflection centered when cropping.",
     "Afterglow loops every 18 seconds. Play the animation in Landscape & banners.",
   ];
+  const fileCaption = reserve(get("where-cap"), ...captions);
+  const filename = reserve(get("art-name"), ...Array.from(select.options,
+    option => option.value.replace("THEME", "light")));
+  const dimensions = reserve(get("art-size"), "1600 × 800 px · SVG", "1500 × 500 px · PNG", "[x] Preview unavailable");
+
   function downloads() {
     const theme = selected("download-theme");
     const file = select.value.replace("THEME", theme);
@@ -80,11 +87,11 @@
     const link = get("art-save");
     link.href = artURL(file);
     link.lastChild.textContent = " Download " + extension(file);
-    get("art-name").textContent = file;
-    get("where-cap").textContent = captions[select.selectedIndex];
+    filename.textContent = file;
+    fileCaption.textContent = captions[select.selectedIndex];
     artwork.alt = select.selectedOptions[0].textContent;
     if (artwork.getAttribute("src") !== artURL(src)) {
-      get("art-size").textContent = "[i] Loading";
+      dimensions.textContent = "[i] Loading";
       artwork.src = artURL(src);
     } else if (artwork.complete && artwork.naturalWidth) {
       // A still and an animated download can share a single preview image.
@@ -92,7 +99,7 @@
     }
   }
   artwork.onload = updateFileSize;
-  artwork.onerror = () => { get("art-size").textContent = "[x] Preview unavailable"; };
+  artwork.onerror = () => { dimensions.textContent = "[x] Preview unavailable"; };
   get("art-downloads").addEventListener("change", event => {
     if (event.target.name !== "profile-crop") downloads();
   });
@@ -120,9 +127,19 @@
     "sample-orbit": "Use Orbit for related tools or services. The paths pass behind the sun and above the valley.",
     "sample-contour": "Use Contour for maps, data and visual tools. The lines follow the slope of each ridge.",
   };
+  const guide = " The orange line follows the light and its reflection.";
+  const purpose = reserve(get("cover-purpose"), ...Object.entries(purposes).map(([key, value]) =>
+    value + (key.startsWith("sample-photo") ? guide : "")));
+  const config = reserve(get("cover-config"), ...Object.keys(purposes).map(key => "Download " + key + ".toml"));
+  const measured = reserve(get("cover-result"), "[i] 1200 × 560 px · shown at 1040 px · still preview");
+  const margin = reserve(get("cover-margin"), "Start 112 px from the left edge. Keep the artwork clear of the title.",
+    "Start 64 px from the left edge. Leave the lower band for the example.");
+  const lighting = get("photo-light");
+  let lastLight = "dawn";
+
   const size = () => {
     if (!cover.complete || !cover.naturalWidth) return;
-    const result = get("cover-result");
+    const result = measured;
     const text = "[i] " + cover.naturalWidth + " × " + cover.naturalHeight +
       " px · shown at " + Math.round(cover.getBoundingClientRect().width) + " px" +
       (reduced.matches && get("cover-format").value === "svg" ? " · still preview" : "");
@@ -139,9 +156,12 @@
   function covers() {
     const design = selected("cover-kind");
     const photo = design === "sample-photo";
-    const light = get("photo-light").value;
+    if (lighting.value) lastLight = lighting.value;
+    lighting.value = photo ? lastLight : "";
+    const light = lastLight;
     const kind = photo ? design + "-" + light : design;
-    get("photo-controls").hidden = get("photo-instructions").hidden = !photo;
+    get("photo-instructions").hidden = !photo;
+    get("diagram-instructions").hidden = photo || design === "cover";
     const theme = selected("cover-theme");
     const format = get("cover-format").value;
     const base = format === "social" ? (kind === "cover" ? "social" : kind + "-social") : kind;
@@ -170,18 +190,18 @@
     stage.style.setProperty("--light-axis", axis * 100 + "%");
     const start = landscape ? 64 : social ? 112 : 72;
     get("cover-column").textContent = (landscape ? 630 : 480) + " px";
-    get("cover-margin").textContent = "Start " + start + " px from the left edge." +
+    margin.textContent = "Start " + start + " px from the left edge." +
       (caption ? " Leave the lower band for the example." : " Keep the artwork clear of the title.");
-    get("cover-purpose").textContent = purposes[kind] +
-      (photo && get("cover-guides").checked ? " The orange line follows the light and its reflection." : "");
+    purpose.textContent = purposes[kind] +
+      (photo && get("cover-guides").checked ? guide : "");
     if (cover.getAttribute("src") !== src) {
-      get("cover-result").textContent = "[i] Loading cover";
+      measured.textContent = "[i] Loading cover";
       cover.src = src;
     }
     get("cover-save").href = artURL(filename);
     get("cover-save").lastChild.textContent = " Save " + extension(filename);
     get("cover-config").href = artURL(kind + ".toml");
-    get("cover-config").textContent = "Download " + kind + ".toml";
+    config.textContent = "Download " + kind + ".toml";
     get("cover-instructions").hidden = kind !== "cover";
     cmd("python tools/make-cover.py docs/assets/" + kind + ".toml --out build/" + kind);
     resize();
@@ -191,9 +211,13 @@
     get("cover-stage").toggleAttribute("data-guides", get("cover-guides").checked);
     size();
   }
-  get("covers").addEventListener("change", e => e.target.id === "check-cover" ? resize() : covers());
+  get("covers").addEventListener("change", e => {
+    if (e.target === lighting) get("covers").querySelector('[name="cover-kind"][value="sample-photo"]').checked = true;
+    if (e.target.id === "check-cover") resize();
+    else covers();
+  });
   cover.onload = size;
-  cover.onerror = () => { get("cover-result").textContent = "[x] Cover unavailable"; };
+  cover.onerror = () => { measured.textContent = "[x] Cover unavailable"; };
   // On narrow screens the dimensions can wrap, changing the manual's height.
   // Write after the current resize notifications have been delivered.
   new ResizeObserver(() => requestAnimationFrame(size)).observe(cover);

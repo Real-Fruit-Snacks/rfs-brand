@@ -319,10 +319,11 @@
     button.className = "type-copy";
     const caption = "Copy " + format;
     button.setAttribute("aria-label", caption + " for " + role);
-    const label = document.createElement("span");
-    label.textContent = caption;
-    label.setAttribute("role", "status");
-    button.append(copyIcon.cloneNode(true), label);
+    const host = document.createElement("span");
+    host.setAttribute("role", "status");
+    host.textContent = caption;
+    const label = window.RFS.reserveLabel(host, "[ok] Copied", "[x] Failed");
+    button.append(copyIcon.cloneNode(true), host);
     let timer;
     function clearFeedback() {
       clearTimeout(timer);
@@ -372,6 +373,7 @@
       if (output.textContent === source) return;
       box.dispatchEvent(new Event("input"));
       render(output, source);
+      output.parentElement.scrollTop = 0;
     };
   }
 
@@ -469,11 +471,12 @@
   const detProg = document.getElementById("std-prog-det");
   const detVal = document.getElementById("std-prog-val");
   if (stepProgBtn && detProg) {
+    const label = window.RFS.reserveLabel(stepProgBtn, "Start again");
     stepProgBtn.addEventListener("click", () => {
       const cur = Number(detProg.value) || 0;
       const next = cur >= 100 ? 0 : Math.min(100, cur + 25);
       detProg.value = next;
-      stepProgBtn.textContent = next === 100 ? "Start again" : "Advance 25%";
+      label.textContent = next === 100 ? "Start again" : "Advance 25%";
       if (detVal) detVal.textContent = String(next);
     });
   }
@@ -643,7 +646,7 @@
     item.className = `rfs-toast ${cfg.cls}`;
     item.dataset.notice = kind;
     item.innerHTML =
-      `<span style="display:flex;align-items:center;gap:.55rem;min-width:0">` +
+      `<span class="notice-text">` +
       `<span class="rfs-badge ${cfg.tone}"><span class="k">${cfg.tag}</span></span>` +
       `<span>${cfg.msg}</span></span>` +
       `<button type="button" class="rfs-toast-close" aria-label="Dismiss notification. ${cfg.msg}">` +
@@ -664,6 +667,7 @@
     // Replaying one example must not push an undismissed error off the stack.
     toastStack.querySelector('[data-notice="' + kind + '"]')?.remove();
     toastStack.appendChild(item);
+    toastStack.scrollTop = toastStack.scrollHeight;
     announceToast(`${cfg.tag} ${cfg.msg}`);
   };
 
@@ -687,10 +691,11 @@
   const skelLoaded = document.getElementById("kv-loaded-list");
   const skelRows = document.getElementById("kv-skeleton-list");
   if (skelToggleBtn && skelLoaded && skelRows) {
+    const label = window.RFS.reserveLabel(skelToggleBtn, "Show details");
     skelToggleBtn.addEventListener("click", () => {
       const loading = skelToggleBtn.getAttribute("aria-pressed") !== "true";
       skelToggleBtn.setAttribute("aria-pressed", String(loading));
-      skelToggleBtn.textContent = loading ? "Show details" : "Show loading";
+      label.textContent = loading ? "Show details" : "Show loading";
       skelLoaded.hidden = loading;
       skelRows.hidden = !loading;
       if (skelCard) skelCard.dataset.loading = String(loading);
@@ -716,7 +721,7 @@
           }
         } else if (act === "export") {
           const a = document.createElement("a");
-          a.href = "assets/cover-dark.png?v=afterglow";
+          a.href = "assets/cover-dark.png?v=3.3.1";
           a.download = "cover-dark.png";
           a.click();
           showToast("export", trigger);

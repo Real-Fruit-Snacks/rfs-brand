@@ -1,7 +1,8 @@
 /* Chapter 08 · Local setup, code samples, terminal output and release checks. */
 (() => {
   "use strict";
-  const { copyButton, codeSample, status } = window.RFSManual;
+  const { copyButton, codeSample, status, showStyles } = window.RFSManual;
+  const reserve = window.RFS.reserveLabel;
   const get = id => document.getElementById(id);
   const value = name => document.querySelector('[name="' + name + '"]:checked').value;
   const card = id => get(id).closest(".rfs-code-card");
@@ -61,20 +62,29 @@
       hint: "The artwork ZIP contains banners, covers and TOML settings. The caption ZIP pairs English sound descriptions with recording credits. Download films and 4K wallpapers separately.",
     },
   };
+  const alternatives = Object.values(tasks);
+  const kitFilename = reserve(get("kit-filename"), "Download files");
+  const setupHeading = reserve(get("kit-heading"), ...alternatives.map(item => item.heading));
+  const setupCopy = reserve(get("kit-copy"), ...alternatives.map(item => item.copy));
+  const setupHint = reserve(get("kit-hint"), ...alternatives.map(item => item.hint));
+  codeSample("kit-css", "card colors", "CSS", showStyles)(
+    ".card {\n  color: var(--rfs-text);\n  background: var(--rfs-surface);\n  border: 1px solid var(--rfs-line);\n}");
+  codeSample("kit-img", "Afterglow artwork")(
+    '<img src="assets/landscapes/afterglow.webp"\n  width="1920" height="1080"\n  alt="Sunrise over an alpine lake"\n  style="display:block;max-width:100%;height:auto">');
   listen("setup", () => {
     const mode = value("kit-task");
     const task = tasks[mode];
-    get("kit-heading").textContent = task.heading;
-    get("kit-copy").textContent = task.copy;
-    get("kit-hint").textContent = task.hint;
+    setupHeading.textContent = task.heading;
+    setupCopy.textContent = task.copy;
+    setupHint.textContent = task.hint;
     get("kit-start-links").hidden = mode !== "start";
     get("kit-token-links").hidden = mode !== "tokens";
     get("kit-art-links").hidden = mode !== "art";
-    get("kit-filename").textContent = mode === "start" ? "rfs-developer.zip" : "Download files";
+    kitFilename.textContent = mode === "start" ? "rfs-developer.zip" : "Download files";
     get("kit-tree").replaceChildren(...task.files.map(file => {
       const row = document.createElement(mode === "start" ? "span" : "a");
       if (mode !== "start") {
-        row.href = "assets/" + file + "?v=3.3.0";
+        row.href = "assets/" + file + "?v=3.3.1";
         row.download = file.split("/").pop();
       }
       const icon = get("setup").querySelector("svg").cloneNode(true);
@@ -82,6 +92,10 @@
       row.append(icon, file.replace(/^landscapes\//, ""));
       return row;
     }));
+    get("kit-tree").scrollTop = 0;
+    get("kit-site-links").hidden = mode !== "existing";
+    card("kit-css").hidden = mode !== "tokens";
+    card("kit-img").hidden = mode !== "art";
     card("kit-run").hidden = mode !== "start";
     card("kit-head").hidden = mode !== "existing";
   });
@@ -116,7 +130,38 @@
   new ResizeObserver(diagramSource).observe(flow);
   const source = '// Export a still cover\nexport function cover(theme = "dark") {\n  const width = 1200\n  return { theme, width, animated: false }\n}';
   const diff = '  export function cover(theme = "dark") {\n-   const width = 1200\n+   const width = 1280\n    return { theme, width, animated: false }\n  }';
-  get("syntax-copy").append(copyButton("code example", () => live.textContent, "source", get("syntax")));
+  const exampleLabel = reserve(get("syntax-label"), "[diff]");
+  const changes = get("syntax-diff");
+  syntax(live, source);
+  mark(changes, diff, /^(-.*$)|^(\+.*$)/gm, ["del", "add"]);
+  get("syntax-copy").append(copyButton("code example", () =>
+    value("syntax-type") === "diff" ? diff : source, "source", get("syntax")));
+  const legend = get("syntax-key");
+  const notes = {
+    mermaid: "Open the source to copy the flowchart and its theme together.",
+    js: "Copy the JavaScript without the highlighting markup.",
+    diff: "Keep the + and − signs so changes remain visible in plain text.",
+  };
+  const description = reserve(get("syntax-note"), ...Object.values(notes));
+  for (const mode of Object.keys(notes)) {
+    const row = document.createElement("div");
+    row.dataset.legend = mode;
+    const keys = mode === "mermaid" ? nodes.map((node, i) => [["Input", "Action", "Result"][i], node.dataset.ink])
+      : mode === "js" ? [["Keyword","syn-kw"],["Function","syn-fn"],["String","syn-str"],["Number","syn-num"],["Comment","syn-com"]]
+      : [["Added","syn-add"],["Removed","syn-del"]];
+    row.replaceChildren(...keys.map(([label, role]) => {
+      const entry = document.createElement("span");
+      const token = "--rfs-" + role;
+      entry.style.color = "var(" + token + ")";
+      entry.textContent = label + " · " + token;
+      return entry;
+    }));
+    legend.append(row);
+  }
+  get("mermaid-source").addEventListener("click", () => {
+    diagramSource();
+    get("mermaid-dialog").showModal();
+  });
   listen("syntax", () => {
     const theme = value("syntax-theme");
     const mode = value("syntax-type");
@@ -130,24 +175,15 @@
     preview.dataset.tone = theme;
     get("syntax-card").hidden = get("syntax-copy").hidden = diagram;
     get("syntax-flow").toggleAttribute("hidden", !diagram);
-    get("syntax-label").textContent = "[" + mode + "]";
+    exampleLabel.textContent = mode === "diff" ? "[diff]" : "[js]";
     card("cmd-mermaid").hidden = !diagram || theme !== "dark";
     card("cmd-mermaid-light").hidden = !diagram || theme === "dark";
     if (diagram) diagramSource();
-    else if (mode === "js") syntax(live, source);
-    else mark(live, diff, /^(-.*$)|^(\+.*$)/gm, ["del", "add"]);
-    const keys = diagram ? nodes.map((node, i) => [["Input", "Action", "Result"][i], node.dataset.ink])
-      : mode === "js" ? [["Keyword","syn-kw"],["Function","syn-fn"],["String","syn-str"],["Number","syn-num"],["Comment","syn-com"]]
-      : [["Added","syn-add"],["Removed","syn-del"]];
-    get("syntax-key").replaceChildren(...keys.map(([label, role]) => {
-      const entry = document.createElement("span");
-      const token = "--rfs-" + role;
-      entry.style.color = "var(" + token + ")";
-      entry.textContent = label + " · " + token;
-      return entry;
-    }));
-    get("syntax-note").textContent = diagram ? "Keep the theme settings above the flowchart." :
-      mode === "js" ? "Copy the JavaScript without the highlighting markup." : "Keep the + and − signs so changes remain visible in plain text.";
+    live.parentElement.hidden = mode === "diff";
+    changes.parentElement.hidden = mode !== "diff";
+    get("mermaid-source").hidden = !diagram;
+    for (const row of legend.children) row.hidden = row.dataset.legend !== mode;
+    description.textContent = notes[mode];
   });
 
   const toml = codeSample("cmd-term-toml", "terminal cover", "TOML", syntax);
@@ -158,14 +194,17 @@
   ];
   const output = get("cli-log");
   card("cli-log").querySelector(".rfs-code-head").append(copyButton("terminal transcript", () => output.textContent, "text", get("terminal")));
+  const environment = reserve(get("cli-env-meta"), "stdout · non-interactive", "stdout · interactive");
+  const badge = reserve(get("cli-mode-badge"), "24-bit color", "NO_COLOR=1", "Piped");
   listen("terminal", () => {
     const mode = value("output-mode");
     const exit = Number(get("output-case").value);
     const lines = transcripts[exit];
     const text = lines.join("\n");
-    get("cli-mode-badge").textContent = {tty:"24-bit color",plain:"NO_COLOR=1",pipe:"Piped"}[mode];
+    output.parentElement.scrollTop = 0;
+    badge.textContent = {tty:"24-bit color",plain:"NO_COLOR=1",pipe:"Piped"}[mode];
     get("cli-live-demo").dataset.nocolor = String(mode !== "tty");
-    get("cli-env-meta").textContent = mode === "pipe" ? "stdout · non-interactive" : "stdout · interactive";
+    environment.textContent = mode === "pipe" ? "stdout · non-interactive" : "stdout · interactive";
     status(get("cli-result"), exit ? "x" : "ok", "Exit " + exit);
     if (mode === "tty") mark(output, text, /^(\$)|(\[i\])|(\[ok\])|(\[!\])|(\[x\])/gm, ["fn","kw","add","str","del"]);
     else output.textContent = text;
@@ -292,6 +331,13 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
+  const hint = {
+    invalid: "[x] Enter one folder name. Leave out paths, outer spaces and trailing dots.",
+    prompt: "Use the existing folder name, even if the project will be renamed. Choose a publishing scope only for live changes.",
+    command: "Use the existing folder name. Run the command from the developer kit beside that folder. It never publishes changes.",
+  };
+  const advice = reserve(get("audit-hint"), ...Object.values(hint));
+  let previousScope = scope.value;
   function prepare() {
     folder.setCustomValidity(/^\s|[. ]$/.test(folder.value) ? "Enter a folder name." : "");
     const valid = folder.validity.valid;
@@ -299,13 +345,16 @@
     const isPrompt = mode.value === "prompt";
     get("agent-request").hidden = !valid || !isPrompt;
     get("audit-format").hidden = isPrompt;
+    get("prompt-format").hidden = !isPrompt;
     card("cmd-audit").hidden = !valid || isPrompt;
-    get("audit-hint").textContent = !valid ? "[x] Enter one folder name. Leave out paths, outer spaces and trailing dots." :
-      isPrompt ? "Use the existing folder name, even if the project will be renamed. Choose a publishing scope only for live changes." :
-      "Use the existing folder name. Run the command from the developer kit beside that folder. It never publishes changes.";
+    advice.textContent = !valid ? hint.invalid : isPrompt ? hint.prompt : hint.command;
+    get("review-invalid").hidden = valid;
+    if (previousScope !== scope.value) get("kit-checks").scrollTop = 0;
+    previousScope = scope.value;
+    prompt.scrollTop = get("cmd-audit").parentElement.scrollTop = 0;
     if (valid) {
       prompt.textContent = "Use $rfs-brand to overhaul " + folder.value + ". Run the " + scope.value +
-        " checklist. Review every tracked file and proposed addition for a public purpose. Check site and release contents separately. Improve the actual product, icons, site, README and repository presentation. Fix and retest each issue, record evidence and continue through every applicable check. " + plans[scope.value];
+        " checklist. Review every tracked file and proposed addition for a public purpose. Check site and release contents separately. Improve the actual product, icons, site, README and repository presentation. Test every selection and page change for moving controls at narrow widths and larger text sizes. Fix and retest each issue, record evidence and continue through every applicable check. " + plans[scope.value];
       const fileOnly = mode.value === "audit";
       const script = fileOnly ? "verify-brand.py" : "overhaul.py";
       const path = "../" + folder.value;

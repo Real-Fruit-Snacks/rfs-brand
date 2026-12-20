@@ -1,8 +1,11 @@
-# rfs-brand — Real-Fruit-Snacks Cyclorama Dawn Brand System (v3.3.0)
+# rfs-brand — Real-Fruit-Snacks Cyclorama Dawn Brand System (v3.3.1)
 
 > Authoritative design system, agent skill, drop-in CSS/Tailwind/DTCG/TypeScript tokens, 60-icon Precision Silkscreen library, and deterministic SVG cover/mark generators for Real-Fruit-Snacks (RFS). Tagline: "Built local-first." World: Cyclorama Dawn (Glacial Steel & Maritime Beacon Orange). Modes: LX 263 Beacon Horizon (dark default, `#050507`) and LX 512 Alabaster Day (light opt-in, `#F5F7F9`).
 
 ## Core Invariants (Read First)
+
+- Keep shared controls and panels steady across tabs, Next, loading, copy feedback and errors. Measure position, size and corner radius before, during and after a switch at narrow widths and up to 200% text. Keep all content reachable.
+- Inspect wildlife in every image, crop and animation. Check wing and body anatomy, spacing, natural motion and the full flight path at output size.
 
 - **Default Mode & Motion:** Dark `#050507` (`<meta name="color-scheme" content="dark">`) is the explicit default on every page; Light `#F5F7F9` is an opt-in user toggle. Keep browser animations and View Transitions enabled by default.
 - **Palette & Gradients:** Glacial Steel (`#1F547A` / `#18496B` fill / `#74B8E8` dark ink / `#164669` light ink) + Maritime Beacon Orange (`#F06E2B` / `#FF9254` dark ink / `#AD3D0A` light ink). Always use Cartesian `in oklab` gradients—never polar `in oklch`. Status carries explicit words: Mint `[ok]` (`#3DDC97` / `#127247`), Amber `[!]` (`#FFC247` / `#885800`), Signal Crimson `[x]` (`#FF5C6C` / `#B91C2E`, fill `#C92438` / `#B91C2E` with `#FFFFFF`).

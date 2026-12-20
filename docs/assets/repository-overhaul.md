@@ -46,7 +46,7 @@ Use the generated `public-files.md` as a starting point. Review all paths, inclu
 - [ ] **B02** Give a product its own recognizable silhouette on the 64 × 64, radius 14 chassis with a centered 44 × 44 symbol. Reserve Sunrise and the bottom bar for organization hubs. Inspect both at 16 px.
 - [ ] **B03** Generate the product family from one source SVG with make-app-icon.py. Inspect the SVG, ICO frames, 16/32/48 PNGs, 180 touch icon, 192/512 install icons and 512 maskable safe area as applicable. Review every selectable icon, avatar, shape and theme at its smallest real size. Test the picker, saved selection and each exported file.
 - [ ] **B04** Check the actual browser tab, bookmark, manifest paths, install screen, window, taskbar, launcher, tray and installer where shipped. Check transparency and recognizability at actual size on both backgrounds.
-- [ ] **B05** Compose adaptive 1200 × 560 README artwork and a 1280 × 640 social image. Use Afterglow, steel ridges and orange accents purposefully. Keep type clear of busy detail. Inspect crops and 400 px previews.
+- [ ] **B05** Compose adaptive 1200 × 560 README artwork and a 1280 × 640 social image. Use Afterglow, steel ridges and orange accents purposefully. Keep type clear of busy detail. Inspect crops and 400 px previews. For wildlife, check the master, each shipped crop, all exported copies and the full flight for anatomy, spacing, clipped wings and loop seams.
 - [ ] **B06** Update light and dark variants together. Verify legibility with still artwork and reduced motion. Replace generic mockups and stale screenshots with representative, sanitized product output.
 
 ## 03 · Shared interface and accessibility
@@ -59,7 +59,7 @@ Use the generated `public-files.md` as a starting point. Review all paths, inclu
 - [ ] **C06** Test empty, populated, long, loading, partial, offline, denied, invalid and retry states. Explain the affected item, status and next action. Verify cancellation leaves data intact.
 - [ ] **C07** Review destructive flows with disposable fixtures. Name the target and consequence. Default focus to Cancel. Use branded dialogs and semantic feedback. Test both cancellation and confirmation.
 - [ ] **C08** Watch each animation from start to finish, including interrupted and repeated actions. Compare midpoint and endpoint, speed, easing, progress and bounds. Scrub where available. Check reduced motion and a complete final state.
-- [ ] **C09** Check narrow and wide layouts, large text, long names, touch targets, scroll containment, sticky headers, clipped menus and overlays. Keep key actions reachable. Remove redundant controls and unexpected scroll-driven changes.
+- [ ] **C09** Check narrow and wide layouts, large text, long names, touch targets, scroll containment, sticky headers, clipped menus and overlays. Keep key actions reachable. Remove redundant controls and unexpected scroll-driven changes. Compare shared controls and frames before, during and after every tab, item, filter, paging and feedback change. Require the same position, size and corner radius at fixed settings. Include shorter and longer copy, both themes and 200% text. Record measurements and check that all content stays reachable.
 
 ## 04 · Installed product and runtime
 

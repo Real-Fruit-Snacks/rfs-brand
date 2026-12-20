@@ -2,6 +2,13 @@
 
 The [latest release](https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest) includes the complete kit and individual files for existing projects.
 
+## 3.3.1 (2026-12-20)
+
+- Keep navigation, action buttons and content frames in place while switching examples. The kit includes shared styles for alternate panels, changing labels and long samples.
+- Keep the film in view when playing or stepping through frames on short screens. Flash warnings appear beside playback controls. The library also identifies loud sounds before download.
+- Redraw the geese in the illustrated landscape and covers. Revise the flock in Afterglow and the birds leaving the trees in Skyfall across the previews, wallpapers and films.
+- Check for moving controls and clipped artwork during a repository review, including at narrow widths and with enlarged text.
+
 ## 3.3.0 (2026-12-19)
 
 - Frame Dawn, Steel and Day across wide, square and portrait layouts. The composition guides follow the light and its reflection as you switch crops.

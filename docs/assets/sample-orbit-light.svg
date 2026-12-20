@@ -53,12 +53,6 @@
 <path d="M986 111l169 -2-100 3Z" opacity=".24"/>
 <path d="M986 97l69 -2-100 7Z" opacity=".24"/>
 <path d="M1090 115l101 -2-100 5Z" opacity=".24"/>
-</g><g class="birds" fill="#132B43" opacity="0">
-<path transform="translate(1170 193) scale(1.2)" d="M-20-8Q-10-8 0 0Q9-12 25-12Q9-8 1 5Q-7-4-20-8Z"/>
-<path transform="translate(1216 170) scale(0.8)" d="M-20-8Q-10-8 0 0Q9-12 25-12Q9-8 1 5Q-7-4-20-8Z"/>
-<path transform="translate(1145 154) scale(0.6)" d="M-20-8Q-10-8 0 0Q9-12 25-12Q9-8 1 5Q-7-4-20-8Z"/>
-<path transform="translate(1250 200) scale(0.65)" d="M-20-8Q-10-8 0 0Q9-12 25-12Q9-8 1 5Q-7-4-20-8Z"/>
-<path transform="translate(1105 220) scale(0.55)" d="M-20-8Q-10-8 0 0Q9-12 25-12Q9-8 1 5Q-7-4-20-8Z"/>
 </g>
 <rect y="500" width="1600" height="300" fill="url(#lake)"/>
 <ellipse cx="870" cy="544" rx="275" ry="290" fill="url(#wake)"/>

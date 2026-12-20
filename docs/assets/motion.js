@@ -50,14 +50,23 @@
   const selectTrack = (items, selected) => {
     for (const item of items) item.marker.closest(".time-lane").classList.toggle("is-selected", item === selected);
   };
+  const reserve = window.RFS.reserveLabel;
+  const timingLabel = reserve(get("dur-summary"), ...Array.from(duration.options, option => option.textContent));
+  const curveName = reserve(get("curve-token"), ...curves.map(item => "--rfs-" + item.name));
+  const desc = reserve(get("curve-desc"), ...curves.map(item => item.description));
+  const formula = reserve(get("curve-formula"), ...curves.map(item => item.easing));
+  const timing = reserve(get("timing-status"), "[i] Reduced motion · drag the slider to compare durations",
+    "[ok] Complete · 520 ms at 0.25× takes 2080 ms", "[i] Playing · 520 ms at 0.25× takes 2080 ms");
+  const timingPair = reserve(get("timing-pair"), "Crossfade · 520 ms");
+
   function plot() {
     const points = Array.from({ length: 201 }, (_, i) => (i / 2) + " " + (100 - curve.at(i / 200) * 100).toFixed(3));
     attr("curve-path", { d: "M" + points.join("L") });
     attr("curve-area", { d: "M" + points.join("L") + "V100H0Z" });
     get("curve-title").textContent = "Progress over time for " + curve.name;
-    get("curve-desc").textContent = curve.description;
-    get("curve-formula").textContent = curve.easing;
-    get("curve-token").textContent = "--rfs-" + curve.name;
+    desc.textContent = curve.description;
+    formula.textContent = curve.easing;
+    curveName.textContent = "--rfs-" + curve.name;
   }
   function draw(t) {
     const v = curve.at(t);
@@ -147,8 +156,9 @@
   const durationPlayer = player("play-dur-race", timeline, showLengths, () => maxTime * (slow.checked ? 4 : 1), "Replay",
     (running, t) => {
       const label = reduced.matches ? "Reduced motion" : running ? "Playing" : t === 1 ? "Complete" : get("play-dur-race").textContent === "Play" ? "Ready" : "Paused";
-      if (reduced.matches) return status(get("timing-status"), "i", "Reduced motion · drag the slider to compare durations");
-      status(get("timing-status"), t === 1 ? "ok" : "i", label + " · " + chosen.amount + " ms at " + (slow.checked ? "0.25×" : "1×") +
+      get("timing-status").dataset.state = !reduced.matches && t === 1 ? "ok" : "i";
+      if (reduced.matches) return status(timing, "i", "Reduced motion · drag the slider to compare durations");
+      status(timing, t === 1 ? "ok" : "i", label + " · " + chosen.amount + " ms at " + (slow.checked ? "0.25×" : "1×") +
         " takes " + (chosen.amount * (slow.checked ? 4 : 1)) + " ms");
     });
   function configure(event) {
@@ -157,7 +167,7 @@
     chosen = lengths[duration.selectedIndex];
     selectTrack(curves, curve);
     selectTrack(lengths, chosen);
-    get("dur-summary").textContent = duration.selectedOptions[0].textContent;
+    timingLabel.textContent = duration.selectedOptions[0].textContent;
     if (event?.target === slow) {
       if (timeline.valueAsNumber === maxTime) durationPlayer.play();
       else durationPlayer.refresh();
@@ -168,7 +178,7 @@
       if (event) easePlayer.play();
       else easePlayer.seek(.25, true);
     }
-    get("timing-pair").textContent = input.labels[0].textContent + " · " + chosen.amount + " ms";
+    timingPair.textContent = input.labels[0].textContent + " · " + chosen.amount + " ms";
     code("@media (prefers-reduced-motion: no-preference) {\n  .panel {\n    transition: transform var(--rfs-" + chosen.name + ") var(--rfs-" + curve.name + ");\n  }\n}");
   }
   motion.querySelectorAll('[name="timing-curve"], #timing-duration, #timing-slow').forEach(input => input.addEventListener("change", configure));
@@ -226,7 +236,7 @@
       ["Theme change", "Reveal the new theme from the switch. The logo, title and horizon stay in place.", 1300,
         ["dark","light"].map(t => '<div class="sc-theme '+t+'">' +
           '<img class="sc-pan" src="assets/afterglow-'+t+'-static.png" alt="">' +
-          '<div><img class="manual-portrait" src="assets/rfs-avatar-dark-512.png?v=3.3.0" alt=""><b>Brand Manual</b>' +
+          '<div><img class="manual-portrait" src="assets/rfs-avatar-dark-512.png?v=3.3.1" alt=""><b>Brand Manual</b>' +
           '<svg class="rfs-icon" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-'+(t === "dark" ? "sun" : "moon")+'"/></svg></div></div>').join(""),
         tween => {
           // A CSS circle percentage uses the normalized diagonal. 150% covers
@@ -252,6 +262,9 @@
     ]
   };
   const stage = get("scene-live"), scrub = get("scene-range"), options = get("scene-options");
+  const examples = Object.values(scenes).flat();
+  const sceneName = reserve(get("scene-name"), ...examples.map(([title]) => title));
+  const sceneGuide = reserve(get("scene-guide"), ...examples.map(item => item[1]));
   let effects = [];
   const playerScenes = player("scene-play", scrub, t => {
     const ms = Math.round(t * scrub.max);
@@ -265,8 +278,8 @@
     for (const button of options.children) button.setAttribute("aria-pressed", button === selected);
     for (const effect of effects) effect.cancel();
     effects = [];
-    get("scene-name").textContent = title;
-    get("scene-guide").textContent = note;
+    sceneName.textContent = title;
+    sceneGuide.textContent = note;
     scrub.max = length;
     stage.innerHTML = html;
     build((selector, frames, delay, duration, easing = "ease") => {
@@ -281,10 +294,14 @@
   }
   function group(key, play) {
     options.replaceChildren();
-    for (const item of scenes[key]) {
+    for (const [index, item] of scenes[key].entries()) {
       const button = document.createElement("button");
       button.type = "button";
-      button.innerHTML = item[0] + "<small>" + (item[2] / 1000).toFixed(2) + " s</small>";
+      button.textContent = item[0];
+      reserve(button, ...Object.values(scenes).map(entries => entries[index][0]));
+      const time = document.createElement("small");
+      time.textContent = (item[2] / 1000).toFixed(2) + " s";
+      button.append(time);
       button.addEventListener("click", () => scene(button, item, true));
       options.append(button);
     }

@@ -158,6 +158,7 @@
   const styles = lab.querySelector("fieldset");
   const fields = lab.querySelector(".inline-fields");
   const examples = lab.querySelectorAll(".inline-examples p");
+  lab.querySelector(".inline-examples").classList.add("rfs-panel-stack");
   const output = lab.querySelector("#inline-html");
   const selectText = lab.querySelector("#inline-select");
   const spec = lab.querySelector("#inline-spec");

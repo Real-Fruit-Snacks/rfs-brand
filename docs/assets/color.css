@@ -828,7 +828,7 @@
   border-top: 3px solid var(--active);
   padding: .8rem var(--pad);
 }
-.editor-file span:first-child { color: var(--active); }
+.editor-file > span:first-child { color: var(--active); }
 #editor-rows {
   margin: 0; padding: 1rem 0 1.35rem; white-space: pre-wrap; overflow-wrap: anywhere;
   font: 500 clamp(.87rem,2cqi,1rem)/1.95 var(--rfs-font-mono);
@@ -839,6 +839,7 @@
   font: inherit; padding: .42rem var(--pad); color: inherit; background: none;
   border: 0; border-radius: 0;
 }
+#editor-rows .rfs-label-slot { white-space: pre-wrap; }
 #editor-rows code > span:first-child { font-weight: 600; color: var(--ink); }
 #editor-rows [data-highlight] { padding-block: .22em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 #editor-rows [data-highlight="selection"] { box-shadow: 2px 0 var(--edge); }
@@ -861,3 +862,75 @@
     outline: 2px solid Highlight;
   }
 }
+
+/* The toolbar stays within reach while names and roles are filtered. */
+.palette-browser .rfs-reading-area { --rfs-reading-height: clamp(23rem, 60svh, 39rem); }
+.palette-browser thead, .contrast-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--rfs-surface);
+}
+.palette-browser .rfs-reading-area, .contrast-tool .rfs-reading-area { scroll-padding-block-start: 3.5rem; }
+.contrast-tool .rfs-reading-area { --rfs-reading-height: 22.25rem; }
+.contrast-fills { min-block-size: 44px; }
+.contrast-choice > div:first-child { flex: 1; min-width: 0; }
+.contrast-vars { display: block; min-block-size: 1lh; }
+#contrast-tip { min-block-size: 2lh; }
+#contrast-rule { min-block-size: calc(2lh + 1.9rem); }
+
+.viz-stage { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+.viz-stage > * { grid-area: 1 / 1; min-width: 0; }
+.viz-stage #viz-plot[hidden] { display: block !important; visibility: hidden; }
+.viz-values.is-data-source { opacity: 0; pointer-events: none; user-select: none; }
+.viz-values .viz-current-day { box-shadow: inset 0 -2px currentColor; }
+#viz-note { min-block-size: 2lh; }
+.viz-help .rfs-badge { min-inline-size: 7rem; }
+.viz-day { padding-top: .75rem; }
+#cyc-name { min-block-size: 2lh; }
+.cyc-guide .rfs-badge { min-inline-size: 12rem; }
+#cyc-advice, #editor-note { min-block-size: 2lh; }
+@container (width < 42rem) {
+  #cyc-advice, #editor-note, #viz-note { min-block-size: 3lh; }
+}
+@container (width < 39rem) {
+  .palette-browser thead { position: absolute; }
+  .palette-browser .rfs-reading-area { scroll-padding-block-start: .75rem; }
+  .contrast-vars { min-block-size: 2lh; }
+  .contrast-choice > div:first-child { flex: 0 0 100%; }
+  #contrast-tip { min-block-size: 3lh; }
+  #contrast-rule { min-block-size: calc(3lh + 1.9rem); }
+}
+@container (width < 30rem) {
+  #cyc-advice, #editor-note, #viz-note { min-block-size: 4lh; }
+}
+@container (width < 21rem) {
+  #contrast-tip { min-block-size: 4lh; }
+  #contrast-rule { min-block-size: calc(4lh + 1.9rem); }
+  #cyc-advice, #editor-note, #viz-note { min-block-size: 5lh; }
+}
+
+#editor-lab #editor-use { inline-size: 9rem; max-inline-size: 100%; }
+
+#contrast .contrast-fills, #contrast #contrast-surface { min-block-size: max(44px, calc(2.35rem + 3px)); }
+
+@container (width < 19rem) {
+  #contrast .contrast-surface, #editor-lab .wk-label:has(#editor-use) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: 100%;
+    gap: .4rem;
+  }
+  #contrast #contrast-surface, #editor-lab #editor-use { inline-size: 100%; }
+}
+@container (width < 12rem) {
+  #contrast #contrast-surface, #editor-lab #editor-use { min-block-size: calc(2lh + 1rem + 2px); }
+}
+
+#editor-lab .rfs-label-slot, #editor-theme .rfs-label-slot {
+  display: grid;
+  text-align: start;
+  align-items: start;
+}
+#editor-metrics > div > span, .editor-file > span { min-inline-size: 0; }
+#editor-metrics b { min-inline-size: 7ch; text-align: end; }

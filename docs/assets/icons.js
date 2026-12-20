@@ -27,6 +27,9 @@
     return icon;
   }
 
+  const gridFile = window.RFS.reserveLabel(study.querySelector("#grid-file"),
+    ...[...icons.keys()].map(name => name + ".svg"));
+
   function chooseIcon() {
     const name = picker.value;
     const icon = cloneIcon(name);
@@ -37,7 +40,7 @@
     const pivot = name === "lock" || name === "unlock";
     drawing.querySelector("#bp3-pivot").setAttribute("display", pivot ? "inline" : "none");
     study.querySelector("#pivot-note").hidden = !pivot;
-    study.querySelector("#grid-file").textContent = name + ".svg";
+    gridFile.textContent = name + ".svg";
     render();
   }
 
@@ -236,6 +239,7 @@
       help.innerHTML = inline ? "The inline SVG includes the Horizon gradient." : spriteHelp;
     }
     showMarkup(code, markup);
+    code.parentElement.scrollTop = 0;
   }
 
   function updateStyle() {
@@ -251,7 +255,8 @@
   }
 
   function showCue() {
-    play.disabled = slow.disabled = cascade.disabled = reduced.matches;
+    play.disabled = slow.disabled = reduced.matches;
+    cascade.disabled = reduced.matches || !matches.length;
     if (!selected) return;
     const { label, duration } = window.RFS.getIconMotion(selected);
     library.querySelector("#icon-cue").textContent = duration ? label + " · " + duration + " ms" : "Reduced motion";
@@ -346,15 +351,16 @@
     grid.hidden = empty;
     library.querySelector("#icon-empty-state").hidden = !empty;
     library.classList.toggle("is-empty", empty);
-    inspector.hidden = embed.hidden = help.closest(".icon-help").hidden = empty;
-    cascade.hidden = empty;
+    // Keep the inspector useful when the filter returns no results.
+    // The visitor may still copy or save the last selection.
+    inspector.hidden = embed.hidden = help.closest(".icon-help").hidden = false;
+    cascade.disabled = empty || reduced.matches;
     previous.disabled = page === 0;
     next.disabled = start + perPage >= matches.length;
-    previous.parentElement.hidden = matches.length <= perPage;
     count.textContent = matches.length > perPage
       ? (start + 1) + "–" + (start + visible.length) + " of " + matches.length
       : matches.length + (matches.length === 1 ? " icon" : " icons");
-    if (!keepSelection || !visible.includes(selected)) selectIcon(visible[0]);
+    if (!empty && (!keepSelection || !visible.includes(selected))) selectIcon(visible[0]);
   }
 
   function filter() {
@@ -413,9 +419,11 @@
     focusTile();
   });
   function turnPage(direction) {
+    const trigger = direction > 0 ? next : previous;
+    const focused = document.activeElement === trigger;
     page += direction;
     showPage();
-    focusTile();
+    if (focused && trigger.disabled) (direction > 0 ? previous : next).focus({ preventScroll: true });
   }
 
   previous.addEventListener("click", () => turnPage(-1));

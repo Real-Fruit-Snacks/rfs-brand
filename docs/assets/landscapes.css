@@ -124,3 +124,21 @@
 @media (forced-colors: active) {
   #frame-print { forced-color-adjust: none; }
 }
+
+/* Size the mat first. The content can change ratio or finish decoding without
+   moving the format selector, guide switch, caption or download action. */
+.frame-stage {
+  --mat: max(min(85cqi, 22rem), 50cqi);
+  block-size: var(--mat);
+  align-items: center;
+  grid-template-rows: minmax(0, 1fr);
+}
+#frame-print[data-shape="square"] { width: min(100%, var(--mat)); }
+#frame-print[data-shape="phone"] { width: min(100%, calc(var(--mat) * 9 / 16)); }
+#frame-shape { inline-size: 13rem; max-inline-size: 100%; }
+#frame-lab .wk-label { max-inline-size: 100%; }
+:is(#frame-lab, #library) :is(.frame-notes, #library-help) .rfs-label-slot {
+  display: grid;
+  align-items: start;
+  text-align: start;
+}

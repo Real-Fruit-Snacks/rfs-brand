@@ -19,7 +19,7 @@ from media_catalog import MANIFEST, VARIABLE, file_digest, load_manifest
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "docs/assets"
 ART = ASSETS / "landscapes"
-RELEASE = "v3.3.0"
+RELEASE = "v3.3.1"
 CROPS = {"wide": 3840, "square": 2160, "portrait": 1215}
 INKS = {"type": (244, 245, 248), "white": (255, 255, 255), "mute": (179, 181, 192)}
 SCENES = json.loads((ASSETS / "landscape-scenes.js").read_text(encoding="utf8")

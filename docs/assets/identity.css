@@ -162,7 +162,7 @@
   border-top: 1px solid var(--rfs-line);
   padding: 1rem 1.25rem;
 }
-.logo-note:not([hidden]) {
+.logo-note {
   display: flex;
   align-items: baseline;
   gap: .75rem;
@@ -212,9 +212,9 @@
   --ink: #f5f7f9;
   --shade: #f06e2b42;
   --guide: #ff9254;
-  --mountains: url("rfs-horizon-dark.svg?v=afterglow");
+  --mountains: url("rfs-horizon-dark.svg?v=3.3.1");
   display: grid;
-  grid-template-columns: min(calc(var(--full-width) + 3.25rem), 72%, 100% - 17rem) minmax(0, 1fr);
+  grid-template-columns: min(57%, 100% - 17rem) minmax(0, 1fr);
   background: var(--paper);
   color: var(--label);
   border-block: 1px solid var(--rfs-line);
@@ -225,7 +225,7 @@
   --ink: #0d1016;
   --shade: #ad3d0a38;
   --guide: #ad3d0a;
-  --mountains: url("rfs-horizon-light.svg?v=afterglow");
+  --mountains: url("rfs-horizon-light.svg?v=3.3.1");
 }
 .placement-views figure {
   margin: 0;
@@ -957,7 +957,7 @@
   .placement-metrics dd { font-size: .84rem; }
   #placement-file { width: 100%; }
   #logo-usage { padding: 1rem; }
-  .logo-note:not([hidden]) { flex-direction: column; align-items: flex-start; gap: .55rem; font-size: .9rem; }
+  .logo-note { flex-direction: column; align-items: flex-start; gap: .55rem; font-size: .9rem; }
   .logo-settings { padding: .85rem; gap: .75rem; }
   .logo-files { padding-top: .75rem; }
 }
@@ -1013,4 +1013,61 @@
   .icon-build figure > div { padding: .6rem; }
   .icon-build figcaption { margin: 0; }
   .icon-steps dl { grid-template-columns: 1fr; gap: .25rem; }
+}
+
+/* Keep the drawing scale independent of the current size, and reserve the
+   frame before each image decodes. Only the drawing itself should resize. */
+#logo-usage { --rfs-panel-display: flex; }
+.placement-views { --stage-size: clamp(15rem, 37cqi, 26rem); }
+.placement-views .placement-plan,
+.placement-views .placement-example {
+  grid-template-rows: auto var(--stage-size) auto;
+  align-content: center;
+}
+.measure-area, .example-frame { min-block-size: 0; }
+.example-frame { container-type: size; }
+.example-page { max-inline-size: 118cqb; }
+[data-layout="profile"] .example-page { max-inline-size: 91cqb; }
+.example-page .placement-image { aspect-ratio: var(--logo-aspect); }
+#placement-file { min-inline-size: 8.75rem; justify-content: center; }
+.placement-advice { align-items: start; }
+.placement-advice .rfs-badge { min-inline-size: 10.5rem; }
+#placement-tip { min-block-size: 2lh; }
+#product-tip { min-block-size: 3lh; }
+.product-files > :first-child { flex: 1; min-inline-size: 0; }
+.product-guide .rfs-reading-area {
+  --rfs-reading-height: clamp(23rem, 51svh, 29rem);
+  padding: .5rem .625rem;
+  border-block: 1px solid var(--rfs-line);
+}
+.product-guide .icon-steps { margin: 0; }
+.voice-results.rfs-panel-stack { --rfs-panel-display: grid; }
+.voice-results.rfs-panel-stack .voice-example {
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+}
+@container (width < 48rem) {
+  #placement-tip { min-block-size: 3lh; }
+  #product-tip { min-block-size: 4lh; }
+}
+@container (width < 36rem) {
+  .voice-results.rfs-panel-stack .voice-example { grid-row-end: span 3; }
+}
+@container identity-proof (width < 38rem) {
+  .placement-views .placement-plan { grid-template-rows: auto auto var(--stage-size); }
+}
+@container (width < 26rem) {
+  #placement-tip { min-block-size: 4lh; }
+  #product-tip { min-block-size: 5lh; }
+}
+@container (width < 20rem) {
+  #placement-tip { min-block-size: 5lh; }
+  #product-tip { min-block-size: 6lh; }
+}
+
+@container (width < 15rem) {
+  #fav-symbol { min-block-size: calc(2lh + 1rem + 2px); }
+}
+@container (width < 12rem) {
+  #fav-symbol { min-block-size: calc(3lh + 1rem + 2px); }
 }

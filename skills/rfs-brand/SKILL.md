@@ -4,12 +4,12 @@ description: Apply the Real-Fruit-Snacks (RFS) brand to a repository, product or
 license: MIT
 metadata:
   author: Real-Fruit-Snacks
-  version: "3.3.0"
+  version: "3.3.1"
   palette: Cyclorama Dawn — Steel & Beacon Orange
   manual: https://real-fruit-snacks.github.io/rfs-brand/
 ---
 
-# RFS Brand Skill — Cyclorama Dawn (v3.3.0)
+# RFS Brand Skill — Cyclorama Dawn (v3.3.1)
 
 Self-contained agent skill for **Real-Fruit-Snacks** (**RFS**) — tagline **Built local-first.**  
 World: **Cyclorama Dawn** · Palette: **Glacial Steel & Maritime Beacon Orange**  
@@ -38,6 +38,9 @@ For a complete refresh, follow [the repository checklist](references/repository-
    Exit codes: `0` pass, `1` brand violation found, `2` invalid arguments. Add `--json` for machine-readable output.
 
 ## Non-Negotiable Invariants
+
+- Keep shared controls and panels steady across tabs, Next, loading, copy feedback and errors. Measure position, size and corner radius before, during and after a switch at narrow widths and up to 200% text. Keep all content reachable.
+- Inspect wildlife in every image, crop and animation. Check wing and body anatomy, spacing, natural motion and the full flight path at output size.
 
 1. **Dark Default, Light Opt-In, Motion On:** Declare `<meta name="color-scheme" content="dark">` (`#050507`, neutral matte black with zero blue-slate tint) as explicit default; `#F5F7F9` (`LX 512`) is an opt-in user toggle. Keep CSS transitions, mechanical detents (`--rfs-ease-detent`), and View Transitions enabled by default while keeping SVG DOM static-first outside `@media (prefers-reduced-motion: no-preference)`.
 2. **Two Chromatic Poles + Cartesian `in oklab` Only:** Glacial Steel (`#1F547A` / `#18496B` fill / `#74B8E8` dark ink / `#164669` light ink) and Maritime Beacon Orange (`#F06E2B` / `#FF9254` dark ink / `#AD3D0A` light ink). Always interpolate gradients with `in oklab` (`--rfs-horizon-gradient`, `--rfs-horizon-rule`)—never polar `in oklch`. Pair status colors with words: Mint `[ok]` (`#3DDC97` / `#127247`), Amber `[!]` (`#FFC247` / `#885800`), Signal Crimson `[x]` (`#FF5C6C` / `#B91C2E`, fill `#C92438` / `#B91C2E` with `#FFFFFF`).
