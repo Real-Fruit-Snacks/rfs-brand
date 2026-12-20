@@ -15,7 +15,7 @@ Complete download links, repository layout, asset regeneration commands, and new
 
 ## Release Downloads
 
-The v3.3.1 release includes the source and previews, standalone kit files, full-size media and a SHA-256 checksum list. Download only the files you use.
+The v3.3.2 release includes the source and previews, standalone kit files, full-size media and a SHA-256 checksum list. Download only the files you use.
 
 | File | Link |
 |---|---|
@@ -240,20 +240,20 @@ python tools/landscapes.py --inspect
 python tools/check-browser.py
 ```
 
-The release starts from a clean, reviewed commit. For v3.3.1, put the 24 original MP4 files and 26 PNGs listed in `docs/assets/landscape-data.js` in a separate folder called `media` beside the checkout. Keep the original files out of Git. Install NumPy for full-resolution contrast checks. The full check also uses `ffmpeg` to compare the audio in the two editions.
+The release starts from a clean, reviewed commit. For v3.3.2, put the 24 original MP4 files and 26 PNGs listed in `docs/assets/landscape-data.js` in a separate folder called `media` beside the checkout. Keep the original files out of Git. Install NumPy for full-resolution contrast checks. The full check also uses `ffmpeg` to compare the audio in the two editions.
 
 ```sh
 python -m pip install numpy
 python tools/landscapes.py --media ../media --inspect
-git archive --format=zip --prefix=rfs-brand-v3.3.1/ -o ../rfs-brand-v3.3.1.zip HEAD
-python tools/check-release.py --prepare --media ../media ../rfs-brand-v3.3.1.zip ../downloads-v3.3.1
+git archive --format=zip --prefix=rfs-brand-v3.3.2/ -o ../rfs-brand-v3.3.2.zip HEAD
+python tools/check-release.py --prepare --media ../media ../rfs-brand-v3.3.2.zip ../downloads-v3.3.2
 ```
 
 The last command creates a fresh folder with the full source ZIP, 14 individual kit files, 50 originals and `SHA256SUMS`. It refuses to overwrite an existing folder. With `--kit-only` in place of `--media ../media`, the command checks just the source package and its individual kit files. This smaller folder is for testing and lacks the release media.
 
 Before publishing, require passing checks on the candidate and its matching tag. Upload the 66 files to a draft release, check the uploaded digests, then publish as Real-Fruit-Snacks. The release workflow verifies the public downloads separately. A tag alone does not publish a release.
 
-To check a published release, build the same archive from the tag instead of `HEAD`. Download all 66 assets into an empty folder and run `python tools/check-release.py ../rfs-brand-v3.3.1.zip ../downloads-v3.3.1`. The verifier compares the source archive entry by entry, checks the standalone files against the tagged versions and verifies every media size and SHA-256 digest. The release checksum file covers all 65 other downloads.
+To check a published release, build the same archive from the tag instead of `HEAD`. Download all 66 assets into an empty folder and run `python tools/check-release.py ../rfs-brand-v3.3.2.zip ../downloads-v3.3.2`. The verifier compares the source archive entry by entry, checks the standalone files against the tagged versions and verifies every media size and SHA-256 digest. The release checksum file covers all 65 other downloads.
 
 ## Repository overhaul
 

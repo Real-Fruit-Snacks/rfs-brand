@@ -6,7 +6,7 @@
   const extension = file => file.split(".").pop().toUpperCase();
   function artURL(name) {
     // Reuse the exact URL already used by identity.css and the controls.
-    return "assets/" + name + "?v=3.3.1";
+    return "assets/" + name + "?v=3.3.2";
   }
   const reserve = window.RFS.reserveLabel;
   const toggle = reserve(get("board-toggle-play"), "Stop");

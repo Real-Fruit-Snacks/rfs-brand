@@ -7,6 +7,13 @@
   const ink = drawing.querySelector("#bp3-ink");
   const picker = study.querySelector("#grid-icon");
   const sizes = study.querySelector(".study-sizes");
+  const captions = {
+    grid: "At 24 px, one grid unit equals one CSS pixel. The stroke scales with the icon.",
+    keylines: "The solid guides fit round and square shapes. The dashed rectangles fit wider or taller shapes.",
+    target: "The hatched area belongs to the button. Measure from the icon box to the button edge.",
+  };
+  const sizeTitle = window.RFS.reserveLabel(sizes.querySelector("legend"), "Icon size · 44 px targets", "Actual sizes");
+  const drawingTip = window.RFS.reserveLabel(study.querySelector("#grid-tip"), ...Object.values(captions));
   const download = document.querySelector("#grid-download");
   const status = document.querySelector("#drawing-status");
   const icons = new Map();
@@ -82,7 +89,7 @@
     for (const panel of study.querySelectorAll("[data-notes]")) {
       panel.hidden = panel.dataset.notes !== view;
     }
-    sizes.querySelector("legend").textContent = target ? "Icon size · 44 px targets" : "Actual sizes";
+    sizeTitle.textContent = target ? "Icon size · 44 px targets" : "Actual sizes";
     for (const radio of sizes.querySelectorAll("input")) {
       radio.hidden = radio.disabled = !target;
     }
@@ -90,17 +97,12 @@
     if (target) drawTarget(size);
     else ink.removeAttribute("transform");
 
-    const captions = {
-      grid: "At 24 px, one grid unit equals one CSS pixel. The stroke scales with the icon.",
-      keylines: "The solid guides fit round and square shapes. The dashed rectangles fit wider or taller shapes.",
-      target: "The hatched area belongs to the button. Measure from the icon box to the button edge.",
-    };
     const titles = {
       grid: "on a 24 by 24-unit grid with a two-unit inset",
       keylines: "with circular, square and rectangular keylines",
       target: "at " + size + " px in a 44 px square button",
     };
-    study.querySelector("#grid-tip").textContent = captions[view];
+    drawingTip.textContent = captions[view];
     drawing.querySelector("title").textContent = picker.value + " " + titles[view] + ".";
     status.textContent = "[i] " + drawing.querySelector("title").textContent;
   }
@@ -149,11 +151,20 @@
   const play = library.querySelector("#icon-play");
   const slow = library.querySelector("#icon-motion-slow");
   const cascade = library.querySelector("#icon-motion-cascade");
+  const cascadeCaption = window.RFS.reserveLabel(cascade.querySelector("span"), "Stop");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const embed = library.querySelector(".icon-embed");
   const code = embed.querySelector("#cmd-icon-sprite");
   const help = document.querySelector("#icon-embed-help");
-  const spriteHelp = help.innerHTML;
+  // Measure the actual links and code fonts, including their line breaks.
+  const spriteHelp = document.createElement("span");
+  spriteHelp.append(...help.childNodes);
+  const motionHelp = document.createElement("span");
+  motionHelp.innerHTML = 'Load <a href="assets/rfs-motion.js" download>rfs-motion.js</a> for the button. Keep the SVG inside it so its parts can move.';
+  const gradientHelp = document.createElement("span");
+  gradientHelp.textContent = "The inline SVG includes the Horizon gradient.";
+  help.classList.add("rfs-panel-stack");
+  help.append(spriteHelp, motionHelp, gradientHelp);
   const { copyButton, showMarkup } = window.RFSManual;
 
   const toneTokens = {
@@ -234,10 +245,10 @@
         '  aria-label="Play ' + name.replaceAll("-", " ") + ' animation"\n' +
         '  data-rfs-motion="' + selected.dataset.rfsMotion + '" data-rfs-icon-click>\n' +
         '  ' + markup.replaceAll("\n", "\n  ") + '\n</button>';
-      help.innerHTML = 'Load <a href="assets/rfs-motion.js" download>rfs-motion.js</a> for the button. Keep the SVG inside it so its parts can move.';
-    } else {
-      help.innerHTML = inline ? "The inline SVG includes the Horizon gradient." : spriteHelp;
     }
+    motionHelp.hidden = !animated;
+    gradientHelp.hidden = animated || !inline;
+    spriteHelp.hidden = animated || inline;
     showMarkup(code, markup);
     code.parentElement.scrollTop = 0;
   }
@@ -305,7 +316,7 @@
       window.RFS.stopIconMotion(host, true);
     }
     cascade.removeAttribute("data-playing");
-    cascade.querySelector("span").textContent = "Play page";
+    cascadeCaption.textContent = "Play page";
     cascade.querySelector("use").setAttribute("href", "assets/rfs-icons.svg#rfs-i-play");
   }
 
@@ -314,7 +325,7 @@
     stopPage();
     const visible = tiles.filter(tile => !tile.hidden);
     cascade.setAttribute("data-playing", "");
-    cascade.querySelector("span").textContent = "Stop";
+    cascadeCaption.textContent = "Stop";
     cascade.querySelector("use").setAttribute("href", "assets/rfs-icons.svg#rfs-i-close");
     let index = 0;
     let finish = 0;

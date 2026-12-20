@@ -105,10 +105,15 @@
     ["Chapters", "between major sections on a large screen."],
   ];
 
-  steps.forEach(([context, advice], index) => {
+  const choices = steps.map(([context, advice], index) => {
     const token = "--rfs-space-" + (index + 1);
     const value = css.getPropertyValue(token).trim();
     const pixels = value.replace("px", " px");
+    return { context, token, value, pixels, hint: "Leave " + pixels + " " + advice };
+  });
+  const stepName = window.RFS.reserveLabel(board.querySelector("#space-context"), ...choices.map(item => item.context));
+  const stepHint = window.RFS.reserveLabel(board.querySelector("#space-advice"), ...choices.map(item => item.hint));
+  choices.forEach(({context, token, value, pixels, hint}, index) => {
     const option = document.createElement("label");
     const radio = document.createElement("input");
     radio.type = "radio";
@@ -129,8 +134,8 @@
       board.style.setProperty("--preview-gap", gap);
       board.querySelector("#space-token").textContent = token;
       board.querySelector(".space-guide span").textContent = pixels;
-      board.querySelector("#space-context").textContent = context;
-      board.querySelector("#space-advice").textContent = "Leave " + pixels + " " + advice;
+      stepName.textContent = context;
+      stepHint.textContent = hint;
       footer.querySelector("button")?.remove();
       footer.append(copyButton(pixels + " gap", () => "gap: " + gap + ";"));
     }
@@ -161,7 +166,11 @@
   lab.querySelector(".inline-examples").classList.add("rfs-panel-stack");
   const output = lab.querySelector("#inline-html");
   const selectText = lab.querySelector("#inline-select");
-  const spec = lab.querySelector("#inline-spec");
+  const selectionSpec = "Text selection · Steel and contrasting text";
+  const spec = window.RFS.reserveLabel(lab.querySelector("#inline-spec"),
+    selectionSpec, ...Array.from(examples, item => item.dataset.spec));
+  const hintLabel = window.RFS.reserveLabel(lab.querySelector("#inline-hint"),
+    ...Array.from(examples, item => item.dataset.hint));
   let current;
 
   function updateMarkup() {
@@ -200,6 +209,9 @@
     return label;
   }
 
+  // Keep the second row in the shared layout, including at enlarged text sizes.
+  const abbreviation = lab.querySelector(".inline-examples abbr");
+  const fullTerm = textField("Full term", abbreviation.title, text => { abbreviation.title = text; });
   examples.forEach((example, index) => {
     const element = example.firstElementChild;
     const { style, field, hint } = example.dataset;
@@ -213,17 +225,15 @@
     styles.append(option);
 
     // Retain each style's own fields and draft when switching examples.
-    const controls = element.matches("a") ? [linkField(element)] : [
-      textField(field, element.textContent, text => { element.textContent = text; }),
-    ];
-    if (element.matches("abbr")) {
-      controls.push(textField("Full term", element.title, text => { element.title = text; }));
-    }
+    const control = element.matches("a") ? linkField(element) :
+      textField(field, element.textContent, text => { element.textContent = text; });
     function activate() {
       current = example;
       examples.forEach(item => { item.hidden = item !== current; });
-      fields.replaceChildren(...controls);
-      lab.querySelector("#inline-hint").textContent = hint;
+      fullTerm.inert = element !== abbreviation;
+      fullTerm.style.visibility = fullTerm.inert ? "hidden" : "";
+      fields.replaceChildren(control, fullTerm);
+      hintLabel.textContent = hint;
       spec.textContent = current.dataset.spec;
       updateMarkup();
     }
@@ -241,7 +251,7 @@
   document.addEventListener("selectionchange", () => {
     const selection = window.getSelection();
     const selected = selection && !selection.isCollapsed && current.contains(selection.anchorNode);
-    const description = selected ? "Text selection · Steel and contrasting text" : current.dataset.spec;
+    const description = selected ? selectionSpec : current.dataset.spec;
     if (spec.textContent !== description) spec.textContent = description;
   });
   enableHTMLCopy(output, "inline style");

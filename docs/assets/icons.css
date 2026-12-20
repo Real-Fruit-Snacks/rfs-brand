@@ -73,7 +73,7 @@
 }
 .study-notes dl > div + div { border-top: 1px solid var(--rfs-line); }
 .study-notes dd { margin: 0; font: 500 .82rem/1.4 var(--rfs-font-mono); color: var(--rfs-steel-ink); }
-.study-stroke { display: flex; align-items: center; gap: 1.15rem; }
+.study-stroke { display: flex; flex-wrap: wrap; align-items: center; gap: 1.15rem; }
 .study-stroke svg {
   flex: none;
   background: var(--plate-bg);
@@ -321,6 +321,7 @@
 .icon-embed .rfs-code-block { padding: 1.1rem var(--pad); white-space: pre-wrap; overflow-wrap: anywhere; }
 .icon-help { display: flex; align-items: baseline; gap: .75rem; margin: 1rem 0 0; font-size: .94rem; }
 .icon-help .rfs-badge { flex: none; }
+.icon-help .rfs-label-slot { display: grid; text-align: start; align-items: start; }
 .icon-help a { font: 500 .81rem/1.5 var(--rfs-font-mono); color: var(--rfs-steel-ink); text-decoration: underline; text-underline-offset: 3px; }
 
 @container swatches (width < 320px) {
@@ -376,7 +377,11 @@
 #grid-file { min-inline-size: 0; }
 #grid-file .rfs-label-slot { display: grid; text-align: start; }
 .study-caption .rfs-badge { min-inline-size: min(14rem, 100%); }
-#grid-tip { min-block-size: 2lh; }
+#grid-tip .rfs-label-slot, .study-sizes legend .rfs-label-slot {
+  display: grid;
+  align-items: start;
+  text-align: start;
+}
 .icon-embed .rfs-reading-area { --rfs-reading-height: calc(7lh + 2.2rem); }
 .icon-help > span:last-child { min-block-size: 3lh; }
 .icon-file-row h4 { min-block-size: 2lh; display: grid; align-items: center; }
@@ -387,7 +392,6 @@
   .icon-help > span:last-child { min-block-size: 5lh; }
 }
 @container (max-width: 33rem) {
-  #grid-tip { min-block-size: 3lh; }
   .icon-help > span:last-child { min-block-size: 7lh; }
 }
 @container (max-width: 23rem) {
@@ -395,7 +399,6 @@
   .icon-formats label { min-block-size: 3.5rem; }
 }
 @container (max-width: 19rem) {
-  #grid-tip { min-block-size: 4lh; }
   .icon-help > span:last-child { min-block-size: 9lh; }
   .icon-formats label { font-size: .73rem; }
 }
@@ -413,4 +416,22 @@
 @container (width < 12rem) {
   #grid-icon { min-block-size: calc(3lh + 1rem + 2px); }
   #icon-category { min-block-size: calc(2lh + 1rem + 2px); }
+}
+
+@container (width < 13rem) {
+  #grid-icon, #icon-category { overflow-wrap: anywhere; padding-inline: .3rem; gap: .25rem; }
+  #grid-icon option, #icon-category option { overflow-wrap: anywhere; }
+  #icon-browser .icon-filters #icon-search { padding-inline: 1.7rem .2rem; }
+  .icon-filters label svg { inset-inline-start: .4rem; }
+  .study-tools .logo-options, .icon-preview, .icon-settings, .icon-filters, .icon-save, .icon-formats,
+  .icon-browse-footer { grid-template-columns: minmax(0,1fr); }
+  .study-sizes, .icon-sizes { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .study-tools, .study-choice, .icon-preview, .icon-catalog, .icon-inspector, .icon-stage, .icon-settings,
+  .icon-playback, .icon-filters label { min-inline-size: 0; }
+  .icon-playback, .icon-file-row { flex-wrap: wrap; }
+  .icon-file-row { min-block-size: 5.5rem; }
+  #icon-cue { min-block-size: calc(3lh + .55rem); }
+  #icon-motion-cascade { margin-inline: 0; min-block-size: 3.5rem; }
+  .icon-paging { grid-column: 1; justify-self: start; }
+  #icon-browser #icon-category { max-inline-size: 100%; min-block-size: calc(3lh + 1rem + 3px); }
 }

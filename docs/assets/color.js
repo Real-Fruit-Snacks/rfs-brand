@@ -260,6 +260,15 @@
   let declarations;
   let copyTimer;
 
+  const reserve = window.RFS.reserveLabel;
+  const pairName = reserve(contrast.querySelector(".contrast-vars"), ...[...inks,...controls,...buttons].map(
+    ([,fg,bg]) => "--rfs-" + fg + " on --rfs-" + (bg || "code-bg")));
+  const ruleText = reserve(contrast.querySelector("#contrast-rule"), ...Object.values(checks).map(check => check.rule));
+  const tip = contrast.querySelector("#contrast-tip");
+  const tipText = reserve(tip,
+    "[x] Below 3:1 in both themes. Use the stronger border for inputs. Keep dividers decorative.",
+    "[x] Below 3:1 in light mode. Use the stronger border for inputs. Keep dividers decorative.",
+    "[ok] Destructive hover meets 4.5:1 in both themes.");
   function showPair(kind, pair, results) {
     const [label, fg, bg = surface.value] = pair;
     const isControl = kind === "control";
@@ -268,7 +277,7 @@
     declarations = prop + ": " + reference(fg) + ";\nbackground-color: " + reference(bg) + ";";
     clearTimeout(copyTimer);
     caption.textContent = "Copy CSS";
-    contrast.querySelector(".contrast-vars").textContent = "--rfs-" + fg + " on --rfs-" + bg;
+    pairName.textContent = "--rfs-" + fg + " on --rfs-" + bg;
     const summary = [label + " on " + bg];
     const failures = [];
     for (const [i, mode] of contrast.querySelectorAll(".contrast-mode").entries()) {
@@ -286,15 +295,14 @@
       mode.querySelector(".contrast-values").textContent = effective + " on " + fill;
       summary.push(themes[i] + " " + format(ratio) + " " + rating);
     }
-    const tip = contrast.querySelector("#contrast-tip");
     if (failures.length) {
       const advice = fg === "line" ? "Use the stronger border for inputs. Keep dividers decorative."
         : fg === "steel" ? "Use Steel ink for text."
         : fg === "beacon" ? "Use Beacon ink for text." : "Choose a higher-contrast pair.";
       const where = failures.length === 2 ? "both themes" : failures[0] + " mode";
-      tip.textContent = "[x] Below " + checks[kind].aa + ":1 in " + where + ". " + advice;
+      tipText.textContent = "[x] Below " + checks[kind].aa + ":1 in " + where + ". " + advice;
     } else {
-      tip.textContent = "[ok] " + label + " meets " + checks[kind].aa + ":1 in both themes.";
+      tipText.textContent = "[ok] " + label + " meets " + checks[kind].aa + ":1 in both themes.";
     }
     tip.classList.toggle("is-fail", failures.length > 0);
     statusLine.textContent = summary.join(". ") + ". " + tip.textContent;
@@ -308,7 +316,7 @@
     surface.parentElement.hidden = isButton;
     contrast.querySelector(".contrast-fills").hidden = !isButton;
     contrast.querySelector("th").textContent = isButton ? "Button state" : "Foreground";
-    contrast.querySelector("#contrast-rule").textContent = check.rule;
+    ruleText.textContent = check.rule;
     body.replaceChildren();
     for (const pair of check.pairs) {
       const [label, fg, bg = surface.value] = pair;
@@ -561,6 +569,7 @@
     return svg;
   }
 
+  const keyTitle = reserve(viz.querySelector(".viz-key h4"), "Series colors · Dark", "Series colors · Light");
   function showKey() {
     const list = viz.querySelector(".viz-key ol");
     list.replaceChildren();
@@ -586,12 +595,18 @@
       list.append(card);
     });
     list.style.setProperty("--paper", value("surface", theme));
-    viz.querySelector(".viz-key h4").textContent = "Series colors · " + (theme === "dark" ? "Dark" : "Light");
+    keyTitle.textContent = "Series colors · " + (theme === "dark" ? "Dark" : "Light");
   }
 
   function renderPlot() {
     plot.replaceChildren(drawChart(Math.max(260, plot.clientWidth)));
   }
+  const notes = {
+    lines: "Use different markers and label the ends of the lines. Last week shows imports on the same weekday.",
+    bars: "Start every bar at zero. Compare the same day’s imports with last week’s count.",
+    table: "Align numbers by place value. Queued files are the sum of imported, skipped, and failed files.",
+  };
+  const chartNote = reserve(viz.querySelector("#viz-note"), ...Object.values(notes));
   function showChart() {
     const active = name => viz.querySelector('input[name="viz-' + name + '"]:checked').value;
     const nextTheme = active("theme");
@@ -615,13 +630,8 @@
     }
     renderPlot();
     if (updateKey) showKey();
-    const notes = {
-      lines: "Use different markers and label the ends of the lines. Last week shows imports on the same weekday.",
-      bars: "Start every bar at zero. Compare the same day’s imports with last week’s count.",
-      table: "Align numbers by place value. Queued files are the sum of imported, skipped, and failed files.",
-    };
     viz.querySelector("#viz-kind").textContent = view[0].toUpperCase() + view.slice(1);
-    viz.querySelector("#viz-note").textContent = notes[view];
+    chartNote.textContent = notes[view];
     vizStatus.textContent = "[i] " + theme + " " + view + " for " + dayNames[day] +
       (gray.checked ? " in grayscale" : " in color");
   }
@@ -681,6 +691,10 @@
   const declaration = cue => "background-image: " + cue.gradient + ";";
 
   let current;
+  const cueLabel = cue => "LX " + cue.lx + " · " + cue.name + " · " + cue.angle + "° · Oklab";
+  const cueSpec = reserve(lighting.querySelector("#cyc-spec-label"), ...cues.map(cueLabel));
+  const cueUse = reserve(lighting.querySelector("#cyc-use"), ...Object.values(guidance).map(([use]) => use));
+  const cueAdvice = reserve(lighting.querySelector("#cyc-advice"), ...Object.values(guidance).map(([, advice]) => advice));
   function chooseCue(cue) {
     if (cue === current) return;
     const [use, advice] = guidance[cue.lx];
@@ -701,9 +715,9 @@
     current = cue;
     lighting.querySelector("#cyc-code").textContent = "LX " + cue.lx + " / " + mode + (isDefault ? " default" : "");
     lighting.querySelector("#cyc-name").textContent = cue.name.replace(" ", "\n");
-    lighting.querySelector("#cyc-use").textContent = use;
-    lighting.querySelector("#cyc-advice").textContent = advice;
-    lighting.querySelector("#cyc-spec-label").textContent = label + " · " + cue.angle + "° · Oklab";
+    cueUse.textContent = use;
+    cueAdvice.textContent = advice;
+    cueSpec.textContent = cueLabel(cue);
     cssButton.removeAttribute("data-feedback");
     cssButton.dataset.copyColor = declaration(cue);
     cueStops.replaceChildren(...cue.colors.map((hex, i) => {

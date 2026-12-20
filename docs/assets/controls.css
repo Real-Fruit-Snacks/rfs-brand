@@ -106,7 +106,7 @@
 .control-ridges { background: linear-gradient(125deg in oklab, #07090d, #1e5078 46%, #f06e2b); overflow: hidden; }
 .control-ridges img { display: block; width: 100%; height: 100%; object-fit: cover; }
 #ctrl-fader-demo { display: block; }
-#ctrl-fader-out { color: var(--rfs-beacon-ink); font-size: .88rem; }
+#ctrl-fader-out { flex: 0 0 4.5ch; inline-size: 4.5ch; text-align: end; color: var(--rfs-beacon-ink); font-size: .88rem; }
 .control-range { padding-bottom: .55rem; }
 .control-files { display: flex; flex-wrap: wrap; gap: .5rem; }
 .control-files button { flex: 1 1 5rem; justify-content: center; }
@@ -160,6 +160,7 @@
   .control-tabs label:last-child { grid-column: 1 / -1; }
 }
 @container controls (width < 22rem) {
+  #demo-cue-select { min-block-size: calc(2lh + 1rem + 2px); }
   #control-choices .rfs-radio-group { flex-direction: column; align-items: start; gap: 0; }
 }
 
@@ -183,8 +184,6 @@
 #control-dependency { display: block; }
 #control-class { display: block; min-inline-size: min(22ch, 100%); overflow-wrap: anywhere; }
 .control-code .rfs-reading-area { --rfs-reading-height: clamp(13rem, 37svh, 22rem); }
-@container controls (width < 45rem) {
-}
 @container controls (width < 32rem) {
   .control-asset { grid-template-columns: minmax(0, 1fr); }
   .control-caption { grid-template-columns: minmax(0, 1fr); }
@@ -210,11 +209,12 @@
   #control-choices .rfs-radio-label { min-block-size: 44px; }
 }
 
-#controls :is(.control-variant label, #control-class, #control-dependency) .rfs-label-slot {
+#controls :is(.control-variant label, #control-class, #control-dependency, #control-art-name, #demo-repo-hint) .rfs-label-slot {
   display: grid;
   text-align: start;
 }
 @container controls (width < 16rem) {
+  #demo-cue-select { min-block-size: calc(3lh + 1rem + 2px); }
   #control-style { min-block-size: calc(3lh + 1rem + 2px); }
   #control-action .rfs-btn-copy-morph { display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; padding-inline: .25rem; }
   .control-asset { padding: .7rem .35rem; }
@@ -228,4 +228,9 @@
     gap: .4rem;
     overflow-wrap: anywhere;
   }
+}
+
+@container controls (width < 12rem) {
+  #demo-cue-select, #control-style { padding-inline: .25rem; gap: .25rem; overflow-wrap: anywhere; }
+  #control-style { font-size: .9rem; }
 }

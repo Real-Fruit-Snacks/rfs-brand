@@ -2,7 +2,13 @@
 
 The [latest release](https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest) includes the complete kit and individual files for existing projects.
 
-## 3.3.1 (2026-12-20)
+## 3.3.2 (2026-12-20)
+
+- Keep controls in place when a label wraps, an icon sequence plays or a field shows an error. Test intermediate widths and enlarged text inside the panels.
+- Align the copy actions and reading areas across setup instructions, syntax examples and repository reviews.
+- This release includes the artwork and kit changes from the 3.3.1 preview.
+
+## 3.3.1 preview (2026-12-20)
 
 - Keep navigation, action buttons and content frames in place while switching examples. The kit includes shared styles for alternate panels, changing labels and long samples.
 - Keep the film in view when playing or stepping through frames on short screens. Flash warnings appear beside playback controls. The library also identifies loud sounds before download.

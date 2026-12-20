@@ -8,7 +8,16 @@
   const mask = get("fav-mask");
   const save = get("fav-build");
   const ico = get("fav-ico");
-  const report = (key, message) => window.RFSManual.status(get("fav-status"), key, message);
+  const previewCaption = window.RFS.reserveLabel(get("fav-caption"), "App tile", "Circular mask");
+  const feedback = get("fav-status");
+  const messageText = window.RFS.reserveLabel(feedback,
+    "[i] Ready to export · all files stay on this device.",
+    "[x] Could not render this icon. Choose a different symbol or PNG.",
+    "[ok] " + "x".repeat(name.maxLength) + ".ico · 16, 32 and 48 px");
+  const report = (key, message) => {
+    feedback.dataset.state = key;
+    messageText.textContent = "[" + key + "] " + message;
+  };
   const drawings = new Map();
   for (const tile of document.querySelectorAll("#icon-specimen-grid [data-icon-name]")) {
     const svg = tile.querySelector("svg").cloneNode(true);
@@ -81,10 +90,12 @@
   const command = get("snip-favicon-command");
   command.closest(".rfs-code-card").querySelector(".rfs-code-head").append(
     window.RFSManual.copyButton("icon command", () => command.textContent, "command"));
+  const iconLabel = window.RFS.reserveLabel(get("icon-selected"),
+    ...products.flatMap(key => ["dark", "light"].map(mode => key + " · " + mode)));
   function updateGuide() {
     const id = "product:" + product();
     const theme = surface();
-    get("icon-selected").textContent = product() + " · " + theme;
+    iconLabel.textContent = product() + " · " + theme;
     for (const shape of ["base", "cut", "mask"]) {
       const svg = drawing(shape === "mask" ? "maskable" : shape, id, theme);
       get("icon-" + shape).src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
@@ -152,7 +163,7 @@
     const tile = source("tile");
     get("fav-main").src = mask.checked ? source("maskable") : tile;
     get("fav-main").toggleAttribute("data-mask", mask.checked);
-    get("fav-caption").textContent = mask.checked ? "Circular mask" : "App tile";
+    previewCaption.textContent = mask.checked ? "Circular mask" : "App tile";
     for (const image of root.querySelectorAll("[data-fav-size]")) image.src = tile;
     old.forEach(url => URL.revokeObjectURL(url));
     validate();
