@@ -150,11 +150,12 @@
 #dialogs .wk-row label { min-inline-size: min(100%, 9rem); }
 #dialogs #std-prog-val { font-variant-numeric: tabular-nums; }
 #dialogs #retry-box { grid-template-columns: minmax(0, 1fr); }
-#dialogs #retry-state-msg { min-block-size: 2lh; }
+#dialogs #retry-state-msg .rfs-label-slot { display: grid; text-align: start; }
 #dialogs .retry-media { --rfs-panel-display: block; align-items: center; justify-self: stretch; background: var(--rfs-surface); border-radius: 4px; }
 #dialogs .retry-media img { aspect-ratio: 5 / 3; object-fit: contain; }
 #dialogs .retry-media p { padding: 1rem; text-align: center; }
-#dialogs .confirm-demo-btns button { inline-size: min(11rem, 100%); }
+#dialogs .confirm-demo-btns { inline-size: 11rem; max-inline-size: 100%; }
+#dialogs .confirm-demo-btns button { inline-size: 100%; }
 #dialogs .confirm-demo-status { min-block-size: 2.5rem; }
 #dialogs .rfs-accordion { max-block-size: 10rem; overflow: auto; }
 #rfs-toast-stack .notice-text { display: flex; align-items: center; gap: .55rem; min-width: 0; }
@@ -762,15 +763,13 @@
   #library-actions { width: 100%; gap: .6rem; }
   #library-actions :is(a,button) { flex: auto; }
   #wall-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-  #wall-controls label { display: grid; gap: .35rem; }
+  #wall-controls label { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; }
 }
 @container (width < 30rem) {
   #library-mode { padding-inline: .65rem; gap: .35rem; }
   #library-mode label { padding-inline: .3rem; font-size: .86rem; }
   #library-panel .library-navigation > * { width: 100%; justify-content: space-between; }
   #library-scene { flex: 1; min-width: 0; }
-  #wall-controls { grid-template-columns: 1fr; }
-  #wall-controls label { grid-template-columns: 3rem 1fr; }
   #wall-readings { grid-template-columns: 1fr; }
   #wall-readings > div { display: flex; justify-content: space-between; gap: .4rem; flex-wrap: wrap; }
   #wall-readings dd { margin: 0; }
@@ -934,7 +933,8 @@
 #wall-proof { align-self: center; }
 #wall-proof .wk-bar { padding-block: .55rem; border: 0; }
 #wall-controls :is(#wall-crop, #wall-ink) { inline-size: 13.5rem; max-inline-size: 100%; }
-#wall-result { min-inline-size: min(100%, 29ch); }
+#wall-result { inline-size: min(100%, 29ch); }
+#wall-result .rfs-label-slot, #wall-shade-label .rfs-label-slot { display: grid; text-align: start; }
 #wall-dialog { inline-size: min(39rem, calc(100% - 2rem)); }
 #wall-dialog .rfs-dialog-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; }
 #wall-dialog .rfs-dialog-body > :not(form,h4) { grid-column: 1 / -1; min-inline-size: 0; }
@@ -969,14 +969,17 @@
   #library-actions { min-block-size: calc(88px + .6rem); }
   #library-thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #library-thumbs img { height: 10cqi; }
-  #wall-controls .wk-label { grid-template-columns: 3rem minmax(0,1fr); }
   #wall-controls :is(#wall-crop, #wall-ink) { inline-size: 100%; }
+}
+/* The hex value needs a full line, even when the shorter color name fits beside it. */
+@container (width < 31rem) {
+  #wall-controls { grid-template-columns: minmax(0,1fr); }
+  #wall-controls .wk-label { grid-template-columns: 3rem minmax(0,1fr); }
 }
 @container (width < 29rem) {
   #library-thumbs img { height: 12cqi; }
   #library-thumbs button { font-size: .76rem; }
   #library-actions a.rfs-btn { padding-inline: .3rem; }
-  #wall-controls { grid-template-columns: minmax(0,1fr); }
   #wall-proof .wk-bar:last-child > * { width: 100%; }
 }
 @container (width < 23rem) {
@@ -986,6 +989,9 @@
   #library-thumbs button { gap: .4rem; }
   #library-thumbs { grid-auto-rows: 1fr; }
   #wall-dialog .rfs-dialog-body { grid-template-columns: minmax(0,1fr); }
+}
+@container (width < 19rem) {
+  #wall-controls :is(#wall-ink, #wall-crop) { min-block-size: calc(2lh + 1rem + 2px); }
 }
 @container (width < 17rem) {
   #library-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1068,7 +1074,6 @@
 #syntax-key > div { display: flex; gap: .55rem 1.2rem; align-content: start; flex-wrap: wrap; }
 #syntax-key > div[hidden] { --rfs-panel-display: flex; }
 #syntax-note { flex: 1 1 18rem; }
-.syntax-actions { align-items: center; justify-items: end; }
 #mermaid-source { --rfs-panel-display: inline-flex; }
 #mermaid-dialog { width: min(45rem, calc(100% - 2rem)); }
 #mermaid-dialog :is(form,h4) { margin: 0; }
@@ -1085,7 +1090,7 @@
 #templates .review-setup { align-items: start; }
 #templates .review-output { border-top: 1px solid var(--rfs-line); }
 #agent-request, #templates .review-output .rfs-code-card { border-top: 0; }
-#templates #audit-prompt { max-width: none; padding: .35rem .5rem; }
+#templates #audit-prompt { max-width: none; padding: 1.1rem var(--pad); }
 #templates .review-output .rfs-reading-area { --rfs-reading-height: clamp(11rem, 26svh, 16rem); }
 #templates .review-invalid { padding: var(--pad); align-self: center; }
 #templates .review-invalid p { margin-top: .5rem; max-width: 52ch; }
@@ -1121,11 +1126,18 @@
   #library-actions { min-block-size: calc(3 * max(44px, 3.35rem) + 1.2rem); }
 }
 @container (width < 15rem) {
+  #frame-lab .wk-label { display: grid; grid-template-columns: minmax(0, 1fr); }
+  #frame-shape { inline-size: 100%; }
   #art-downloads .profile-sizes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   #art-file, #photo-light, #cover-format, #frame-shape, #timing-duration, .review-setup #audit-mode, .review-setup #audit-scope, #terminal #output-case { min-block-size: calc(3lh + 1rem + 2px); }
 }
 
 @container (width < 12rem) {
+  #library-scene, #wall-controls :is(#wall-ink, #wall-crop), #frame-shape {
+    padding-inline: .25rem;
+    gap: .25rem;
+    overflow-wrap: anywhere;
+  }
   #art-downloads .wk-bar fieldset, #art-downloads #file-stage {
     display: grid;
     grid-template-columns: minmax(0,1fr);
@@ -1134,4 +1146,46 @@
   #art-downloads #profile-samples .profile-sizes { grid-area: 3 / 1; }
   #art-downloads #file-stage::before, #art-downloads #file-stage[data-profile] #file-preview { inline-size: min(100%, 86px); }
   .review-setup #audit-scope { min-block-size: calc(4lh + 1rem + 2px); }
+}
+
+/* Stack the command and prompt on common header and content tracks. */
+.kit-source > .rfs-code-card,
+.review-output > :is(#agent-request, .rfs-code-card) {
+  --rfs-panel-display: grid;
+  display: grid;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+}
+.review-output > #review-invalid { grid-row: 1 / span 2; }
+#templates #agent-request { padding: 0; }
+.kit-source .rfs-code-head,
+#templates .review-output :is(.wk-row, .rfs-code-head) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) min(100%,8.25rem);
+  gap: .5rem .7rem;
+  align-items: center;
+  justify-items: start;
+  margin: 0;
+  padding: .35rem var(--pad);
+  border-bottom: 1px solid var(--rfs-line);
+}
+.kit-source .type-copy, .review-output .type-copy, #prompt-action {
+  inline-size: min(100%,8.25rem);
+  justify-self: end;
+}
+#prompt-action { display: grid; }
+.syntax-actions { align-items: stretch; justify-items: stretch; }
+#syntax-copy { display: grid; --rfs-panel-display: grid; }
+#syntax-copy button { justify-content: center; }
+@container (width < 24rem) {
+  .kit-source .rfs-code-head,
+  #templates .review-output :is(.wk-row, .rfs-code-head) {
+    grid-template-columns: minmax(0,1fr);
+    align-content: space-between;
+  }
+}
+@container (width < 13rem) {
+  #kit .kit-source .type-copy, #templates .review-output .type-copy { min-block-size: 2.1rem; }
+  #terminal .wk-tabs label { min-width: 0; padding-inline: .25rem; overflow-wrap: anywhere; }
+  #native-tui-tabs .rfs-code-head { min-block-size: 6rem; align-content: space-between; }
 }

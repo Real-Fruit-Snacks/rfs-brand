@@ -84,7 +84,7 @@
     get("kit-tree").replaceChildren(...task.files.map(file => {
       const row = document.createElement(mode === "start" ? "span" : "a");
       if (mode !== "start") {
-        row.href = "assets/" + file + "?v=3.3.1";
+        row.href = "assets/" + file + "?v=3.3.2";
         row.download = file.split("/").pop();
       }
       const icon = get("setup").querySelector("svg").cloneNode(true);

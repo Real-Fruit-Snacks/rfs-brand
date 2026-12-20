@@ -20,6 +20,10 @@
   const ratio = n => n.toFixed(2) + "∶1";
   const titleCase = word => word[0].toUpperCase() + word.slice(1);
   const slot = window.RFS.reserveLabel;
+  const shadeLabel = slot(get("wall-shade-label"), "Preview 99% shade", "No shade needed");
+  const message = get("wall-result");
+  const contrastLabel = slot(message, "[ok] 21.00∶1 without shade", "[ok] 21.00∶1 with shade",
+    "[!] 10.00∶1 · Apply 99% shade", "[!] 1.00∶1 · Apply 99% shade");
   const caption = slot(get("library-note"), ...scenes.flatMap(scene =>
     [scene.note, scene.description, scene.cropNote, scene.splash, scene.splashNote].filter(Boolean)));
   const heading = slot(get("library-title"), ...scenes.map(scene =>
@@ -56,17 +60,16 @@
     shade.disabled = !stats.shade;
     if (shade.disabled) shade.checked = false;
     const applied = shade.checked && stats.shade;
-    get("wall-shade-label").textContent = stats.shade ? "Preview " + stats.shade + "% shade" : "No shade needed";
+    shadeLabel.textContent = stats.shade ? "Preview " + stats.shade + "% shade" : "No shade needed";
     get("wall-min").textContent = original;
     get("wall-fraction").textContent = !stats.failing ? "0%" : percent < .01 ? "<0.01%" : percent.toFixed(2) + "%";
     get("wall-after").textContent = stats.shade ? after : "Unchanged";
-    const message = get("wall-result");
     if (applied || !stats.shade) {
       message.dataset.state = "ok";
-      message.textContent = "[ok] " + (applied ? after + " with shade" : original + " without shade");
+      contrastLabel.textContent = "[ok] " + (applied ? after + " with shade" : original + " without shade");
     } else {
       message.dataset.state = "warn";
-      message.textContent = "[!] " + original + " · Apply " + stats.shade + "% shade";
+      contrastLabel.textContent = "[!] " + original + " · Apply " + stats.shade + "% shade";
     }
     preview.dataset.crop = frame.value;
     preview.style.setProperty("--wall-ink", text);

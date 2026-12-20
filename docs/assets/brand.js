@@ -398,15 +398,20 @@
   }
 
   // Both the naming editor and the form example judge the same public slug.
+  const nameChecks = [
+    [slug => !slug.trim(), "Enter a repository name."],
+    [slug => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug), "Use lowercase letters, digits and single hyphens."],
+    [slug => slug.startsWith("my-") || slug.endsWith("-tool"), "Drop the my- prefix or -tool suffix."],
+    [slug => {
+      const words = slug.split("-").length;
+      return words < 2 || words > 3 || !/[a-z]/.test(slug);
+    }, "Use two or three words with at least one letter."],
+  ];
+  const nameMessages = nameChecks.map(([, message]) => message);
   function nameIssue(slug) {
-    if (!slug.trim()) return "Enter a repository name.";
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return "Use lowercase letters, digits and single hyphens.";
-    if (slug.startsWith("my-") || slug.endsWith("-tool")) return "Drop the my- prefix or -tool suffix.";
-    const words = slug.split("-").length;
-    if (words < 2 || words > 3 || !/[a-z]/.test(slug)) return "Use two or three words with at least one letter.";
-    return "";
+    return nameChecks.find(([matches]) => matches(slug))?.[1] || "";
   }
-  window.RFSManual = { copyButton, showMarkup, codeSample, status, showStyles, nameIssue };
+  window.RFSManual = { copyButton, showMarkup, codeSample, status, showStyles, nameIssue, nameMessages };
 
   // ---- 3. Copy Buttons via Invoker Commands (--copy) + Fallback ----
   const globalStatus = document.getElementById("copy-status");
@@ -721,7 +726,7 @@
           }
         } else if (act === "export") {
           const a = document.createElement("a");
-          a.href = "assets/cover-dark.png?v=3.3.1";
+          a.href = "assets/cover-dark.png?v=3.3.2";
           a.download = "cover-dark.png";
           a.click();
           showToast("export", trigger);

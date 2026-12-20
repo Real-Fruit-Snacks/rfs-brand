@@ -934,3 +934,67 @@
 }
 #editor-metrics > div > span, .editor-file > span { min-inline-size: 0; }
 #editor-metrics b { min-inline-size: 7ch; text-align: end; }
+
+/* Pair names, checks and lighting labels share their largest wrapped line count. */
+#color :is(.contrast-vars,#contrast-tip,#contrast-rule,#cyc-spec-label,#cyc-use,#cyc-advice,#viz-note,.viz-key h4) .rfs-label-slot {
+  display: grid; align-items: start; text-align: start;
+}
+.contrast-result { min-inline-size: 0; }
+.contrast-result strong { inline-size: 7ch; max-inline-size: 100%; text-align: center; }
+.contrast-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.contrast-tools :is(.contrast-surface,.contrast-fills) { grid-area: 1 / 2; min-inline-size: 0; }
+.contrast-tools :is(.contrast-surface,.contrast-fills)[hidden] { display: flex !important; visibility: hidden; }
+#cyclorama .cyc-guide .rfs-badge { min-inline-size: min(12rem, 100%); white-space: normal; }
+#cyclorama .cyc-spec-head > div:first-child { flex: 1; min-width: 0; }
+#cyc-use { min-inline-size: 0; }
+@container (width < 46rem) {
+  .contrast-tools { grid-template-columns: minmax(0, 1fr); }
+  .contrast-tools :is(.contrast-surface,.contrast-fills) { grid-area: 2 / 1; }
+}
+@container (width < 22rem) {
+  .contrast-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .contrast-actions [data-step] { width: 100%; }
+  #contrast-copy { grid-column: 1 / -1; width: 100%; }
+  .contrast-proof { grid-template-columns: minmax(0,1fr); }
+  .contrast-mode[data-mode] { min-inline-size: 0; }
+  .contrast-mode .contrast-values { max-width: none; }
+  .contrast-tool .contrast-result { width: 100%; }
+  #contrast .contrast-vars { overflow-wrap: anywhere; }
+  .viz-appearance { flex-wrap: wrap; }
+  .viz-appearance fieldset { flex: 1 1 100%; max-width: 100%; }
+  #cyc-stops button { min-inline-size: 0; gap: .5rem; }
+  #cyc-stops button svg { display:none; }
+  #cyc-stops button::before { width: 1.25rem; height: 1.25rem; flex: none; }
+  #cyc-stops span { font-size: .76rem; }
+  .viz-files, .cyc-view { flex-wrap: wrap; max-inline-size: 100%; }
+  .viz-key li { grid-template-columns: minmax(0,1fr); }
+  .viz-key li > svg { grid-column: 1; grid-row: auto; }
+  .viz-key button { min-inline-size: 0; overflow-wrap: anywhere; }
+  .viz-key button span { min-inline-size: 0; }
+}
+@container (width < 17rem) {
+  #contrast .logo-options, #cyclorama .cyc-choices, #color .viz-controls .logo-options, #palette .palette-tools .logo-options { grid-template-columns: minmax(0,1fr); }
+  #contrast #contrast-surface { padding-inline: .35rem 1.45rem; white-space: normal; overflow-wrap: anywhere; }
+
+  .contrast-table { display: block; }
+  .contrast-table :is(thead,tbody) { display: block; }
+  .contrast-table tr { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .contrast-table tr th:first-child { grid-column: 1 / -1; width: 100%; }
+  .contrast-table thead th { display: flex; align-items: center; justify-content: center; height: auto; min-block-size: 1.5rem; }
+  .contrast-table .contrast-score { min-inline-size: 0; }
+  .contrast-table th label { min-height: 2rem; }
+  .contrast-tool .rfs-reading-area { scroll-padding-block-start: 3.75rem; }
+  #cyc-stops button { display: grid; grid-template-columns: auto minmax(0,1fr); gap: .25rem; justify-items: start; }
+  #cyc-stops button span + span { grid-column: 2; }
+  .cyc-actions { flex-direction: column; align-items: stretch; }
+  #cyc-copy, #cyc-export { flex: auto; }
+  #editor-lab .editor-file { overflow-wrap: anywhere; min-inline-size: 0; }
+}
+
+@container (width < 19rem) {
+  #contrast .contrast-tools .contrast-surface[hidden] { display: grid !important; }
+}
+@container (width < 16rem) {
+  .viz-help .rfs-badge { white-space: normal; max-inline-size: 100%; min-inline-size: 0; }
+  #viz-kind { min-inline-size: 4rem; }
+}

@@ -116,6 +116,72 @@ def steady_controls(page):
     assert not shifts, f"Selection moved the layout: {shifts[:4]}"
 
 
+def steady_examples(page):
+    """Check the changing controls inside the shared frame, including wrapped labels."""
+    shifts = page.evaluate("""async () => {
+      const one = s => document.querySelector(s);
+      const frame = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const shifts = [];
+      const bounds = selector => {
+        const node = one(selector);
+        const {x, y, width, height} = node.getBoundingClientRect();
+        if (!width || !height) throw Error("Hidden demo control " + selector);
+        return [x, y, width, height, getComputedStyle(node).borderRadius];
+      };
+      const measure = async (label, selectors, changes) => {
+        await frame();
+        const before = selectors.map(bounds);
+        for (const change of changes) {
+          change();
+          await frame();
+          selectors.forEach((selector, i) => {
+            const after = bounds(selector);
+            if (after.some((item, j) => typeof item === "number" ?
+                Math.abs(before[i][j] - item) >= 1 : before[i][j] !== item)) {
+              shifts.push([label, selector, before[i], after]);
+            }
+          });
+        }
+      };
+      const options = selector => {
+        const select = one(selector);
+        const original = select.value;
+        const values = Array.from(select.options, o => o.value);
+        if (values.length < 2) throw Error("Missing alternatives in " + selector);
+        return [...values, original].map(value => () => {
+          select.value = value;
+          select.dispatchEvent(new Event("change", {bubbles: true}));
+        });
+      };
+      await document.fonts.ready;
+      one('[name=library-view][value=desktop]').click();
+      await measure("Wallpaper", ["#wall-ink", "#wall-crop", "#wall-shade"],
+                    [...options("#wall-ink"), ...options("#wall-crop")]);
+      const selections = name => {
+        const radios = [...document.getElementsByName(name)];
+        if (radios.length < 2) throw Error("Missing options for " + name);
+        return [...radios, radios.find(r => r.checked)].map(r => () => r.click());
+      };
+      const repo = one("#repo-name");
+      await measure("Naming", [".name-preview", ".name-preview button", "#name-copy", ".name-snippets"],
+        ["configuration-synchronization-manager", repo.value].map(value => () => {
+          repo.value = value;
+          repo.dispatchEvent(new Event("input", {bubbles: true}));
+          if (one("#name-copy").disabled) throw Error("Valid repository name rejected");
+        }));
+      await measure("Abbreviation", ["#inline-hint", ".inline-code"], selections("inline-style"));
+      await measure("Icon help", ["#icon-browser", "#icon-embed-help"],
+        [...selections("library-tone"), ...selections("icon-format")]);
+      const original = one("[name=control-type]:checked");
+      one('[name=control-type][value=switches]').click();
+      const flip = () => one("#demo-auto-sync").click();
+      await measure("Switch", ["#demo-auto-sync", "#control-art-name"], [flip, flip]);
+      original.click();
+      return shifts;
+    }""")
+    assert not shifts, f"Changing a demo moved a control: {shifts[:4]}"
+
+
 def manual(page, url):
     page.goto(url + "#composition")
     page.evaluate("document.fonts.ready")
@@ -220,11 +286,12 @@ def main():
             archive.extractall(folder)
         browser = engine.chromium.launch()
         with serve(DOCS) as manual_url, serve(folder) as starter_url:
-            for width in (320, 1280):
+            for width in (320, 550, 1280):
                 errors, media = [], []
                 page = browser.new_page(viewport={"width": width, "height": 940},
                                         color_scheme="dark", reduced_motion="reduce")
                 page.set_default_timeout(8000)
+                page.set_default_navigation_timeout(45000)
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.on("requestfailed", lambda req: errors.append((req.url, req.failure))
                         if req.resource_type in {"script", "stylesheet", "document", "font"} else None)
@@ -233,9 +300,11 @@ def main():
                 manual(page, manual_url)
                 page.evaluate("document.querySelector('#page-scroll').scrollTo({top:0,behavior:'instant'})")
                 steady_controls(page)
+                steady_examples(page)
                 if width == 320:
                     page.add_style_tag(content="html { font-size: 200% !important; }")
                     steady_controls(page)
+                    steady_examples(page)
                 starter(page, starter_url)
                 assert not media, f"Video requested without a play or seek action: {media}"
                 assert not errors, errors

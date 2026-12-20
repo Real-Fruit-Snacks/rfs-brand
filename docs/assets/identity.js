@@ -14,8 +14,8 @@
         aspect: 1,
         units: "1024 × 1024 u",
         pixels: "512 × 512 px",
-        svg: "assets/rfs-avatar-dark.svg?v=3.3.1",
-        png: "assets/rfs-avatar-dark-512.png?v=3.3.1",
+        svg: "assets/rfs-avatar-dark.svg?v=3.3.2",
+        png: "assets/rfs-avatar-dark-512.png?v=3.3.2",
       };
     }
     const name = "rfs-sunrise-" + variant + "-" + surface;
@@ -25,7 +25,7 @@
       small: [64, 64, 48, 48],
     };
     const [w, h, width, height] = dimensions[variant] || [64, 64, 1024, 1024];
-    const version = variant === "small" ? "?v=sunrise-2" : "?v=3.3.1";
+    const version = variant === "small" ? "?v=sunrise-2" : "?v=3.3.2";
     return {
       aspect: w / h,
       svg: "assets/identity/" + name + ".svg" + version,
@@ -108,8 +108,8 @@
     slider.setAttribute("aria-valuetext", width + " pixels");
     const guidance = variant === "tile" ? "compact" : context;
     const [topic, tip] = placementGuidance[guidance];
-    find("#placement-context").textContent = topic;
-    find("#placement-tip").textContent = profile
+    placementTitle.textContent = topic;
+    placementAdvice.textContent = profile
       ? "Leave " + gap + " px between the picture and nearby text. Upload the full square and let GitHub crop it."
       : tip;
   }
@@ -119,6 +119,9 @@
     profile: ["GitHub profile"],
     compact: ["Narrow layouts", "The tile replaces the full name below 160 px. Increase the width to bring the name back."],
   };
+  const placementTitle = window.RFS.reserveLabel(find("#placement-context"), ...Object.values(placementGuidance).map(([title]) => title));
+  const placementAdvice = window.RFS.reserveLabel(find("#placement-tip"),
+    ...Object.values(placementGuidance).map(([, tip]) => tip || "Leave 105 px between the picture and nearby text. Upload the full square and let GitHub crop it."));
   function announcePlacement() {
     find("#placement-status").textContent = "[i] " + find("#placement-label").textContent +
       " · " + find("#placement-size").textContent + ". Leave " + find("#placement-inset").textContent + " on each side. Total area " +
@@ -204,6 +207,8 @@
     sketchbook: ["Bound sketchbook", "Two steel loops mark the spine. The orange sun and peaked skyline fit inside the page."],
     certapi: ["Verification shield", "The check sits clear of the shield so the two shapes stay distinct at 16 px."],
   };
+  const productShape = window.RFS.reserveLabel(find("#product-shape"), ...Object.values(descriptions).map(([title]) => title));
+  const productAdvice = window.RFS.reserveLabel(find("#product-tip"), ...Object.values(descriptions).map(([, tip]) => tip));
   function renderProduct() {
     const choice = products.querySelector("input[name=product]:checked");
     const slug = choice.value;
@@ -214,8 +219,8 @@
     find(".product-views").dataset.surface = theme;
     find("#product-image").src = asset(slug, "-icon.svg");
     find("#product-image").alt = slug + " icon, " + shape.toLowerCase();
-    find("#product-shape").textContent = shape;
-    find("#product-tip").textContent = tip;
+    productShape.textContent = shape;
+    productAdvice.textContent = tip;
     products.querySelectorAll("[data-product-name]").forEach(el => el.textContent = slug);
     choices.forEach(input => {
       input.labels[0].querySelector("img").src = asset(input.value, "-icon.svg");
@@ -321,6 +326,7 @@
   const pathCopy = find(".name-preview button");
   const formats = { md: "Markdown", toml: "TOML", json: "JSON" };
 
+  const formatLabel = window.RFS.reserveLabel(find("#name-language"), ...Object.values(formats));
   function result(input, message, success) {
     const hint = find('output[for="' + input.id + '"]');
     const status = message ? "[!] " + message : "[ok] " + success;
@@ -358,7 +364,9 @@
     suggestion.value = candidate;
     suggestion.textContent = "Use " + candidate;
 
-    find("#name-title").textContent = slug.trim() || "Project name";
+    const title = find("#name-title");
+    title.textContent = slug.trim() || "Project name";
+    title.classList.toggle("is-long", slug.split("-").some(word => word.length > 10));
     find("#name-summary").textContent = text.trim() || "What the project does";
     find("#name-path b").textContent = slug.trim() || "…";
     pathCopy.disabled = Boolean(nameError);
@@ -367,10 +375,10 @@
 
     const format = find('input[name="name-format"]:checked').value;
     const code = find("#name-" + format);
-    find("#name-language").textContent = formats[format];
+    formatLabel.textContent = formats[format];
     snippetCopy.setAttribute("commandfor", code.id);
-    // Size the shared row from all three populated formats, including the
-    // quotes and escapes that the Markdown version does not use.
+    // Restart at the title and the first line when a preview changes.
+    for (const pane of chapter.querySelectorAll(".name-check .rfs-reading-area")) pane.scrollTop = 0;
     for (const pre of chapter.querySelectorAll(".name-snippets pre")) {
       pre.hidden = snippetCopy.disabled || pre !== code.parentElement;
       const raw = pre.querySelector("#name-md");

@@ -71,6 +71,8 @@
   };
 
   const size = window.RFS.reserveLabel;
+  const nameHint = size(repoHint, ...window.RFSManual.nameMessages);
+  const artworkName = size(find("#control-art-name"), "Light artwork");
   const variantLabel = size(find('label[for="control-style"]'), ...Object.values(groupLabels));
   const classLabel = size(find("#control-class"), ".rfs-btn-fault-outline", ".rfs-btn-copy-morph", ".rfs-switch-breaker");
   const adviceLabel = size(advice, ...Object.values(variants).flat().map(choice => choice[2]));
@@ -192,8 +194,8 @@
     } else if (type === "switches") {
       const light = find("#demo-auto-sync").checked;
       const mode = light ? "light" : "dark";
-      panel.querySelector("img").src = "assets/rfs-horizon-" + mode + ".svg?v=3.3.1";
-      find("#control-art-name").textContent = light ? "Light artwork" : "Dark artwork";
+      panel.querySelector("img").src = "assets/rfs-horizon-" + mode + ".svg?v=3.3.2";
+      artworkName.textContent = light ? "Light artwork" : "Dark artwork";
       report("i", light ? "On" : "Off");
     } else if (type === "radios") {
       iconSize = Number(choices.querySelector('input:checked, [aria-checked="true"]').value);
@@ -203,7 +205,7 @@
       const issue = nameIssue(repo.value);
       repo.setCustomValidity(issue);
       repo.setAttribute("aria-invalid", String(Boolean(issue)));
-      repoHint.textContent = issue || nameFormat;
+      nameHint.textContent = issue || nameFormat;
       report(issue ? "x" : "ok", issue ? (repo.value ? "Check name" : "Name required") : "Valid format");
     } else if (type === "fields") {
       panel.querySelector(".control-gradient").style.background = "var(--rfs-lx-" + cueSelect.value + ")";
@@ -607,19 +609,26 @@
   const box = root.querySelector("#retry-box");
   const image = box.querySelector("img");
   const message = box.querySelector("[role=status]");
+  const retryMessages = { x: "Preview unavailable", i: "Loading preview", ok: "Preview loaded" };
+  const label = state => "[" + state + "] " + retryMessages[state];
+  const retryText = window.RFS.reserveLabel(message, ...Object.keys(retryMessages).map(label));
+  function setRetryState(state) {
+    message.dataset.state = state;
+    retryText.textContent = label(state);
+  }
   function report(success) {
     button.disabled = false;
     image.hidden = !success;
     box.classList.toggle("is-error", !success);
     box.querySelector("p").hidden = success;
-    status(message, success ? "ok" : "x", success ? "Preview loaded" : "Preview unavailable");
+    setRetryState(success ? "ok" : "x");
     retryLabel.textContent = success ? "Show error again" : "Retry preview";
   }
   button.addEventListener("click", async () => {
     if (!image.hidden) return report(false);
     button.disabled = true;
-    status(message, "i", "Loading preview");
-    image.src = "assets/rfs-horizon-dark.svg?v=3.3.1";
+    setRetryState("i");
+    image.src = "assets/rfs-horizon-dark.svg?v=3.3.2";
     try {
       await image.decode();
       report(true);
