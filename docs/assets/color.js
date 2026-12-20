@@ -154,6 +154,7 @@
     }
     count.textContent = shown + " / " + entries.length;
     empty.hidden = shown !== 0;
+    table.closest(".rfs-reading-area").scrollTop = 0;
     status.textContent = shown + (shown === 1 ? " color token" : " color tokens");
   }
   query.addEventListener("input", () => {
@@ -203,6 +204,7 @@
   const body = contrast.querySelector("tbody");
   const statusLine = contrast.querySelector("#contrast-status");
   const copy = contrast.querySelector("#contrast-copy");
+  const caption = window.RFS.reserveLabel(copy.querySelector("span"), "[ok] Copied", "[x] Copy failed");
   const download = contrast.querySelector("#contrast-export");
   const themes = ["dark", "light"];
   const inks = [
@@ -265,7 +267,7 @@
     const prop = fg === "focus" ? "outline-color" : isControl ? "border-color" : "color";
     declarations = prop + ": " + reference(fg) + ";\nbackground-color: " + reference(bg) + ";";
     clearTimeout(copyTimer);
-    copy.querySelector("span").textContent = "Copy CSS";
+    caption.textContent = "Copy CSS";
     contrast.querySelector(".contrast-vars").textContent = "--rfs-" + fg + " on --rfs-" + bg;
     const summary = [label + " on " + bg];
     const failures = [];
@@ -354,7 +356,16 @@
     step.addEventListener("click", () => {
       const options = Array.from(body.querySelectorAll("input"));
       const index = options.findIndex(input => input.checked);
-      options[(index + Number(step.dataset.step) + options.length) % options.length].click();
+      const input = options[(index + Number(step.dataset.step) + options.length) % options.length];
+      input.click();
+      // Reveal the chosen pair inside its own list. The page and the
+      // previous/next buttons should stay put, even across the wrap.
+      const pane = body.closest(".rfs-reading-area");
+      const row = input.closest("tr").getBoundingClientRect();
+      const frame = pane.getBoundingClientRect();
+      const top = frame.top + pane.querySelector("thead").offsetHeight;
+      if (row.top < top) pane.scrollTop += row.top - top;
+      else if (row.bottom > frame.bottom) pane.scrollTop += row.bottom - frame.bottom;
     });
   }
   copy.addEventListener("click", async () => {
@@ -367,7 +378,6 @@
       message = "[x] Copy failed";
     }
     if (text !== declarations) return;
-    const caption = copy.querySelector("span");
     caption.textContent = message;
     statusLine.textContent = message + " " + text;
     clearTimeout(copyTimer);
@@ -506,6 +516,12 @@
     const y = n => bottom - n / max * (bottom - top);
     const x = n => left + n / max * (right - left);
     const slot = i => left + i / (days.length - 1) * (right - left);
+    if (!bars) {
+      svgElement(svg, "rect", {
+        x: slot(day) - 7, y: top - 7, width: 14, height: bottom - top + 14, rx: 3,
+        fill: ink, opacity: .09,
+      });
+    }
 
     for (let n = 0; n <= max; n += 50) {
       const pos = Math.floor(bars ? x(n) : y(n)) + .5;
@@ -534,7 +550,9 @@
           points: points.map(p => p.join(",")).join(" "), fill: "none", stroke: color,
           "stroke-width": narrow ? 1.8 : 2.5, "stroke-dasharray": item.dash || "none",
         });
-        for (const [cx, cy] of points) marker(svg, item, cx, cy, color, paper, narrow ? .74 : 1);
+        points.forEach(([cx, cy], index) => {
+          marker(svg, item, cx, cy, color, paper, (narrow ? .74 : 1) * (index === day ? 1.25 : 1));
+        });
         const last = item.data.at(-1);
         label(right + (narrow ? 9 : 16), y(last) + 4, item.label, { fill: color, "font-weight": 700 });
         label(width - pad, y(last) + 4, last, { ...numeric, "font-weight": 600, "text-anchor": "end" });
@@ -572,7 +590,7 @@
   }
 
   function renderPlot() {
-    if (view !== "table") plot.replaceChildren(drawChart(Math.max(260, plot.clientWidth)));
+    plot.replaceChildren(drawChart(Math.max(260, plot.clientWidth)));
   }
   function showChart() {
     const active = name => viz.querySelector('input[name="viz-' + name + '"]:checked').value;
@@ -582,9 +600,13 @@
     view = active("view");
     day = Number(active("day"));
     const dataView = view === "table";
-    plot.hidden = svgButton.hidden = dataView;
-    dayPicker.hidden = view !== "bars";
-    dataset.classList.toggle("visually-hidden", !dataView);
+    plot.hidden = dataView;
+    svgButton.disabled = dataView;
+    dayPicker.hidden = false;
+    dataset.classList.toggle("is-data-source", !dataView);
+    for (const row of dataset.rows) {
+      for (const cell of row.cells) cell.classList.toggle("viz-current-day", cell.cellIndex === day + 1);
+    }
     dataset.style.backgroundColor = tint("surface");
     dataset.style.color = tint("text");
     dataset.style.setProperty("--grid", gridColor());
@@ -600,7 +622,7 @@
     };
     viz.querySelector("#viz-kind").textContent = view[0].toUpperCase() + view.slice(1);
     viz.querySelector("#viz-note").textContent = notes[view];
-    vizStatus.textContent = "[i] " + theme + " " + view + (view === "bars" ? " for " + dayNames[day] : "") +
+    vizStatus.textContent = "[i] " + theme + " " + view + " for " + dayNames[day] +
       (gray.checked ? " in grayscale" : " in color");
   }
 

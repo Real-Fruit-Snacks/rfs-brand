@@ -14,8 +14,8 @@
         aspect: 1,
         units: "1024 × 1024 u",
         pixels: "512 × 512 px",
-        svg: "assets/rfs-avatar-dark.svg?v=3.3.0",
-        png: "assets/rfs-avatar-dark-512.png?v=3.3.0",
+        svg: "assets/rfs-avatar-dark.svg?v=3.3.1",
+        png: "assets/rfs-avatar-dark-512.png?v=3.3.1",
       };
     }
     const name = "rfs-sunrise-" + variant + "-" + surface;
@@ -25,7 +25,7 @@
       small: [64, 64, 48, 48],
     };
     const [w, h, width, height] = dimensions[variant] || [64, 64, 1024, 1024];
-    const version = variant === "small" ? "?v=sunrise-2" : "?v=afterglow";
+    const version = variant === "small" ? "?v=sunrise-2" : "?v=3.3.1";
     return {
       aspect: w / h,
       svg: "assets/identity/" + name + ".svg" + version,
@@ -51,15 +51,20 @@
   // Reserve room for the widest drawing, including its clear space. Keep the
   // same scale at every slider position, even when we switch to the tile.
   const maxWidth = Number(slider.max);
-  const fullWidths = {};
+  const fullWidths = {}, fullHeights = {};
   for (const [context, variant] of Object.entries({ header: "horizontal", cover: "stacked", profile: "profile" })) {
     const { aspect } = files(variant, "dark");
     fullWidths[context] = maxWidth + 2 * clearance(aspect, maxWidth);
+    // A compact tile just below the lockup threshold can be taller than the lockup.
+    fullHeights[context] = Math.max(159 + 2 * clearance(1, 159),
+      maxWidth / aspect + 2 * clearance(aspect, maxWidth));
   }
   function fitDrawing() {
     const available = area.clientWidth - 8;
     if (available <= 0) return;
-    const percent = Math.min(100, Math.floor(available * 100 / fullWidths[layout()]));
+    const fraction = Math.min(1, available / fullWidths[layout()],
+      (area.clientHeight - 8) / fullHeights[layout()]);
+    const percent = Math.max(1, Math.floor(100 * fraction));
     views.style.setProperty("--drawing-scale", percent / 100);
     find("#drawing-scale").textContent = percent === 100 ? "Actual size" : "Scale " + percent + "%";
   }
@@ -80,7 +85,7 @@
     const bounds = (width + 2 * gap) + " × " + (Math.ceil(height) + 2 * gap) + " px";
 
     views.dataset.layout = context;
-    views.style.setProperty("--full-width", fullWidths[context] + "px");
+    fitDrawing();
     views.style.setProperty("--logo-width", width);
     views.style.setProperty("--logo-aspect", file.aspect);
     views.style.setProperty("--logo-gap", gap);
@@ -260,6 +265,7 @@
   }
   voicePicker.addEventListener("change", showExample);
   showExample();
+  find(".voice-results").classList.add("rfs-panel-stack");
   voicePicker.hidden = false;
   copyExample.hidden = false;
 
@@ -363,13 +369,15 @@
     const code = find("#name-" + format);
     find("#name-language").textContent = formats[format];
     snippetCopy.setAttribute("commandfor", code.id);
+    // Size the shared row from all three populated formats, including the
+    // quotes and escapes that the Markdown version does not use.
     for (const pre of chapter.querySelectorAll(".name-snippets pre")) {
       pre.hidden = snippetCopy.disabled || pre !== code.parentElement;
+      const raw = pre.querySelector("#name-md");
+      const encode = value => raw ? value : JSON.stringify(value).replace(/\x7f/g, "\\u007f");
+      pre.querySelector("[data-name-key]").textContent = encode(slug);
+      pre.querySelector("[data-name-description]").textContent = encode(text);
     }
-    // JSON string escapes also work for TOML basic strings. TOML requires DEL to be escaped.
-    const encode = value => format === "md" ? value : JSON.stringify(value).replace(/\x7f/g, "\\u007f");
-    code.querySelector("[data-name-key]").textContent = encode(slug);
-    code.querySelector("[data-name-description]").textContent = encode(text);
     for (const button of [pathCopy, snippetCopy]) {
       button.removeAttribute("data-copied");
       button.removeAttribute("data-failed");

@@ -50,6 +50,72 @@ def fits(page, selector):
     assert el.evaluate("e => e.scrollWidth <= e.clientWidth + 1"), f"Overflow in {selector}"
 
 
+def image_width(image):
+    # A lazy image may still be below the viewport after its selector changes.
+    image.scroll_into_view_if_needed()
+    expect(image).to_have_js_property("complete", True)
+    width = image.evaluate("img => img.naturalWidth")
+    assert width > 0, f"Image failed to load: {image.get_attribute('src')}"
+    return width
+
+
+def steady_controls(page):
+    """Compare real panel and control bounds without a click scrolling the page."""
+    shifts = page.evaluate("""async () => {
+      const errors = [];
+      const one = s => document.querySelector(s);
+      const ready = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await document.fonts.ready;
+      await ready();
+      for (const [root, selector, fixed] of [
+        ["#editor-colors", "[name=editor-palette]", "#editor-use"],
+        ["#editor-colors", "#editor-use", "#editor-use"],
+        ["#icon-grid-blueprint", "#grid-icon", "#grid-icon"],
+        ["#controls", "[name=control-type]", ".control-tabs"],
+        ["#durations", "#timing-duration", "#dur-scrub"],
+        ["#film-studies", "[name=study-kind]", "#study-player .film-play"],
+        ["#library", "[name=library-view]", "#library-scene"],
+        ["#art-downloads", "#art-file", "#file-stage"],
+        ["#covers", "#cover-format", "#cover-save"],
+        ["#setup", "[name=kit-task]", "#kit-tree"],
+        ["#syntax", "[name=syntax-type]", "#syntax-note"],
+        ["#terminal", "#output-case", "#cli-result"],
+        ["#standards", "#audit-mode", "#kit-checks"]
+      ]) {
+        const panel = one(root), el = one(selector), target = one(fixed);
+        if (!panel || !el || !target) throw Error("Missing control in " + root);
+        const read = node => {
+          const {x, y, width, height} = node.getBoundingClientRect();
+          const radius = getComputedStyle(node).borderRadius;
+          return [x, y, width, height, radius];
+        };
+        const bounds = () => [...read(panel), ...read(target)];
+        const select = el.tagName === "SELECT";
+        const items = select ? [...el.options] : [...document.querySelectorAll(selector)];
+        const original = items.find(i => select ? i.selected : i.checked);
+        const choices = selector === "#grid-icon" ?
+          items.filter(i => ["lock", "unlock", "arrow-up-right"].includes(i.value)) : items;
+        if (choices.length < 2 || !original) throw Error("Missing alternatives in " + root);
+        const previous = bounds();
+        for (const choice of [...choices, original]) {
+          if (select) {
+            el.value = choice.value;
+            el.dispatchEvent(new Event("input", {bubbles:true}));
+            el.dispatchEvent(new Event("change", {bubbles:true}));
+          } else choice.click();
+          await ready();
+          const current = bounds();
+          if (current.some((v,i) => typeof v === "number" ?
+            Math.abs(v - previous[i]) >= 1 : v !== previous[i])) {
+            errors.push([selector, choice.value, previous, current]);
+          }
+        }
+      }
+      return errors;
+    }""")
+    assert not shifts, f"Selection moved the layout: {shifts[:4]}"
+
+
 def manual(page, url):
     page.goto(url + "#composition")
     page.evaluate("document.fonts.ready")
@@ -70,7 +136,7 @@ def manual(page, url):
     choose(page, "frame-light", "steel")
     page.select_option("#frame-shape", "phone")
     expect(page.locator("#frame-print")).to_have_attribute("data-shape", "phone")
-    page.locator("#frame-print img").evaluate("img => img.decode()")
+    image_width(page.locator("#frame-print img"))
     fits(page, "#composition")
 
     page.locator("[data-theme-toggle]").click()
@@ -98,7 +164,7 @@ def manual(page, url):
     choose(page, "library-view", "desktop")
     choose(page, "wall-take", "splash")
     page.select_option("#wall-crop", "portrait")
-    page.locator("#wall-image").evaluate("img => img.decode()")
+    image_width(page.locator("#wall-image"))
     expect(page.locator("#library-actions a")).to_have_attribute("download", "Skyfall-Splash-Desktop-4K.png")
     fits(page, "#library")
 
@@ -106,11 +172,11 @@ def manual(page, url):
     page.select_option("#photo-light", "day")
     page.locator("#cover-guides").check()
     image = page.locator("#cover-stage img")
-    image.evaluate("img => img.decode()")
+    image_width(image)
     assert "sample-photo-day-dark.png" in image.get_attribute("src")
     assert "sample-photo-day-dark.svg" in page.locator("#cover-save").get_attribute("href")
     page.select_option("#cover-format", "social")
-    assert image.evaluate("img => img.decode().then(() => img.naturalWidth)") == 1280
+    assert image_width(image) == 1280
     fits(page, "#covers")
     expected = {
         "art": ["afterglow.webp", "stillwater.webp", "alpine-day.webp", "rfs-artwork.zip", "rfs-captions.zip"],
@@ -165,6 +231,11 @@ def main():
                 page.on("response", lambda response: errors.append(response.url) if response.status >= 400 else None)
                 page.on("request", lambda req: media.append(req.url) if ".mp4" in req.url else None)
                 manual(page, manual_url)
+                page.evaluate("document.querySelector('#page-scroll').scrollTo({top:0,behavior:'instant'})")
+                steady_controls(page)
+                if width == 320:
+                    page.add_style_tag(content="html { font-size: 200% !important; }")
+                    steady_controls(page)
                 starter(page, starter_url)
                 assert not media, f"Video requested without a play or seek action: {media}"
                 assert not errors, errors

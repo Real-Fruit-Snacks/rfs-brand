@@ -2,6 +2,7 @@
 
 from io import BytesIO
 from pathlib import Path
+import re
 import runpy
 import tempfile
 import unittest
@@ -24,6 +25,32 @@ def luminance(color):
 
 
 class PhotoTests(unittest.TestCase):
+    def test_flock_fits_the_frame(self):
+        art = runpy.run_path(str(Path(__file__).with_name("make-afterglow.py")))
+        flock = art["flock"]
+        # An interpolated translation stays inside the bounds of its keyframes.
+        glide = art["MOTION"].split("@keyframes glide {")[1].split("\n}")[0]
+        moves = re.findall(r"translate\((-?\d+)(?:px)?,(-?\d+)(?:px)?\)", glide)
+        self.assertGreaterEqual(len(moves), 4)
+        for style, count in ((None, 5), ("flow", 3)):
+            birds = ET.fromstring(flock(style))
+            self.assertEqual(len(birds), count)
+            self.assertEqual(len({bird.get("d") for bird in birds}), count)
+            for bird in birds:
+                with self.subTest(style=style, transform=bird.get("transform")):
+                    path = ET.tostring(bird, encoding="unicode")
+                    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800">{path}</svg>'
+                    alpha = Image.open(BytesIO(resvg_py.svg_to_bytes(svg_string=svg))).getchannel("A")
+                    self.assertIsNotNone(alpha.getbbox())
+                    left, top, right, bottom = alpha.getbbox()
+                    for dx, dy in moves:
+                        self.assertGreater(left + int(dx), 0)
+                        self.assertLess(right + int(dx), 1600)
+                        self.assertGreater(top + int(dy), 0)
+                        self.assertLess(bottom + int(dy), 800)
+        for style in ("orbit", "contour"):
+            self.assertFalse(flock(style))
+
     def test_photo_never_resolves_arbitrary_paths(self):
         for value in ("", "../sea", "https://example.org/day.webp", True, [], None):
             with self.subTest(light=value), self.assertRaisesRegex(SystemExit, "Photo light"):

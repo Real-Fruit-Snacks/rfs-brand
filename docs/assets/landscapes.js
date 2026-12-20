@@ -18,6 +18,8 @@
     square: "Center the valley below the title. Let the sky blend into the space behind the letters.",
     phone: "Move the title above the scene. A narrow crop can bring bright snow directly behind the letters."
   };
+  const description = window.RFS.reserveLabel(byId("frame-style"), ...Object.values(lights).map(item => item[2]));
+  const caption = window.RFS.reserveLabel(byId("frame-caption"), ...Object.values(captions));
   function frame() {
     const light = lab.querySelector("[name=frame-light]:checked").value;
     const shape = byId("frame-shape").value;
@@ -31,8 +33,8 @@
     if (image.getAttribute("src") !== path) image.src = path;
     image.alt = alt;
     byId("frame-source").href = path;
-    if (byId("frame-style").textContent !== note) byId("frame-style").textContent = note;
-    if (byId("frame-caption").textContent !== captions[shape]) byId("frame-caption").textContent = captions[shape];
+    if (description.textContent !== note) description.textContent = note;
+    if (caption.textContent !== captions[shape]) caption.textContent = captions[shape];
   }
   function unavailable(failed) {
     const retrying = document.activeElement === byId("frame-retry");

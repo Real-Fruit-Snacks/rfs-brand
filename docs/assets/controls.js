@@ -70,6 +70,17 @@
     ],
   };
 
+  const size = window.RFS.reserveLabel;
+  const variantLabel = size(find('label[for="control-style"]'), ...Object.values(groupLabels));
+  const classLabel = size(find("#control-class"), ".rfs-btn-fault-outline", ".rfs-btn-copy-morph", ".rfs-switch-breaker");
+  const adviceLabel = size(advice, ...Object.values(variants).flat().map(choice => choice[2]));
+  const extra = {
+    arm: "Handle the rfs:armed-confirm event to start your action.",
+    fault: "Handle the dialog’s return value in your app.",
+    filters: "Use each chip’s aria-pressed value to filter your own list.",
+  };
+  const dependencyLabel = size(dependency, ...Object.values(extra));
+  const resultLabel = size(result, "[!] Confirm within 3 seconds", "[x] Clipboard unavailable", "[ok] Download requested");
   let type, panel, variantKey;
   let iconSize = 24;
   const saved = new Map();
@@ -81,7 +92,7 @@
 
   function report(state, text) {
     result.dataset.state = state;
-    result.textContent = "[" + state + "] " + text;
+    resultLabel.textContent = "[" + state + "] " + text;
   }
 
   function sprite(name) {
@@ -137,13 +148,13 @@
   function applyVariant() {
     variantKey = variant.value;
     const choice = variants[type].find(row => row[0] === variantKey);
-    advice.textContent = choice[2];
-    dependency.textContent = "";
+    adviceLabel.textContent = choice[2];
+    dependencyLabel.textContent = "";
     switch (type) {
       case "buttons":
         buildAction();
-        if (variantKey === "arm") dependency.textContent = "Handle the rfs:armed-confirm event to start your action.";
-        else if (variantKey.startsWith("fault")) dependency.textContent = "Handle the dialog’s return value in your app.";
+        if (variantKey === "arm") dependencyLabel.textContent = extra.arm;
+        else if (variantKey.startsWith("fault")) dependencyLabel.textContent = extra.fault;
         break;
       case "switches":
       case "checks":
@@ -164,7 +175,7 @@
         break;
       }
       case "filters":
-        dependency.textContent = "Use each chip’s aria-pressed value to filter your own list.";
+        dependencyLabel.textContent = extra.filters;
         break;
     }
     panel.querySelectorAll("input, select, button").forEach(control => { control.disabled = disabled.checked; });
@@ -181,7 +192,7 @@
     } else if (type === "switches") {
       const light = find("#demo-auto-sync").checked;
       const mode = light ? "light" : "dark";
-      panel.querySelector("img").src = "assets/rfs-horizon-" + mode + ".svg?v=afterglow";
+      panel.querySelector("img").src = "assets/rfs-horizon-" + mode + ".svg?v=3.3.1";
       find("#control-art-name").textContent = light ? "Light artwork" : "Dark artwork";
       report("i", light ? "On" : "Off");
     } else if (type === "radios") {
@@ -288,11 +299,12 @@
         nodes = [panel.querySelector(".control-files")];
         token = "rfs-chip";
     }
-    find("#control-class").textContent = "." + token;
+    classLabel.textContent = "." + token;
     buttonCode.hidden = type !== "buttons";
     formCode.hidden = !buttonCode.hidden;
     const output = buttonCode.hidden ? formCode : buttonCode;
     showMarkup(output, nodes.map(portable).join("\n"));
+    output.parentElement.scrollTop = 0;
   }
 
   function changeType() {
@@ -300,9 +312,9 @@
     type = tabs.querySelector(":checked").value;
     panel = stage.querySelector('[data-control="' + type + '"]');
     Array.from(stage.children).forEach(item => { item.hidden = item !== panel; });
-    find('label[for="control-style"]').textContent = groupLabels[type];
+    variantLabel.textContent = groupLabels[type];
     variant.replaceChildren(...variants[type].map(([value, name]) => new Option(name, value)));
-    variant.hidden = variants[type].length === 1;
+    variant.disabled = variants[type].length === 1;
     variant.value = saved.get(type)?.variant || variants[type][0][0];
     disabled.checked = saved.get(type)?.disabled || false;
     applyVariant();
@@ -371,6 +383,8 @@
   const sample = codeSample("snip-loaders", "progress indicator");
   const input = get("scrub");
   const run = get("sim-btn");
+  const loaderStatus = window.RFS.reserveLabel(get("status"),
+    "[i] Reduced motion · set progress with the slider", "[i] Working · total unknown", "[ok] Export complete");
   const known = get("mode-det");
   const unknown = get("mode-ind");
   const choice = get("choice");
@@ -407,7 +421,10 @@
     sample(examples[choice.selectedIndex]);
     const state = busy ? "Working · total unknown" : done ? "Export complete" : reduced.matches ? "Reduced motion · set progress with the slider" :
       timer ? "Exporting" : paused ? "Paused" : "Export preview";
-    if (get("status").textContent.slice(4) !== state) status(get("status"), done ? "ok" : "i", state);
+    if (get("status").textContent.slice(4) !== state) {
+      status(loaderStatus, done ? "ok" : "i", state);
+      get("status").dataset.state = loaderStatus.dataset.state;
+    }
     run.disabled = busy || reduced.matches;
     run.textContent = timer ? "Pause" : paused ? "Resume" : done ? "Run again" : "Run demo";
   }
@@ -459,7 +476,8 @@
   const back = shell.querySelector("#shell-back"), home = shell.querySelector("#shell-home");
   const browse = shell.querySelector("#shell-browse"), about = shell.querySelector("#shell-about");
   const info = document.querySelector("#shell-info");
-  const position = document.querySelector("#shell-position");
+  const position = window.RFS.reserveLabel(document.querySelector("#shell-position"),
+    "[i] Welcome · 12 files", "[i] Files 10–12 of 12");
   const update = () => {
     if (files.hidden) return;
     const box = files.getBoundingClientRect();
@@ -579,11 +597,13 @@
     const selected = type === "confirm" ? 0 : type === "notice" ? 1 : 2;
     samples.forEach(({ box }, i) => box.hidden = i !== selected);
     samples[selected].render(source[type]);
+    samples[selected].box.querySelector("pre").scrollTop = 0;
   }
   feedback.addEventListener("change", select);
   select();
 
   const button = root.querySelector("#retry-state-btn");
+  const retryLabel = window.RFS.reserveLabel(button, "Show error again");
   const box = root.querySelector("#retry-box");
   const image = box.querySelector("img");
   const message = box.querySelector("[role=status]");
@@ -593,13 +613,13 @@
     box.classList.toggle("is-error", !success);
     box.querySelector("p").hidden = success;
     status(message, success ? "ok" : "x", success ? "Preview loaded" : "Preview unavailable");
-    button.textContent = success ? "Show error again" : "Retry preview";
+    retryLabel.textContent = success ? "Show error again" : "Retry preview";
   }
   button.addEventListener("click", async () => {
     if (!image.hidden) return report(false);
     button.disabled = true;
     status(message, "i", "Loading preview");
-    image.src = "assets/rfs-horizon-dark.svg?v=afterglow";
+    image.src = "assets/rfs-horizon-dark.svg?v=3.3.1";
     try {
       await image.decode();
       report(true);

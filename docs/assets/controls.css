@@ -108,8 +108,8 @@
 #ctrl-fader-demo { display: block; }
 #ctrl-fader-out { color: var(--rfs-beacon-ink); font-size: .88rem; }
 .control-range { padding-bottom: .55rem; }
-.control-files { display: flex; gap: .5rem; }
-.control-files button { flex: 1; justify-content: center; }
+.control-files { display: flex; flex-wrap: wrap; gap: .5rem; }
+.control-files button { flex: 1 1 5rem; justify-content: center; }
 .control-matches { list-style: none; margin: .9rem 0 0; padding: 0; font: 450 .8rem/1.4 var(--rfs-font-mono); }
 .control-matches li { border-top: 1px solid var(--rfs-line); padding: .6rem 0; overflow-wrap: anywhere; }
 .control-matches + p { color: var(--rfs-mute); margin-bottom: 0; }
@@ -161,4 +161,71 @@
 }
 @container controls (width < 22rem) {
   #control-choices .rfs-radio-group { flex-direction: column; align-items: start; gap: 0; }
+}
+
+/* A selection changes the sample inside the stage. The inspector and
+   actions keep the same position, even when the HTML is much longer. */
+.control-caption { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+#control-result { text-align: end; min-block-size: 2lh; overflow-wrap: anywhere; }
+.control-asset { display: grid; grid-template-columns: minmax(0, 1fr) min(12rem, 57%); }
+#control-action > * { inline-size: 100%; max-inline-size: 100%; box-sizing: border-box; }
+[data-control="buttons"] img[hidden] { display: block !important; visibility: hidden; }
+.control-asset > :last-child { justify-self: stretch; }
+.control-matches li[hidden] { display: list-item !important; visibility: hidden; order: 1; }
+.control-matches { display: flex; flex-direction: column; }
+.control-matches, .control-matches + p { min-inline-size: 0; }
+.control-matches + p { overflow-wrap: anywhere; }
+#control-result .rfs-label-slot { text-align: inherit; }
+:is(#control-advice, #control-dependency) .rfs-label-slot { text-align: start; align-items: start; }
+#control-choices { min-block-size: 44px; display: grid; align-items: center; }
+[data-control="filters"] { display: grid; --rfs-panel-display: grid; grid-template-columns: minmax(0,1fr); }
+[data-control="filters"] :is(.control-matches,p) { grid-area: 2 / 1; }
+#control-dependency { display: block; }
+#control-class { display: block; min-inline-size: min(22ch, 100%); overflow-wrap: anywhere; }
+.control-code .rfs-reading-area { --rfs-reading-height: clamp(13rem, 37svh, 22rem); }
+@container controls (width < 45rem) {
+}
+@container controls (width < 32rem) {
+  .control-asset { grid-template-columns: minmax(0, 1fr); }
+  .control-caption { grid-template-columns: minmax(0, 1fr); }
+  #control-result { text-align: start; }
+  .control-code .rfs-code-head { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  #control-class { grid-area: 2 / 1 / auto / -1; min-block-size: 2lh; }
+  .control-code .type-copy { grid-area: 1 / 2; }
+}
+@container controls (width < 21rem) {
+  .control-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .control-tabs label:nth-child(n) { grid-column: auto; overflow-wrap: anywhere; padding-inline: .25rem; }
+  .control-tabs label:last-child { grid-column: 1 / -1; }
+  .control-stage [data-control] { padding-inline: min(4cqi, 1rem); }
+  .control-stage :is([data-control="buttons"],[data-control="fader"],[data-control="switches"],[data-control="radios"]) { padding-inline: 0; }
+}
+@container controls (width < 16rem) {
+  .control-tabs { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container controls (width < 25rem) {
+  #control-choices { min-block-size: 132px; width: 100%; }
+  #control-choices .rfs-radio-group { flex-direction: column; align-items: start; gap: 0; }
+  #control-choices .rfs-radio-label { min-block-size: 44px; }
+}
+
+#controls :is(.control-variant label, #control-class, #control-dependency) .rfs-label-slot {
+  display: grid;
+  text-align: start;
+}
+@container controls (width < 16rem) {
+  #control-style { min-block-size: calc(3lh + 1rem + 2px); }
+  #control-action .rfs-btn-copy-morph { display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; padding-inline: .25rem; }
+  .control-asset { padding: .7rem .35rem; }
+}
+
+@container controls (width < 19rem) {
+  .control-asset .rfs-switch-label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-inline-size: 100%;
+    gap: .4rem;
+    overflow-wrap: anywhere;
+  }
 }

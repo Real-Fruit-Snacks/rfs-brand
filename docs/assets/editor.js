@@ -31,23 +31,55 @@
     steel: ["html", "landscape.html", "tag", ["text", "<"], ["target", "section"], ["keyword", " id"], ["text", "="], ["string", '"lake"'], ["text", ">"]],
     day: ["js", "landscape.js", "number", ["keyword", "const "], ["text", "width = "], ["target", "1920"], ["text", ";"]]
   };
+  // A wrapped HTML example can occupy more lines than JavaScript on a phone.
+  function sample(key, row) {
+    return snippets[key].slice(3).map(([kind, text]) => {
+      if (row === "removed" && kind === "target") {
+        text = { dawn: "ridge", steel: "article", day: "1280" }[key];
+      } else if (row === "alternate") {
+        text = { "y = ": "x = ", "width = ": "height = ", '"lake"': '"sky"' }[text] ?? text;
+      }
+      return [kind, text];
+    });
+  }
+  const lines = Object.keys(snippets).flatMap(key => ["normal", "removed", "alternate"].map(row =>
+    sample(key, row).map(([, text]) => text).join("")));
+  const reserve = window.RFS.reserveLabel;
+  const legend = Object.values(cases);
+  const palettes = Object.values(window.RFSEditors);
+  function describe(palette, [[type], , detail]) {
+    const role = palette.checks[type].style.toLowerCase().replace("html & xml", "HTML and XML");
+    return "Lowest contrast on " + role + ". " + detail;
+  }
+  const note = reserve(get("editor-note"), ...palettes.flatMap(palette =>
+    legend.map(example => describe(palette, example))));
+  const filenames = reserve(get("editor-file"), ...Object.values(snippets).map(item => item[1]));
+  const language = reserve(get("editor-lang"), "[js]", "[html]");
+  const theme = reserve(get("editor-theme"), ...palettes.map(palette => palette.name));
+  const readouts = [0, 1].map(index => {
+    const item = document.createElement("div");
+    const label = document.createElement("span");
+    const value = document.createElement("b");
+    item.append(label, value);
+    get("editor-metrics").append(item);
+    return { label: reserve(label, ...legend.map(example => example[index][1])), value };
+  });
+
   function render() {
     const key = lab.querySelector("[name=editor-palette]:checked").value;
     const palette = window.RFSEditors[key];
     const mode = get("editor-use").value;
-    const [first, second, detail] = cases[mode];
-    const [lang, file, role, ...parts] = snippets[key];
+    const [first, second] = cases[mode];
+    const [lang, file, role] = snippets[key];
     const rows = get("editor-rows");
-    const metrics = get("editor-metrics");
     const demo = lab.querySelector(".editor-demo");
     demo.style.setProperty("--canvas", palette.bg);
     demo.style.setProperty("--ink", palette.text);
     demo.style.setProperty("--active", palette.settings["tab.activeBorderTop"]);
-    get("editor-lang").textContent = "[" + lang + "]";
-    get("editor-file").textContent = file;
-    get("editor-theme").textContent = palette.name;
+    language.textContent = "[" + lang + "]";
+    filenames.textContent = file;
+    theme.textContent = palette.name;
     rows.replaceChildren();
-    metrics.replaceChildren();
     for (const [name, label] of [first, second]) {
       const { ratio, fill, edge } = palette.checks[name];
       const line = document.createElement("code");
@@ -64,35 +96,27 @@
       }
       line.append(sign);
       const source = document.createElement("span");
-      for (const [kind, text] of parts) {
+      const content = reserve(source, ...lines);
+      const row = (name === "matchLine" || name === "inactive") ? "alternate" : change;
+      for (const [kind, text] of sample(key, row)) {
         const span = document.createElement("span");
         const focus = kind === "target";
         span.style.color = palette[focus ? role : kind];
         span.textContent = text;
-        if (name === "matchLine" || name === "inactive") {
-          if (text === "y = ") span.textContent = "x = ";
-          if (text === "width = ") span.textContent = "height = ";
-          if (text === '"lake"') span.textContent = '"sky"';
-        }
         if (focus) {
-          if (change === "removed") {
-            span.textContent = {dawn:"ridge", steel:"article", day:"1280"}[key];
-          }
           span.dataset.highlight = name;
           span.style.backgroundColor = fill;
           span.style.setProperty("--edge", edge);
         }
-        source.append(span);
+        content.append(span);
       }
       line.append(source);
       rows.append(line);
-      const item = document.createElement("div");
-      const value = document.createElement("b");
-      value.textContent = ratio.toFixed(2) + "∶1";
-      item.append(label, value);
-      metrics.append(item);
+      const readout = readouts[name === first[0] ? 0 : 1];
+      readout.label.textContent = label;
+      readout.value.textContent = ratio.toFixed(2) + "∶1";
     }
-    get("editor-note").textContent = "Lowest contrast on " + palette.checks[first[0]].style.toLowerCase().replace("html & xml", "HTML and XML") + ". " + detail;
+    note.textContent = describe(palette, cases[mode]);
     settings(JSON.stringify({"workbench.colorCustomizations": {["[" + palette.name + "]"]:palette.settings}}, null, 2));
   }
   lab.addEventListener("change", render);

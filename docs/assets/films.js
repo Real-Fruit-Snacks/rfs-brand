@@ -13,6 +13,7 @@
     const play = find("play"), slow = find("slow"), clock = find("clock");
     const message = find("status"), warning = find("warning");
     warning.id = host.id + "-warning";
+    const warningText = window.RFS.reserveLabel(warning, "[!] Bright flash", "[!] Lightning");
     let movie, video, request, transfer, objectURL, waiting = false, pending = null;
     const duration = () => movie.seconds * fps;
     const time = frame => (frame / fps).toFixed(2);
@@ -179,7 +180,8 @@
       poster.src = path(item.id) + "-start.webp";
       poster.alt = item.description;
       warning.hidden = !item.warning;
-      warning.textContent = item.warning ? "[!] " + item.warning : "";
+      warning.previousElementSibling.hidden = !!item.warning;
+      warningText.textContent = item.warning ? "[!] " + item.warning : "";
       for (const el of [play, slider]) {
         if (item.warning) el.setAttribute("aria-describedby", warning.id);
         else el.removeAttribute("aria-describedby");
@@ -193,9 +195,24 @@
       display(0);
       report("Still preview");
     }
+    // A short viewport can reach Play with only the controls in view.
+    // Preserve the scroll position unless the picture is nearly off screen.
+    function revealFrame(control) {
+      const scroller = get("page-scroll");
+      const frame = image.getBoundingClientRect();
+      const viewport = scroller.getBoundingClientRect();
+      const controls = control.getBoundingClientRect();
+      const room = viewport.height - (controls.bottom - frame.bottom) - 12;
+      const visible = Math.min(frame.bottom, viewport.bottom) - Math.max(frame.top, viewport.top);
+      if (room > 0 && visible < Math.min(room, frame.height) * .6) {
+        const top = Math.max(frame.top - viewport.top, controls.bottom - viewport.bottom + 6);
+        scroller.scrollBy({ top, behavior: "instant" });
+      }
+    }
     play.addEventListener("click", () => {
       if (waiting || (video && !video.paused)) return pause();
       for (const other of playerHosts) other.pause();
+      revealFrame(play);
       if (slider.valueAsNumber === duration() - 1) seek(0);
       const clip = load();
       report("Loading");
@@ -204,12 +221,17 @@
       start(clip);
     });
     slider.addEventListener("input", () => seek(slider.valueAsNumber));
+    slider.addEventListener("keydown", event => {
+      if (/^(Arrow(Left|Right|Up|Down)|Page(Up|Down)|Home|End)$/.test(event.key)) {
+        revealFrame(slider);
+      }
+    });
     slow.addEventListener("change", () => { if (video) video.playbackRate = slow.checked ? .5 : 1; });
     reduced.addEventListener("change", pause);
     document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
     new IntersectionObserver(entries => {
       if (!entries[0].isIntersecting) pause();
-    }).observe(host);
+    }).observe(image);
     const controls = { select, pause, seek, unload: reset };
     playerHosts.add(controls);
     return controls;
@@ -223,14 +245,14 @@
       ui: "Keep a drawer on one axis when it reverses. Let the easing change its speed."
     },
     stormfront: {
-      title: "Stormfront", seconds: 16, principle: "Depth", warning: "Contains lightning.",
+      title: "Stormfront", seconds: 16, principle: "Depth", warning: "Lightning",
       description: "Wind drives clouds in front of the ridges. Lightning lights the lake and the sky together.",
       points: [[1.72, "Ridge"], [7.24, "Lightning"], [10.08, "Cloud cover"]],
       guide: "Watch the snow on the right disappear into cloud. The rock stays fixed while mist crosses in front.",
       ui: "Keep a workspace still as a panel slides over it. Let the shadow follow the moving edge."
     },
     skyfall: {
-      title: "Skyfall", seconds: 26, principle: "Cause and effect", warning: "Contains a bright flash.",
+      title: "Skyfall", seconds: 26, principle: "Cause and effect", warning: "Bright flash",
       description: "Birds take flight as a meteor approaches the lake. An impact plume rises before a wave reaches shore.",
       points: [[4.8, "Approach"], [7.44, "Splash"], [20.4, "Wave"]],
       guide: "The flash reaches the lake first. Spray climbs above the impact before the wave reaches the foreground.",
@@ -239,12 +261,18 @@
   };
   const preview = player(get("study-player"));
   const stops = get("study-stops");
+  const alternatives = Object.values(studies);
+  const title = window.RFS.reserveLabel(get("study-title"),
+    ...alternatives.map(item => item.principle + " · " + item.title));
+  const guide = window.RFS.reserveLabel(get("study-guide"), ...alternatives.map(item => item.guide));
+  const lesson = window.RFS.reserveLabel(get("study-ui"), ...alternatives.map(item => item.ui));
+
   function show(id) {
     const item = studies[id];
     preview.select({id, ...item});
-    get("study-title").textContent = item.principle + " · " + item.title;
-    get("study-guide").textContent = item.guide;
-    get("study-ui").textContent = item.ui;
+    title.textContent = item.principle + " · " + item.title;
+    guide.textContent = item.guide;
+    lesson.textContent = item.ui;
     stops.replaceChildren(...item.points.map(([seconds, label]) => {
       const button = document.createElement("button");
       button.type = "button";

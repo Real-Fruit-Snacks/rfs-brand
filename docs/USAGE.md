@@ -15,7 +15,7 @@ Complete download links, repository layout, asset regeneration commands, and new
 
 ## Release Downloads
 
-The v3.3.0 release includes the source and previews, standalone kit files, full-size media and a SHA-256 checksum list. Download only the files you use.
+The v3.3.1 release includes the source and previews, standalone kit files, full-size media and a SHA-256 checksum list. Download only the files you use.
 
 | File | Link |
 |---|---|
@@ -42,7 +42,35 @@ curl.exe -LO https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest/down
 npx skills add Real-Fruit-Snacks/rfs-brand
 ```
 
+## Keeping controls in place
+
+Load `rfs.css`, then `rfs-components.css`. Load `rfs-motion.js` before calling the helper below.
+
+Keep repeated actions in place. At a fixed viewport, text size and theme, switching tabs, stepping through items or changing status must keep each shared control and its frame in the same position, size and shape. Reserve room for the longest wrapped copy. Keep every line readable. Let the layout reflow when the available space or type size changes.
+
+For short panels, place the alternatives in one grid cell. The hidden panel still sizes the row. Its controls stay out of the tab order. When a panel uses flex or grid, set `--rfs-panel-display` on it to match. Update the active tab and the associated `hidden` attributes together.
+
+```html
+<div class="rfs-panel-stack">
+  <section id="saved">Saved to Downloads.</section>
+  <section id="retry" hidden>Choose a writable folder and try again.</section>
+</div>
+```
+
+Use a separate text span for a button with an icon. Pass the span to `reserveLabel` once and write to the returned element. Keep the icon slot in every state.
+
+```js
+const label = RFS.reserveLabel(button.querySelector("span"), "Copying", "Copied", "Copy failed")
+label.textContent = "Copying"
+```
+
+For an unusually long listing, use `.rfs-reading-area` with `tabindex="0"`, `role="region"` and a descriptive `aria-label`. Set `--rfs-reading-height` to suit the content and available height. Keep primary actions outside that region. Use a common frame with `object-fit: contain` for images with different proportions.
+
+Test short, long, empty, loading, success and error states using keyboard and pointer. Measure corners and bounding boxes relative to the viewport through each transition, including any scroll offset. Repeat in both themes at phone and desktop widths, up to 200% text, with and without motion. Check every line for clipping and every focus target for visibility. An explicit request to open a disclosure can expand the page.
+
 ## Preview and download artwork
+
+Check the flock at presentation size and at full resolution. Keep necks, bodies and both wings readable, vary the wingbeats and leave clear space around every silhouette. Check the whole flight for clipped tips, collisions, sudden jumps and a visible loop seam. Omit the flock when a crop cannot show it clearly.
 
 From a checkout with Python 3.11 or newer, run `python -m http.server 8263 --bind 127.0.0.1 --directory docs --protocol HTTP/1.1` and open [the manual](http://127.0.0.1:8263/). The local server lets the browser load the SVG sprite. Press `/` to search, use the arrow keys to select a section, and press Enter to jump to it. Escape closes search.
 
@@ -212,20 +240,20 @@ python tools/landscapes.py --inspect
 python tools/check-browser.py
 ```
 
-The release starts from a clean, reviewed commit. For v3.3.0, put the 24 original MP4 files and 26 PNGs listed in `docs/assets/landscape-data.js` in a separate folder called `media` beside the checkout. Keep the original files out of Git. Install NumPy for full-resolution contrast checks. The full check also uses `ffmpeg` to compare the audio in the two editions.
+The release starts from a clean, reviewed commit. For v3.3.1, put the 24 original MP4 files and 26 PNGs listed in `docs/assets/landscape-data.js` in a separate folder called `media` beside the checkout. Keep the original files out of Git. Install NumPy for full-resolution contrast checks. The full check also uses `ffmpeg` to compare the audio in the two editions.
 
 ```sh
 python -m pip install numpy
 python tools/landscapes.py --media ../media --inspect
-git archive --format=zip --prefix=rfs-brand-v3.3.0/ -o ../rfs-brand-v3.3.0.zip HEAD
-python tools/check-release.py --prepare --media ../media ../rfs-brand-v3.3.0.zip ../downloads-v3.3.0
+git archive --format=zip --prefix=rfs-brand-v3.3.1/ -o ../rfs-brand-v3.3.1.zip HEAD
+python tools/check-release.py --prepare --media ../media ../rfs-brand-v3.3.1.zip ../downloads-v3.3.1
 ```
 
 The last command creates a fresh folder with the full source ZIP, 14 individual kit files, 50 originals and `SHA256SUMS`. It refuses to overwrite an existing folder. With `--kit-only` in place of `--media ../media`, the command checks just the source package and its individual kit files. This smaller folder is for testing and lacks the release media.
 
 Before publishing, require passing checks on the candidate and its matching tag. Upload the 66 files to a draft release, check the uploaded digests, then publish as Real-Fruit-Snacks. The release workflow verifies the public downloads separately. A tag alone does not publish a release.
 
-To check a published release, build the same archive from the tag instead of `HEAD`. Download all 66 assets into an empty folder and run `python tools/check-release.py ../rfs-brand-v3.3.0.zip ../downloads-v3.3.0`. The verifier compares the source archive entry by entry, checks the standalone files against the tagged versions and verifies every media size and SHA-256 digest. The release checksum file covers all 65 other downloads.
+To check a published release, build the same archive from the tag instead of `HEAD`. Download all 66 assets into an empty folder and run `python tools/check-release.py ../rfs-brand-v3.3.1.zip ../downloads-v3.3.1`. The verifier compares the source archive entry by entry, checks the standalone files against the tagged versions and verifies every media size and SHA-256 digest. The release checksum file covers all 65 other downloads.
 
 ## Repository overhaul
 

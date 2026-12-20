@@ -2,7 +2,7 @@
 /* ---- Page-level tokens (Dark LX 263 is the default) ---- */
 :root {
   --wrap: 76rem;
-  --gutter: clamp(1.25rem, 5.5vw, 5rem);
+  --gutter: clamp(min(1.25rem, 6.25vw), 5.5vw, 5rem);
   --header-h: 4.5rem;
   --landscape: url("afterglow-dark-static.png");
   --mark-beacon-bg: color-mix(in oklab, var(--rfs-beacon) 24%, transparent);
@@ -243,6 +243,15 @@ p code, li code, td code, dd code, figcaption code {
   .brand-link { gap: .5rem; font-size: 1rem; }
   .brand-link img { width: 32px; height: 32px; }
   .section-nav { grid-template-columns: repeat(2, 1fr); }
+}
+
+@container manual-header (width < 21rem) {
+  .brand-link span { display: none; }
+  .header-tool, .header-tools .rfs-btn { padding-inline: 0; min-inline-size: 44px; }
+}
+
+@container manual-header (width < 13rem) {
+  .section-nav { grid-template-columns: minmax(0,1fr); }
 }
 
 #manual-search { width: min(36rem, 92vw); overflow: clip; }
