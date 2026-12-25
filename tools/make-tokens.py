@@ -325,6 +325,12 @@ def write_manual_zip(name, files, *, icon_files=(), extras=()):
     print(f"[ok] Bundled {len(sources)} files in docs/assets/{name}")
 
 
+def license_files(root=ROOT):
+    """LICENSE, and ARTWORK.md if the terms for the artwork are in a file of their own."""
+    return [(name, Path(root, name)) for name in ("LICENSE", "ARTWORK.md")
+            if name == "LICENSE" or Path(root, name).is_file()]
+
+
 def write_manual_downloads():
     write_manual_zip("rfs-tokens.zip", ["rfs.css", "rfs.tokens.json"])
     fonts = [
@@ -342,7 +348,7 @@ def write_manual_downloads():
     # Ship the same starter, templates and local brand files as the manual.
     starter = [
         ("index.html", os.path.join(ROOT, "skills", "rfs-brand", "assets", "starter-page.html")),
-        ("LICENSE", os.path.join(ROOT, "LICENSE")),
+        *license_files(),
         ("BRAND-RULES.md", os.path.join(DOCS_ASSETS, "BRAND-RULES.md")),
     ]
     # Mirror the favicon generator's filenames so a new export can replace
