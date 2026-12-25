@@ -226,6 +226,10 @@ python tools/verify-brand.py
 python tools/verify-brand.py --repo ../<target-repo> --json
 ```
 
+After changing a stylesheet, token, template or skill file, `python tools/make-downloads.py` rebuilds every ZIP the manual links to without drawing the artwork again. A ZIP that already holds the same files keeps its bytes. The [Pages workflow](../.github/workflows/pages.yml) runs the same command before it publishes the site.
+
+The 12 silent film previews are listed with their hashes in [film-previews.json](../tools/film-previews.json). `python tools/get-previews.py` checks them and downloads any that are missing. For a new render, run `python tools/get-previews.py --refresh film-previews-N` with the next number and upload the MP4s to a release with that tag. Keep that release off **Latest**, since the download links use the latest release.
+
 ## Matching a release to the manual
 
 The manual lists its own version and kit date. The latest GitHub release can be older. Compare files from the same revision. A release keeps its original downloads when the manual changes.
@@ -235,6 +239,8 @@ For the full check, run these commands in a clean Python 3.13 environment from t
 ```sh
 python -m pip install -r tools/requirements.txt
 python -m playwright install chromium --only-shell
+python tools/get-previews.py
+python tools/make-downloads.py --missing
 python -m unittest discover -s tools -p "test_*.py"
 python tools/landscapes.py --inspect
 python tools/check-browser.py
@@ -245,15 +251,15 @@ The release starts from a clean, reviewed commit. For v3.3.2, put the 24 origina
 ```sh
 python -m pip install numpy
 python tools/landscapes.py --media ../media --inspect
-git archive --format=zip --prefix=rfs-brand-v3.3.2/ -o ../rfs-brand-v3.3.2.zip HEAD
+python tools/make-downloads.py --missing --kit ../rfs-brand-v3.3.2.zip
 python tools/check-release.py --prepare --media ../media ../rfs-brand-v3.3.2.zip ../downloads-v3.3.2
 ```
 
-The last command creates a fresh folder with the full source ZIP, 14 individual kit files, 50 originals and `SHA256SUMS`. It refuses to overwrite an existing folder. With `--kit-only` in place of `--media ../media`, the command checks just the source package and its individual kit files. This smaller folder is for testing and lacks the release media.
+The `--kit` command archives `HEAD` with any ZIP or film preview that Git does not track. It stops if a tracked file has uncommitted changes. The last command creates a fresh folder with the full source ZIP, 14 individual kit files, 50 originals and `SHA256SUMS`. It refuses to overwrite an existing folder. With `--kit-only` in place of `--media ../media`, the command checks just the source package and its individual kit files. This smaller folder is for testing and lacks the release media.
 
 Before publishing, require passing checks on the candidate and its matching tag. Upload the 66 files to a draft release, check the uploaded digests, then publish as Real-Fruit-Snacks. The release workflow verifies the public downloads separately. A tag alone does not publish a release.
 
-To check a published release, build the same archive from the tag instead of `HEAD`. Download all 66 assets into an empty folder and run `python tools/check-release.py ../rfs-brand-v3.3.2.zip ../downloads-v3.3.2`. The verifier compares the source archive entry by entry, checks the standalone files against the tagged versions and verifies every media size and SHA-256 digest. The release checksum file covers all 65 other downloads.
+To check a published release, check out the tag and build the same archive. Download all 66 assets into an empty folder and run `python tools/check-release.py ../rfs-brand-v3.3.2.zip ../downloads-v3.3.2`. The verifier compares the source archive entry by entry, compares the files inside each nested ZIP, checks the standalone files against the tagged versions and verifies every media size and SHA-256 digest. The release checksum file covers all 65 other downloads.
 
 ## Repository overhaul
 

@@ -31,6 +31,7 @@ python -m http.server 8263 --bind 127.0.0.1 --directory docs --protocol HTTP/1.1
 ```
 
 Open [the local manual](http://127.0.0.1:8263/). Press `/` to search all eight chapters.
+In a clone, [build the ZIP downloads](docs/USAGE.md#regenerating-assets) if a link in the manual is missing its file.
 
 ## Reference
 
