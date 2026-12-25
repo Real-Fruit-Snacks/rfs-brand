@@ -104,7 +104,7 @@ Use Sunrise for the organization and its hubs. The Sunrise tile takes the sun an
 - **One color** — Use `rfs-mark-mono-white.svg` on dark backgrounds and `rfs-mark-mono-ink.svg` on light ones. Both have transparent backgrounds.
 - **Lockups** — The horizontal drawing measures 400 × 64 units and the stacked drawing measures 300 × 180. Both pair the tile with the outlined Real-Fruit-Snacks name in Big Shoulders Stencil. Leave a quarter of the total height clear on each side. Below 160 px wide, use the tile.
 
-Edit the drawings in `tools/make-identity.py` and run `python tools/make-marks.py`. The [logo preview](docs/index.html#mark), [download set](docs/assets/identity/rfs-sunrise.zip) and existing asset URLs use the same source.
+Edit the drawings in `tools/make-identity.py` and run `python tools/make-marks.py`. The [logo preview](docs/index.html#mark), [download set](https://real-fruit-snacks.github.io/rfs-brand/assets/identity/rfs-sunrise.zip) and existing asset URLs use the same source.
 
 ### Product Icons, Favicons & App Marks (`[dwg] rfs-06` — Own Your App Icon)
 
