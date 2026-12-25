@@ -61,7 +61,7 @@ def checklist(scope):
 
 
 def git(repo, *args, optional=False):
-    proc = subprocess.run(["git", "-C", str(repo), *args], capture_output=True)
+    proc = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=False)
     if proc.returncode and not optional:
         raise ValueError(f"Cannot run git {args[0]} in {repo}. Use the root of a Git checkout.")
     return proc.stdout.decode("utf-8", "surrogateescape").rstrip("\n") if proc.returncode == 0 else ""
@@ -177,7 +177,7 @@ def validate_identity(repo):
             issues.append(f"Check {field} against the maintainer's RFS Git identity.")
     try:
         response = subprocess.run(["gh", "api", "--hostname", "github.com", "user", "--jq", ".login"],
-                                  capture_output=True, text=True, timeout=20)
+                                  capture_output=True, text=True, timeout=20, check=False)
         if response.returncode or response.stdout.strip() != owner:
             issues.append("The active GitHub CLI account must be Real-Fruit-Snacks.")
     except (OSError, subprocess.TimeoutExpired):
@@ -194,7 +194,7 @@ def check_published_tree(repo, head):
     try:
         response = subprocess.run(
             ["gh", "api", "--hostname", "github.com", f"repos/Real-Fruit-Snacks/{slug}/commits/HEAD",
-             "--jq", ".commit.tree.sha"], capture_output=True, text=True, timeout=30,
+             "--jq", ".commit.tree.sha"], capture_output=True, text=True, timeout=30, check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
         return "H09 could not read the published default branch."
@@ -210,7 +210,7 @@ def audit(repo, online):
     args = [sys.executable, str(HERE / "verify-brand.py"), "--repo", str(repo), "--json"]
     if online and not issues:
         args.append("--github")
-    run = subprocess.run(args, encoding="utf-8", capture_output=True)
+    run = subprocess.run(args, encoding="utf-8", capture_output=True, check=False)
     if run.returncode not in (0, 1) or not run.stdout.strip():
         raise ValueError("The bundled verifier could not run. Run verify-brand.py directly for diagnostics.")
     result = json.loads(run.stdout)

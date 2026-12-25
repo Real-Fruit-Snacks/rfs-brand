@@ -59,7 +59,7 @@ def check_contrast():
     def luminance(value):
         channels = [int(value[i:i+2], 16) / 255 for i in (1, 3, 5)]
         linear = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in channels]
-        return sum(c * w for c, w in zip(linear, (.2126, .7152, .0722)))
+        return sum(c * w for c, w in zip(linear, (.2126, .7152, .0722), strict=True))
 
     def check(ink, fill, minimum, label):
         low, high = sorted((luminance(ink), luminance(fill)))

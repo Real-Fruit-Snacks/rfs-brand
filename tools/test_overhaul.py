@@ -27,7 +27,7 @@ class OverhaulTest(unittest.TestCase):
 
     def cli(self, *args, code=0):
         result = subprocess.run([sys.executable, str(RUNNER), "--repo", str(self.repo), "--json", *args],
-                                capture_output=True, text=True, encoding="utf-8")
+                                capture_output=True, text=True, encoding="utf-8", check=False)
         self.assertEqual(code, result.returncode, result.stderr or result.stdout[:500])
         if result.stdout:
             return json.loads(result.stdout)
@@ -153,7 +153,7 @@ class OverhaulTest(unittest.TestCase):
         bundle.mkdir()
         (bundle / "AGENTS.md").write_text("Working copy", encoding="utf-8")
         cmd = [sys.executable, str(RUNNER.with_name("verify-brand.py")), "--repo", str(bundle), "--json"]
-        result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
+        result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=False)
         self.assertEqual(1, result.returncode)
         self.assertIn("AGENTS.md", json.loads(result.stdout)["errors"][0])
 

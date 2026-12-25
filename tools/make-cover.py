@@ -404,13 +404,6 @@ def cyclorama_field(c, w, h, rx, theme="dark"):
     return f'<rect width="{w}" height="{h}" fill="{c["bg"]}"/>{grid}{wash}{reg}{beam}{frame}'
 
 
-def corner_mark(c, theme, tx, ty, ts=40):
-    """Understated word-only REAL-FRUIT-SNACKS brand signature with Horizon accent pip."""
-    y = ty + ts - 12
-    pip = f'<rect x="{tx}" y="{y - 6.5:.1f}" width="18" height="3.5" rx="1.75" fill="url(#rfs-rule)"/>'
-    return pip + text_el("mono-semibold", "REAL-FRUIT-SNACKS", tx + 26, y, 12.5, c["mute"], 1.8)
-
-
 # ---------------------------------------------------------------- panels (v1 & art)
 def panel_terminal(cfg, c):
     title = cfg.get("title", "") or "shell"
@@ -574,8 +567,6 @@ def compose_v1(cfg, theme, base, social=False):
     label = escape(f"{name}: {desc.rstrip('.')}", {'"': "&quot;"})
     defs = f"<defs>{cyclorama_defs(c, fw, fh, rx, theme, (PW, PH, 10))}</defs>"
     field = cyclorama_field(c, fw, fh, rx, theme)
-    m = 40 if social else 32
-    mark = corner_mark(c, theme, dx + V2_LEFT, fh - m - 28, 40)
     body = "\n".join(x for x in o if x)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {fw} {fh}" width="{fw}" height="{fh}" '
@@ -1072,7 +1063,7 @@ def link_flow(panel, c):
         f'<path stroke="{c["beacon"]}" stroke-width="9" d="M68.5 458V592"/>',
     ]
     x = 104
-    for i, (label, width) in enumerate(zip(labels, widths)):
+    for i, (label, width) in enumerate(zip(labels, widths, strict=True)):
         out.append(text_el(face, label, x, 525 + size * .36, size, c["beacon-ink" if i == 1 else "text"]))
         if i < 2:
             out.append(f'<path transform="translate({x+width+gap/2:g} 525)" d="M-31 0H29M10-19 29 0 10 19" '

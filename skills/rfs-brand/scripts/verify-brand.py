@@ -181,7 +181,7 @@ def github_metadata_check(repo_dir: str, name: str, readme_summary: str, rep: "R
     """Warn-only live GitHub metadata audit (description, topics, homepage, social preview)."""
     try:
         url = subprocess.run(
-            ["git", "-C", repo_dir, "remote", "get-url", "origin"], capture_output=True, text=True, timeout=10
+            ["git", "-C", repo_dir, "remote", "get-url", "origin"], capture_output=True, text=True, timeout=10, check=False
         ).stdout.strip()
     except Exception:
         url = ""
@@ -197,7 +197,7 @@ def github_metadata_check(repo_dir: str, name: str, readme_summary: str, rep: "R
     try:
         res = subprocess.run(
             ["gh", "api", "graphql", "-f", f"query={query}", "-F", f"o={owner}", "-F", f"r={repo}"],
-            capture_output=True, text=True, timeout=30,
+            capture_output=True, text=True, timeout=30, check=False,
         )
         data = json.loads(res.stdout)["data"]["repository"]
     except Exception:

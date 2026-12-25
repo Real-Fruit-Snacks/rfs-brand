@@ -398,7 +398,7 @@ def render_preview(preview_dir):
             f"RFS Cyclorama Precision Silkscreen Icons ({len(ICONS)} icons · 24px grid · 1.75px stroke · {mode})",
             fill=sub,
         )
-        for idx, (name, cat, _, _, inner) in enumerate(ICONS):
+        for idx, (name, _, _, _, inner) in enumerate(ICONS):
             r, c = divmod(idx, cols)
             x0 = pad + c * cell_w + 4
             y0 = pad + 32 + r * cell_h + 4
