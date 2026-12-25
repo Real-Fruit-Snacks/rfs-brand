@@ -4,7 +4,6 @@ import importlib.util
 import json
 from io import BytesIO
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -73,9 +72,13 @@ def generate():
         for name, content in bundle.items():
             (path / name).write_bytes(content)
         (path / "manifest.webmanifest").write_bytes((json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode())
-    with ZipFile(DOCS / "rfs-favicons.zip", "w") as archive:
-        for name in sorted([*bundle, "manifest.webmanifest"]):
-            archive.writestr(ZipInfo(name), (WEB / name).read_bytes(), compress_type=ZIP_DEFLATED)
+    pack()
+
+
+def pack():
+    """Bundle the web icons that are already in brand/web."""
+    files = sorted(path for path in WEB.iterdir() if path.is_file())
+    load("zip_kit").write_zip(DOCS / "rfs-favicons.zip", [(path.name, path.read_bytes()) for path in files])
     print("[ok] Sunrise web icons, ICO, home screen files and rfs-favicons.zip")
 
 

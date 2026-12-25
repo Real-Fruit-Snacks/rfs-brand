@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Export Chapter 01's inline product symbols as standalone icons and example kits."""
+from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+from zip_kit import write_zip
 
 HERE = Path(__file__).resolve().parent
 DOCS = HERE.parent / "docs"
@@ -41,7 +44,7 @@ def drawings(page, theme):
         yield slug, ET.tostring(root, encoding="unicode") + "\n"
 
 
-def build_kit(slug, theme, svg, head):
+def build_kit(slug, theme, svg, head, refresh):
     prefix = f"{slug}-{theme}"
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
@@ -62,23 +65,28 @@ def build_kit(slug, theme, svg, head):
         (folder / "manifest.webmanifest").write_bytes((json.dumps(manifest, indent=2) + "\n").encode())
         (folder / "head.html").write_bytes((head.strip().replace("#050507", manifest["theme_color"]) + "\n").encode())
         for name in PUBLIC:
-            (DEST / f"{prefix}-{name}").write_bytes((folder / name).read_bytes())
-        with ZipFile(DEST / f"{prefix}.zip", "w") as archive:
-            for path in sorted(folder.iterdir()):
-                entry = ZipInfo(path.name)
-                entry.create_system = 3
-                entry.external_attr = 0o644 << 16
-                archive.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED)
+            preview = DEST / f"{prefix}-{name}"
+            if refresh:
+                preview.write_bytes((folder / name).read_bytes())
+            else:
+                (folder / name).write_bytes(preview.read_bytes())
+        write_zip(DEST / f"{prefix}.zip", [(path.name, path.read_bytes()) for path in sorted(folder.iterdir())])
     print(f"[ok] {prefix}.zip and individual SVG, ICO and PNG files")
 
 
-def main():
+def pack():
+    """Build the ZIPs around the preview icons that are already in the download folder."""
+    main(refresh=False)
+
+
+def main(refresh=True):
     DEST.mkdir(parents=True, exist_ok=True)
     page = (DOCS / "index.html").read_text("utf-8")
     head = (DOCS / "assets" / "head.html").read_text("utf-8")
-    for theme in ("dark", "light"):
-        for slug, svg in drawings(page, theme):
-            build_kit(slug, theme, svg, head)
+    kits = [(slug, theme, svg, head, refresh) for theme in ("dark", "light") for slug, svg in drawings(page, theme)]
+    # Each kit renders in its own process, so a few can run side by side.
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+        list(pool.map(lambda kit: build_kit(*kit), kits))
 
 
 if __name__ == "__main__":

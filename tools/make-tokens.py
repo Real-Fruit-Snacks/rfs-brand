@@ -9,8 +9,10 @@ import os
 from pathlib import Path
 import re
 import shutil
+from zipfile import ZipFile
+
 from editor_colors import build_previews
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zip_kit import write_zip
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -314,21 +316,12 @@ def write_synced(filename: str, content: str):
 
 def write_manual_zip(name, files, *, icon_files=(), extras=()):
     """Bundle the exact sources used by the manual, with stable timestamps."""
-    with ZipFile(os.path.join(DOCS_ASSETS, name), "w") as archive:
-        sources = [(filename, os.path.join(DOCS_ASSETS, filename)) for filename in files]
-        for filename in icon_files:
-            sources.append((f"icons/{filename}", os.path.join(ROOT, "brand", "icons", filename)))
-        sources.extend(extras)
-        for filename, path in sources:
-            entry = ZipInfo(filename)
-            entry.create_system = 3
-            entry.external_attr = 0o644 << 16
-            if isinstance(path, bytes):
-                data = path
-            else:
-                with open(path, "rb") as source:
-                    data = source.read()
-            archive.writestr(entry, data, compress_type=ZIP_DEFLATED)
+    sources = [(filename, os.path.join(DOCS_ASSETS, filename)) for filename in files]
+    for filename in icon_files:
+        sources.append((f"icons/{filename}", os.path.join(ROOT, "brand", "icons", filename)))
+    sources.extend(extras)
+    write_zip(os.path.join(DOCS_ASSETS, name),
+              [(filename, path if isinstance(path, bytes) else Path(path).read_bytes()) for filename, path in sources])
     print(f"[ok] Bundled {len(sources)} files in docs/assets/{name}")
 
 
