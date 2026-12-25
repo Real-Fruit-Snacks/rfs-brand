@@ -619,11 +619,11 @@
   background: linear-gradient(125deg in oklab, #07090D 0%, #1E5078 46%, #F06E2B 100%);
   color: var(--rfs-text-dark);
   border-bottom: 1px solid var(--rfs-line);
-  --cue-art: url("afterglow-dark-static.png");
+  --cue-art: url("afterglow-dark-static.webp");
 }
 .cyc-stage[data-mode="light"] {
   color: var(--rfs-text-light);
-  --cue-art: url("afterglow-light-static.png");
+  --cue-art: url("afterglow-light-static.webp");
   --ink-shade: #fff8;
 }
 .cyc-wash { position: absolute; inset: 0; z-index: -2; }

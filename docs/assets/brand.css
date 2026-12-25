@@ -4,7 +4,7 @@
   --wrap: 76rem;
   --gutter: clamp(min(1.25rem, 6.25vw), 5.5vw, 5rem);
   --header-h: 4.5rem;
-  --landscape: url("afterglow-dark-static.png");
+  --landscape: url("afterglow-dark-static.webp");
   --mark-beacon-bg: color-mix(in oklab, var(--rfs-beacon) 24%, transparent);
 }
 
@@ -12,7 +12,7 @@
   :has(> head > meta[name="color-scheme"][content="light"]),
   [data-theme="light"]
 ) {
-  --landscape: url("afterglow-light-static.png");
+  --landscape: url("afterglow-light-static.webp");
   --mark-beacon-bg: color-mix(in oklab, var(--rfs-beacon) 18%, transparent);
 }
 
