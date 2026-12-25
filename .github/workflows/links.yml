@@ -18,10 +18,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      # The manual links to ZIPs in docs/assets, so build any that Git does not track.
+      - run: |
+          python -m pip install -r tools/requirements.txt
+          python tools/make-downloads.py --missing
       # Check links to this repository's own files on main against the checkout to avoid
       # transient github.com 503 responses and catch broken paths on the current commit.
-      - uses: lycheeverse/lychee-action@v2
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: >-
             --no-progress --max-retries 4 --retry-wait-time 10 --timeout 30
