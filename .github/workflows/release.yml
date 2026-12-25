@@ -11,15 +11,26 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces a running check. Tags and published releases always finish.
+concurrency:
+  group: release-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'release' && github.ref_type != 'tag' }}
+
 jobs:
-  preflight:
+  checks:
+    # Film preview releases hold only MP4s. Their hashes are checked by get-previews.py.
+    if: github.event_name != 'release' || startsWith(github.ref_name, 'v')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
       - name: Match the tag with the reviewed version
         run: |
           version=$(python -c 'import json; print(json.load(open("brand/tokens/rfs.tokens.json"))["meta"]["version"])')
@@ -28,11 +39,19 @@ jobs:
             test "$GITHUB_REF_NAME" = "v$version"
           fi
           echo "KIT=rfs-brand-v$version" >> "$GITHUB_ENV"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('tools/requirements.txt') }}
       - name: Install the build and browser tools
         run: |
           python -m pip install -r tools/requirements.txt
           python -m playwright install --with-deps chromium --only-shell
           sudo apt-get install -y ffmpeg
+      - name: Complete the checkout with any file that is built or downloaded
+        run: |
+          python tools/get-previews.py
+          python tools/make-downloads.py --missing
       - name: Check the committed manual, media and extracted starter
         run: |
           python -m unittest discover -s tools -p 'test_*.py'
@@ -41,22 +60,9 @@ jobs:
           python tools/check-manual.py
           python tools/landscapes.py --inspect
           python tools/check-browser.py
-      - name: Check generated artwork, themes and skill
-        run: |
-          python tools/make-marks.py
-          python tools/make-icons.py
-          python tools/make-avatar.py
-          python tools/make-afterglow.py
-          python tools/make-org-art.py
-          python tools/make-cover.py docs/assets/cover.toml
-          python tools/make-art-kit.py
-          python tools/make-tokens.py
-          python tools/verify-brand.py
-          python tools/check-manual.py
-          git diff --exit-code --stat -- '*.svg' 'brand/tokens/*' 'docs/assets/*.js' 'docs/assets/*.css' 'docs/starter.html' 'skills/*'
       - name: Prepare the source kit from the exact commit
         run: |
-          git archive --format=zip --prefix="$KIT/" -o rfs-brand.zip "$GITHUB_SHA"
+          python tools/make-downloads.py --missing --kit rfs-brand.zip
           python tools/check-release.py --prepare --kit-only rfs-brand.zip "$RUNNER_TEMP/kit-only"
           unzip -q rfs-brand.zip -d "$RUNNER_TEMP/kit"
           kit="$RUNNER_TEMP/kit/$KIT"
@@ -65,24 +71,58 @@ jobs:
           python tools/verify-brand.py --repo "$kit"
           python "$kit/tools/check-manual.py"
 
+  generators:
+    if: github.event_name != 'release' || startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - run: python -m pip install -r tools/requirements.txt
+      - name: Check generated artwork, themes and skill
+        run: |
+          python tools/make-marks.py
+          python tools/make-icons.py
+          python tools/make-avatar.py
+          python tools/make-afterglow.py
+          python tools/make-org-art.py
+          python tools/make-cover.py docs/assets/cover.toml
+          python tools/make-product-examples.py
+          python tools/make-art-kit.py
+          python tools/make-tokens.py
+          python tools/verify-brand.py
+          python tools/check-manual.py
+          git diff --exit-code --stat -- '*.svg' 'brand/tokens/*' 'docs/assets/*.js' 'docs/assets/*.css' 'docs/starter.html' 'skills/*'
+
   downloads:
     if: github.event_name == 'release'
-    needs: preflight
+    needs: [checks, generators]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - run: python -m pip install -r tools/requirements.txt numpy
       - name: Verify the public kit and full-size media against the tag
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git archive --format=zip --prefix="rfs-brand-$GITHUB_REF_NAME/" -o rfs-brand.zip "$GITHUB_SHA"
+          python tools/get-previews.py
+          python tools/make-downloads.py --missing --kit rfs-brand.zip
           gh release download "$GITHUB_REF_NAME" --dir "$RUNNER_TEMP/published"
           python tools/check-release.py rfs-brand.zip "$RUNNER_TEMP/published"
-          python -m pip install pillow==13.0.0 numpy
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           python tools/landscapes.py --media "$RUNNER_TEMP/published" --inspect
