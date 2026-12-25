@@ -180,7 +180,7 @@ def landscape(light, treatment=None):
         split = next((i + 1 for i, (_, y) in enumerate(anchors) if y == level - 1), 0)
         for group in ([anchors] if k < 2 else [anchors[:split], anchors[split:]]):
             points = []
-            for l,r in zip(group,group[1:]):
+            for l,r in zip(group, group[1:], strict=False):
                 points.extend(rough(l,r, min((r[0]-l[0])*.09,23)))
             points.append(group[-1])
             coords = " ".join(f"{x},{min(y,level):.1f}" for x,y in points)

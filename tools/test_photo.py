@@ -21,7 +21,7 @@ def luminance(color):
     def linear(byte):
         s = byte / 255
         return s / 12.92 if s <= 0.04045 else ((s + 0.055) / 1.055) ** 2.4
-    return sum(linear(v) * w for v, w in zip(color, (0.2126, 0.7152, 0.0722)))
+    return sum(linear(v) * w for v, w in zip(color, (0.2126, 0.7152, 0.0722), strict=True))
 
 
 class PhotoTests(unittest.TestCase):

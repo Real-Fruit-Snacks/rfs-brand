@@ -17,14 +17,14 @@ def over(ink, background):
     # Electron composites the 8-bit sRGB layers in draw order.
     alpha = int(ink[7:9], 16) if len(ink) == 9 else 255
     return "#" + "".join(f"{(a * alpha + b * (255 - alpha) + 127) // 255:02X}"
-                         for a, b in zip(rgb(ink), rgb(background)))
+                         for a, b in zip(rgb(ink), rgb(background), strict=True))
 
 
 def contrast(ink, background):
     def luminance(color):
         channels = [v / 255 for v in rgb(color)]
         values = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in channels]
-        return .05 + sum(v * w for v, w in zip(values, (.2126, .7152, .0722)))
+        return .05 + sum(v * w for v, w in zip(values, (.2126, .7152, .0722), strict=True))
     a, b = sorted((luminance(ink), luminance(background)))
     return b / a
 

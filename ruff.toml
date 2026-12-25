@@ -1,0 +1,11 @@
+# Rules that find mistakes in the Python tools. Layout and import order stay with the author.
+target-version = "py311"
+
+[lint]
+select = ["E9", "F", "B", "PLE", "PLW1510"]
+
+[lint.per-file-ignores]
+# These small functions only run in the loop pass that defines them.
+"tools/check-browser.py" = ["B023"]
+"tools/editor_colors.py" = ["B023"]
+"tools/landscapes.py" = ["B023"]

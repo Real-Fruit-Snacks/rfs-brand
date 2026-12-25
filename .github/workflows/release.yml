@@ -85,6 +85,8 @@ jobs:
           cache: pip
           cache-dependency-path: tools/requirements.txt
       - run: python -m pip install -r tools/requirements.txt
+      - name: Look for mistakes in the Python tools
+        run: python -m ruff check .
       - name: Check generated artwork, themes and skill
         run: |
           python tools/make-marks.py
