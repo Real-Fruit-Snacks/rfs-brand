@@ -40,6 +40,8 @@ RX_BANNED_COPY = re.compile(r"\b(blazing|supercharge|seamless|awesome)\b", re.I)
 RX_SHIELDS = re.compile(r"img\.shields\.io", re.I)
 RX_EMOJI = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 LOCAL_INSTRUCTIONS = {"agents.md", "agents.override.md"}
+# Installed packages and build output. They are not the repository's own source.
+SKIP_DIRS = {".git", "node_modules", "dist", "target", ".venv", "__pycache__"}
 RFS_MONOGRAM_SIGNATURES = (
     "M8 27h12l3.5 3.5v8",  # Sunrise
     "M1 5h4v4H4l1 3H3.5",  # Sunrise at favicon sizes
@@ -138,7 +140,7 @@ def should_skip_file(rel_path: str) -> bool:
     norm = rel_path.replace("\\", "/").lower()
     if norm.rsplit("/", 1)[-1] in LOCAL_INSTRUCTIONS:
         return True
-    if any(seg in norm.split("/") for seg in (".git", "node_modules", "dist", "target", ".venv", "__pycache__")):
+    if any(seg in norm.split("/") for seg in SKIP_DIRS):
         return True
     if "stockfish" in norm:
         return True
@@ -363,7 +365,7 @@ def audit_repo(repo_path: str, rep: Reporter, github: bool = False):
     hits = []
     html_files = []
     for r, dirs, files in os.walk(repo_dir):
-        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "dist", "target", ".venv", "__pycache__")]
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         for fn in files:
             if fn in ("verify-brand.py", "verify-themes.py"):
                 continue
@@ -487,6 +489,31 @@ class LightingCues(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "label":
             self.label = None
+
+
+def kit_regressions(folder: str, base: str) -> list:
+    """List forbidden patterns in the kit's own source files, with paths relative to base."""
+    hits = []
+    for r, dirs, files in os.walk(folder):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for fn in files:
+            if fn == "verify-brand.py":
+                continue
+            fp = os.path.join(r, fn)
+            rel = os.path.relpath(fp, base)
+            if fn.endswith((".css", ".html", ".js")):
+                txt = open(fp, encoding="utf-8", errors="ignore").read()
+                if RX_OKLCH.search(txt):
+                    hits.append(f"in oklch gradient in {rel}")
+                if fn.endswith(".js") and RX_MODAL.search(RX_JS_COMMENTS.sub("", txt)):
+                    hits.append(f"native modal call in {rel}")
+                if RX_OLD_STROKE.search(txt):
+                    hits.append(f"legacy 1.65 stroke in {rel}")
+            if fn.endswith((".html", ".js", ".json", ".toml", ".md", ".py")):
+                txt = open(fp, encoding="utf-8", errors="ignore").read()
+                if RX_PRIVATE.search(txt):
+                    hits.append(f"private repo reference in {rel}")
+    return hits
 
 
 def verify_brand_kit(args, rep: Reporter):
@@ -690,27 +717,7 @@ def verify_brand_kit(args, rep: Reporter):
             if os.path.isdir(sp):
                 scan_roots.append(sp)
 
-    code_hits = []
-    for sr in scan_roots:
-        for r, dirs, files in os.walk(sr):
-            dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]
-            for fn in files:
-                if fn == "verify-brand.py":
-                    continue
-                fp = os.path.join(r, fn)
-                rel = os.path.relpath(fp, args.workspace or ROOT)
-                if fn.endswith((".css", ".html", ".js")):
-                    txt = open(fp, encoding="utf-8", errors="ignore").read()
-                    if RX_OKLCH.search(txt):
-                        code_hits.append(f"in oklch gradient in {rel}")
-                    if fn.endswith(".js") and RX_MODAL.search(RX_JS_COMMENTS.sub("", txt)):
-                        code_hits.append(f"native modal call in {rel}")
-                    if RX_OLD_STROKE.search(txt):
-                        code_hits.append(f"legacy 1.65 stroke in {rel}")
-                if fn.endswith((".html", ".js", ".json", ".toml", ".md", ".py")):
-                    txt = open(fp, encoding="utf-8", errors="ignore").read()
-                    if RX_PRIVATE.search(txt):
-                        code_hits.append(f"private repo reference in {rel}")
+    code_hits = [hit for sr in scan_roots for hit in kit_regressions(sr, args.workspace or ROOT)]
 
     if code_hits:
         for h in code_hits:
