@@ -8,6 +8,7 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 from media_catalog import MANIFEST_PATH, file_digest, load_manifest
+from zip_kit import same_files
 
 
 FILES = (
@@ -91,16 +92,18 @@ def check_release(expected, downloads, *, kit_only=False, report=True):
     if actual != names:
         raise ValueError("Missing or extra downloads: " + ", ".join(sorted(actual ^ names)))
     # Compare entries, since git versions can change archive timestamps and compression.
+    # The same applies one level down: a rebuilt kit must hold the same files.
     with ZipFile(expected) as tag, ZipFile(downloads / "rfs-brand.zip") as published:
         if sorted(tag.namelist()) != sorted(published.namelist()):
             raise ValueError("rfs-brand.zip has a different file list from the tag")
         for name in tag.namelist():
-            if tag.read(name) != published.read(name):
+            source, copy = tag.read(name), published.read(name)
+            if source != copy and not (name.endswith(".zip") and same_files(source, copy)):
                 raise ValueError(f"rfs-brand.zip differs from the tag at {name}")
         prefix = archive_root(tag)
         for path in FILES:
             file = downloads / Path(path).name
-            if tag.read(f"{prefix}/{path}") != file.read_bytes():
+            if published.read(f"{prefix}/{path}") != file.read_bytes():
                 raise ValueError(f"{file.name} differs from {path} in the tag")
             if file.suffix == ".zip":
                 with ZipFile(file) as kit:

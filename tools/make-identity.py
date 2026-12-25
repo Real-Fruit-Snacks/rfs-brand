@@ -3,7 +3,6 @@
 import importlib.util
 from io import BytesIO
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -140,9 +139,24 @@ def small_png(svg, size):
     return buf.getvalue()
 
 
+def logo_files():
+    for theme in ("dark", "light"):
+        for layout, width in LAYOUTS.items():
+            name = f"rfs-sunrise-{layout}-{theme}"
+            yield DEST / f"{name}.svg"
+            yield DEST / f"{name}-{width}.png"
+
+
+def pack():
+    """Bundle the logo files that are already in the download folder."""
+    files = list(logo_files())
+    archive = DEST / "rfs-sunrise.zip"
+    load("zip_kit").write_zip(archive, [(file.name, file.read_bytes()) for file in files])
+    print(f"[ok] {len(files)} logo files in {archive.relative_to(ROOT)}")
+
+
 def build():
     DEST.mkdir(parents=True, exist_ok=True)
-    files = []
     for theme in ("dark", "light"):
         for layout, width in LAYOUTS.items():
             name = f"rfs-sunrise-{layout}-{theme}"
@@ -153,16 +167,7 @@ def build():
                 png.write_bytes(small_png(drawing, width))
             else:
                 cover.render_png(drawing, png, width=width)
-            files.extend([svg, png])
-
-    archive = DEST / "rfs-sunrise.zip"
-    with ZipFile(archive, "w") as out:
-        for file in files:
-            info = ZipInfo(file.name)
-            info.create_system = 3
-            info.external_attr = 0o644 << 16
-            out.writestr(info, file.read_bytes(), compress_type=ZIP_DEFLATED)
-    print(f"[ok] {len(files)} logo files in {archive.relative_to(ROOT)}")
+    pack()
 
 
 if __name__ == "__main__":

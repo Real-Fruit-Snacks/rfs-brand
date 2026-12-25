@@ -81,6 +81,35 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "docs/index.html"):
             check(self.source, self.folder)
 
+    def republish(self, kit):
+        """Replace one nested kit in the published archive and as a standalone download."""
+        self.files[PREFIX + "docs/assets/rfs-artwork.zip"] = kit
+        self.write_zip(self.folder / "rfs-brand.zip")
+        (self.folder / "rfs-artwork.zip").write_bytes(kit)
+        digests = {f.name: release["file_digest"](f) for f in self.folder.iterdir() if f.name != "SHA256SUMS"}
+        (self.folder / "SHA256SUMS").write_bytes(release["checksums"](digests))
+
+    def test_nested_kit_with_different_compression(self):
+        kit = BytesIO()
+        with ZipFile(kit, "w", compression=ZIP_DEFLATED) as z:
+            z.writestr("test.txt", "starter")
+        self.republish(kit.getvalue())
+        with redirect_stdout(StringIO()):
+            check(self.source, self.folder)
+
+    def test_nested_kit_with_different_files(self):
+        kit = BytesIO()
+        with ZipFile(kit, "w") as z:
+            z.writestr("test.txt", "changed")
+        self.republish(kit.getvalue())
+        with self.assertRaisesRegex(ValueError, "rfs-artwork.zip"):
+            check(self.source, self.folder)
+
+    def test_standalone_kit_differs_from_the_published_archive(self):
+        (self.folder / "rfs-icons.zip").write_bytes((self.folder / "rfs-icons.zip").read_bytes() + b" ")
+        with self.assertRaisesRegex(ValueError, "rfs-icons.zip differs"):
+            check(self.source, self.folder)
+
     def test_unexpected_asset_paths(self):
         files = self.manifest["files"]
         files["../Clip-HD.mp4"] = files.pop(next(iter(files)))
