@@ -18,6 +18,7 @@ from editor_colors import build_previews
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 ASSETS = DOCS / "assets"
+SITE = "https://real-fruit-snacks.github.io/rfs-brand/"
 
 
 def check_examples():
@@ -379,6 +380,27 @@ def check_studio():
     print(f"[ok] {2*len(slugs)} product kits, {len(styles)} cover variants and both Afterglow themes")
 
 
+def check_guides(root=ROOT):
+    """ZIPs and films are built for the site, so a link into the repository would be a 404 on GitHub."""
+    repository = re.compile(r"https://(?:github\.com|raw\.githubusercontent\.com)/Real-Fruit-Snacks/rfs-brand/(?!releases/)")
+    link = re.compile(r"""(?:\]\(<?|^\s*\[[^\]]+\]:\s*<?|(?:href|src)=["'])([^\s)>"']+)""", re.M)
+    guides = [*root.glob("*.md"), *(root / "docs").glob("*.md"),
+              *(root / "skills").rglob("*.md"), *(root / "templates").rglob("*.md")]
+    count = 0
+    for guide in guides:
+        for ref in link.findall(guide.read_text(encoding="utf-8")):
+            url = urlsplit(ref)
+            if not url.path.endswith((".zip", ".mp4")):
+                continue
+            if not url.scheme or repository.match(ref):
+                raise ValueError(f"Link to {SITE} instead of {ref} in {guide.relative_to(root).as_posix()}")
+            if ref.startswith(SITE):
+                if not (root / "docs" / ref.removeprefix(SITE).partition("#")[0]).is_file():
+                    raise ValueError(f"Missing download {ref} in {guide.relative_to(root).as_posix()}")
+                count += 1
+    print(f"[ok] {count} download links in {len(guides)} guides point to the site")
+
+
 def check_bundles():
     bundles = list(ASSETS.rglob("*.zip"))
     for path in bundles:
@@ -462,6 +484,7 @@ def check_bundles():
 if __name__ == "__main__":
     try:
         check_page()
+        check_guides()
         check_examples()
         check_contrast()
         check_identity()
