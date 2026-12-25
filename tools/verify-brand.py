@@ -40,6 +40,8 @@ RX_BANNED_COPY = re.compile(r"\b(blazing|supercharge|seamless|awesome)\b", re.I)
 RX_SHIELDS = re.compile(r"img\.shields\.io", re.I)
 RX_EMOJI = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 LOCAL_INSTRUCTIONS = {"agents.md", "agents.override.md"}
+# Seconds. Git can need more than a minute to start on a busy computer.
+GIT_TIMEOUT = 300
 # Installed packages and build output. They are not the repository's own source.
 SKIP_DIRS = {".git", "node_modules", "dist", "target", ".venv", "__pycache__"}
 RFS_MONOGRAM_SIGNATURES = (
@@ -118,8 +120,11 @@ def check_agent_files(repo_dir: str, rep: Reporter):
             # --others catches new files that a bulk add would publish.
             result = subprocess.run(
                 ["git", "-C", repo_dir, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-                capture_output=True, check=True, timeout=30,
+                capture_output=True, check=True, timeout=GIT_TIMEOUT,
             )
+        except subprocess.TimeoutExpired:
+            rep.fail(f"[{name}] Git timed out after {GIT_TIMEOUT} s, so local agent files were not checked. Run this again.")
+            return
         except (OSError, subprocess.SubprocessError):
             rep.fail(f"[{name}] Cannot inspect the Git index for local agent files.")
             return
@@ -181,7 +186,8 @@ def github_metadata_check(repo_dir: str, name: str, readme_summary: str, rep: "R
     """Warn-only live GitHub metadata audit (description, topics, homepage, social preview)."""
     try:
         url = subprocess.run(
-            ["git", "-C", repo_dir, "remote", "get-url", "origin"], capture_output=True, text=True, timeout=10, check=False
+            ["git", "-C", repo_dir, "remote", "get-url", "origin"],
+            capture_output=True, text=True, timeout=GIT_TIMEOUT, check=False,
         ).stdout.strip()
     except Exception:
         url = ""
