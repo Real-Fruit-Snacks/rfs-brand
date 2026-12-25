@@ -13,6 +13,7 @@ from zip_kit import contents, same_files, write_zip
 
 
 downloads = runpy.run_path(str(Path(__file__).with_name("make-downloads.py")))
+tokens = runpy.run_path(str(Path(__file__).with_name("make-tokens.py")))
 
 
 def png(color, level):
@@ -71,6 +72,16 @@ class ZipTest(unittest.TestCase):
                        {"favicon.ico": icon("red", ((16, 16),))}, {"icon.png": b"not an image"}, {"new.txt": b""}):
             self.assertFalse(same_files(zipped(kit), zipped({**kit, **change})), change)
         self.assertFalse(same_files(zipped(kit), b"not a zip"))
+
+
+class LicenseTest(unittest.TestCase):
+    def test_developer_kit_carries_the_artwork_terms_if_there_are_any(self):
+        with tempfile.TemporaryDirectory() as root:
+            Path(root, "LICENSE").touch()
+            files = tokens["license_files"]
+            self.assertEqual(files(root), [("LICENSE", Path(root, "LICENSE"))])
+            Path(root, "ARTWORK.md").touch()
+            self.assertEqual(files(root), [(name, Path(root, name)) for name in ("LICENSE", "ARTWORK.md")])
 
 
 class SourceKitTest(unittest.TestCase):
