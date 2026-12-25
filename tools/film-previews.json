@@ -1,0 +1,53 @@
+{
+  "release": "film-previews-1",
+  "files": {
+    "afterglow.mp4": {
+      "size": 4536257,
+      "sha256": "9317db7077d311b0c0b9166ca50c28b7cd813a5333a1fdb465c3ec6836dfa3e8"
+    },
+    "alpine-day.mp4": {
+      "size": 6091663,
+      "sha256": "2b1f8fb8cbb15487dcc49025a5b9c179196d86bc0dbc3b8573398cc7693dea82"
+    },
+    "deep-water.mp4": {
+      "size": 3658388,
+      "sha256": "07bcb2a6e62500451c11f68621e63bcf4ae03c5e056cc7eaa070df70f55cb35e"
+    },
+    "fireflies.mp4": {
+      "size": 5294866,
+      "sha256": "fa5f255640503a90ce6c6c79cb1fc2d04f5b87e6d37f0f2e6a4198af86fd53bd"
+    },
+    "first-light.mp4": {
+      "size": 4137977,
+      "sha256": "a63b6cb83af6520be04efa05f9a43ba786a6eee5e188e784119582e923e0a570"
+    },
+    "first-snow.mp4": {
+      "size": 6490268,
+      "sha256": "6fbdfe4eabf1d39420aa20f178d8444a4408fc3e15961be1695eb585086ff2ba"
+    },
+    "northern-lights.mp4": {
+      "size": 3907303,
+      "sha256": "10a14f85a0d45a49a8705b622ff15ee4af96a0523ab2b83209a84f22723508ce"
+    },
+    "silver-leap.mp4": {
+      "size": 5198458,
+      "sha256": "a0a41d8804d317e4f1e17c78a7edaa7e009e9be6daab41bae27eb39d2dd88202"
+    },
+    "skyfall.mp4": {
+      "size": 8365855,
+      "sha256": "0692efb86e7f24825b484d88c2ea9bf28af52d1b7989f22e7c5ec280310ad640"
+    },
+    "stillwater.mp4": {
+      "size": 4644087,
+      "sha256": "418a901b351821e53f2d48faacc800752aa3db6660e5adf74e1b8d4ca2cb85fb"
+    },
+    "stormfront.mp4": {
+      "size": 9153959,
+      "sha256": "6229fc049c5e6d5a78c77dc44aa488c3009c21421499619b46bf93bb36bc5d4f"
+    },
+    "totality.mp4": {
+      "size": 4937979,
+      "sha256": "03a98feb738bf4f8b1f1514f789c4cc7097efacf37f4a213a33ad54bb36ff7bb"
+    }
+  }
+}
