@@ -383,11 +383,16 @@ def check_studio():
 
 def check_guides(root=ROOT):
     """ZIPs and films are built for the site, so a link into the repository would be a 404 on GitHub."""
-    # Full addresses count wherever they stand. A path only counts inside a link.
-    file = r"""[^\s<>"'()|`\]]*?\.(?:zip|mp4)(?!\.?\w)"""
-    repository = re.compile(r"https?://(?:github\.com/Real-Fruit-Snacks/rfs-brand/(?:blob|raw|tree)"
+    # Full addresses count wherever they stand, also in a command. A path only counts inside a link.
+    # Brackets in a name come in pairs, spaces need quotes or <>, and an anchor or query is not a file.
+    end = r"\.(?:zip|mp4)(?!\.?\w)"
+    file = r"""(?:[^\s<>"'()|`\[\]#?]|\([^\s()]*\)|\[[^\s\[\]]*\])*?""" + end
+    repository = re.compile(r"https?://(?:(?:www\.)?github\.com/Real-Fruit-Snacks/rfs-brand/(?:blob|raw|tree)"
                             r"|raw\.githubusercontent\.com/Real-Fruit-Snacks/rfs-brand)/" + file, re.I)
-    path = re.compile(r"""(?:\]\(\s*<?|^\s*\[[^\]]+\]:\s*<?|(?:href|src)\s*=\s*["']?)(?!\w+:)(""" + file + ")", re.I | re.M)
+    link = r"(?:\]\(\s*|^\s*\[[^\]]+\]:\s*|(?:href|src)\s*=\s*)"
+    outside = r"(?!\w+:|(?:\.\./)+(?:releases|archive)/)"
+    path = re.compile(link + f"""(?:{outside}({file})|[<"']{outside}([^<>"'#?\n]*?{end}))""", re.I | re.M)
+    code = re.compile(r"^ *(`{3,}|~{3,})[^`\n]*$.*?^ *\1[`~]* *$|`[^`\n]+`", re.M | re.S)
     published = re.compile(re.escape(SITE).replace("https", "https?") + f"({file})", re.I)
     skipped = {".git", ".venv", "node_modules", "dist", "target", "__pycache__"}
     guides = []
@@ -399,7 +404,7 @@ def check_guides(root=ROOT):
     count = 0
     for guide in guides:
         name, text = guide.relative_to(root).as_posix(), guide.read_text(encoding="utf-8")
-        inside = repository.search(text) or path.search(text)
+        inside = repository.search(text) or path.search(code.sub("code", text))
         if inside:
             raise ValueError(f"Link to {SITE} instead of {inside[inside.lastindex or 0]} in {name}")
         for download in published.findall(text):

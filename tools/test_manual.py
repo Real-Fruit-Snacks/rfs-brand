@@ -31,7 +31,12 @@ class DownloadLinkTest(unittest.TestCase):
                    "| Kit | https://real-fruit-snacks.github.io/rfs-brand/assets/kit.zip. |\n"
                    "https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest/download/rfs-brand.zip\n"
                    "https://github.com/Real-Fruit-Snacks/rfs-brand/archive/refs/tags/v3.3.2.zip\n"
-                   "Run `python tools/make-downloads.py --kit ../rfs-brand.zip` to build docs/assets/kit.zip.\n")
+                   "Run `python tools/make-downloads.py --kit ../rfs-brand.zip` to build docs/assets/kit.zip.\n"
+                   "[Latest](../../releases/latest/download/rfs-brand.zip) and [source](../../../archive/refs/tags/v3.3.2.zip)\n"
+                   "[In this guide](#kit.zip), [in another](DESIGN.md#kit.zip) and\n"
+                   "[on GitHub](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/docs/DESIGN.md#kit.zip)\n"
+                   "Write `[Kit](assets/kit.zip)` or:\n\n```md\n[Kit](assets/kit.zip)\n```\n\n"
+                   "1. Or:\n\n   ~~~~html\n   ~~~\n   <a href=\"assets/kit.zip\">Kit</a>\n   ~~~~\n")
 
     def test_links_into_the_repository_fail(self):
         for link in ("[Kit](assets/kit.zip)", "[Kit](<assets/kit.zip>)", "[Kit]: assets/kit.zip",
@@ -42,7 +47,13 @@ class DownloadLinkTest(unittest.TestCase):
                      "<https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/docs/assets/kit.zip?raw=true>",
                      "[Kit](http://github.com/Real-Fruit-Snacks/rfs-brand/raw/main/docs/assets/kit.zip)",
                      "[Kit](https://github.com/real-fruit-snacks/RFS-Brand/raw/main/docs/assets/kit.zip)",
-                     "curl -LO https://raw.githubusercontent.com/Real-Fruit-Snacks/rfs-brand/main/docs/assets/kit.zip"):
+                     "curl -LO https://raw.githubusercontent.com/Real-Fruit-Snacks/rfs-brand/main/docs/assets/kit.zip",
+                     "```sh\ncurl -LO https://github.com/Real-Fruit-Snacks/rfs-brand/raw/main/docs/assets/kit.zip\n```",
+                     "[Kit](https://www.github.com/Real-Fruit-Snacks/rfs-brand/raw/main/docs/assets/kit.zip)",
+                     "[Kit](<assets/my kit.zip>)", "[Kit]: <assets/my kit.zip>", '<a href="assets/my kit.zip">Kit</a>',
+                     "[Kit](assets/kit(1).zip)", "[Kit](assets/kit[1].zip)", "[`kit.zip`](assets/kit.zip)",
+                     "[`kit`]: assets/kit.zip", "```md\nsample\n```\n[Kit](assets/kit.zip)\n```md\nsample\n```",
+                     "[Releases](../../releases/latest), [Kit](../../assets/kit.zip)"):
             with self.subTest(link), self.assertRaisesRegex(ValueError, "USAGE.md"):
                 self.check(link)
 
