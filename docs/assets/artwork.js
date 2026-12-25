@@ -31,7 +31,9 @@
       const artwork = kind === "ambient" ? file.replace("-static.png", ".svg") : file;
       const image = panel.querySelector("img");
       const animated = live || (kind === "oneshot" && !reduced.matches);
-      image.src = animated ? artURL(artwork) + "&play=" + ++revision : artURL(file.replace("-animated", "").replace("-static.png", "-static.webp"));
+      // The page background already loaded the Afterglow still from its plain address.
+      const still = kind === "ambient" ? "assets/" + file.replace("-static.png", "-static.webp") : artURL(file.replace("-animated", ""));
+      image.src = animated ? artURL(artwork) + "&play=" + ++revision : still;
       panel.querySelector("a").href = artURL(artwork);
       if (kind === "ambient") get("afterglow-still").href = artURL(file);
     }

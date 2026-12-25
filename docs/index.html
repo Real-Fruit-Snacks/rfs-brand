@@ -5,12 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <script>
+    var theme = "dark"; // The default in the color-scheme meta tag above.
     try {
       var saved = localStorage.getItem("rfs-theme") || localStorage.getItem("color-scheme");
       if (saved === "light" || saved === "dark") {
-        document.querySelector('meta[name="color-scheme"]').content = saved;
+        document.querySelector('meta[name="color-scheme"]').content = theme = saved;
       }
     } catch (e) {}
+    // Start on the landscape before the stylesheets ask for it.
+    var landscape = document.createElement("link");
+    landscape.rel = "preload";
+    landscape.as = "image";
+    landscape.href = "assets/afterglow-" + theme + "-static.webp";
+    document.head.append(landscape);
   </script>
   <title>rfs-brand — Cyclorama Dawn brand manual</title>
   <meta name="description" content="Create app favicons, download Afterglow artwork and try the icons, typography and motion of the Real-Fruit-Snacks design system.">
