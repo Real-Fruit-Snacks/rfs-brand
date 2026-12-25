@@ -217,13 +217,13 @@
     ],
     art: [
       ["Landscape reveal", "Open the frame from the horizon and pull back to reveal the lake.", 2200,
-        '<img class="sc-pan" src="assets/afterglow-dark-static.png" alt="">',
+        '<img class="sc-pan" src="assets/afterglow-dark-static.webp" alt="">',
         tween => tween("img", { clipPath:["inset(49% 0)","inset(0% 0)"], transform:["scale(1.18)","scale(1)"] },0,2000,"ease-in-out")],
       ["Icon sequence", "Offset the same entrance by 150 ms per icon to guide the eye from left to right.", 1300,
         '<div class="sc-grid">' + icons.map(n => '<img src="assets/identity/products/' + n + '-dark-icon.svg" alt="">').join("") + '</div>',
         tween => icons.forEach((_, i) => tween("img:nth-child(" + (i+1) + ")", { opacity:[0,1],transform:["translateY(30px) scale(.75)","translateY(0) scale(1)"] }, i*150, 550, "ease-detent"))],
       ["Crossfade", "Align both horizons before fading from night into daylight.", 2400,
-        '<img class="sc-pan" src="assets/afterglow-dark-static.png" alt=""><img class="sc-pan" src="assets/afterglow-light-static.png" alt="">',
+        '<img class="sc-pan" src="assets/afterglow-dark-static.webp" alt=""><img class="sc-pan" src="assets/afterglow-light-static.webp" alt="">',
         tween => tween("img:last-child", { opacity:[0,1] }, 200, 1900, "ease-in-out")],
       ["Connected steps", "Follow the direction of the line. Reveal each output when its path arrives.", 1550,
         '<svg viewBox="0 0 360 150" class="sc-flow"><g fill="none" stroke="var(--rfs-steel-ink)" stroke-width="3"><path pathLength="1" d="M82 75C183 75 145 35 255 35"/><path pathLength="1" d="M82 75C183 75 145 115 255 115"/></g><text x="8" y="81">File</text><text x="275" y="41">SVG</text><text x="275" y="121">PNG</text></svg>',
@@ -235,7 +235,7 @@
     ui: [
       ["Theme change", "Reveal the new theme from the switch. The logo, title and horizon stay in place.", 1300,
         ["dark","light"].map(t => '<div class="sc-theme '+t+'">' +
-          '<img class="sc-pan" src="assets/afterglow-'+t+'-static.png" alt="">' +
+          '<img class="sc-pan" src="assets/afterglow-'+t+'-static.webp" alt="">' +
           '<div><img class="manual-portrait" src="assets/rfs-avatar-dark-512.png?v=3.3.2" alt=""><b>Brand Manual</b>' +
           '<svg class="rfs-icon" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-'+(t === "dark" ? "sun" : "moon")+'"/></svg></div></div>').join(""),
         tween => {
@@ -257,7 +257,7 @@
           tween("b", {transform:["translateY(0)","translateY(3px) scale(.96)","translateY(0)"]}, 480, 470, "ease-in-out");
         }],
       ["Drawer", "Ease the details panel in from the edge. Use a shorter exit to return to the artwork.", 2100,
-        '<img class="sc-pan" src="assets/afterglow-dark-static.png" alt=""><div class="sc-drawer"><small>Artwork</small><b>Afterglow</b><span>Two themes</span><span>SVG &amp; PNG</span></div>',
+        '<img class="sc-pan" src="assets/afterglow-dark-static.webp" alt=""><div class="sc-drawer"><small>Artwork</small><b>Afterglow</b><span>Two themes</span><span>SVG &amp; PNG</span></div>',
         tween => tween("div", [{transform:"translateX(100%)",easing:token("ease")},{transform:"translateX(0)",offset:.35},{transform:"translateX(0)",offset:.75,easing:token("ease-exit")},{transform:"translateX(100%)"}], 0, 2100,"linear")]
     ]
   };

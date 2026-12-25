@@ -248,10 +248,15 @@ def crop(art, width, height):
 
 
 def build():
+    from PIL import Image
     import resvg_py
     for theme in ("dark", "light"):
         svg = landscape(theme == "light")
-        (OUT / f"afterglow-{theme}-static.png").write_bytes(resvg_py.svg_to_bytes(svg_string=svg))
+        still = OUT / f"afterglow-{theme}-static.png"
+        still.write_bytes(resvg_py.svg_to_bytes(svg_string=svg))
+        # The manual displays this smaller copy. Downloads and kits keep the PNG.
+        with Image.open(still) as image:
+            image.convert("RGB").save(still.with_suffix(".webp"), quality=90, method=6, use_sharp_yuv=True)
         (OUT / f"afterglow-{theme}.svg").write_text(svg.replace("</defs>", "</defs>" + MOTION), encoding="utf-8", newline="\n")
         print(f"[ok] Afterglow · {theme}")
 
