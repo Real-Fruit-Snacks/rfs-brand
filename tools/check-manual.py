@@ -4,12 +4,13 @@ import base64
 from collections import Counter
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
 import re
 import runpy
 import struct
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
@@ -382,22 +383,29 @@ def check_studio():
 
 def check_guides(root=ROOT):
     """ZIPs and films are built for the site, so a link into the repository would be a 404 on GitHub."""
-    repository = re.compile(r"https://(?:github\.com|raw\.githubusercontent\.com)/Real-Fruit-Snacks/rfs-brand/(?!releases/)")
-    link = re.compile(r"""(?:\]\(<?|^\s*\[[^\]]+\]:\s*<?|(?:href|src)=["'])([^\s)>"']+)""", re.M)
-    guides = [*root.glob("*.md"), *(root / "docs").glob("*.md"),
-              *(root / "skills").rglob("*.md"), *(root / "templates").rglob("*.md")]
+    # Full addresses count wherever they stand. A path only counts inside a link.
+    file = r"""[^\s<>"'()|`\]]*?\.(?:zip|mp4)(?!\.?\w)"""
+    repository = re.compile(r"https?://(?:github\.com/Real-Fruit-Snacks/rfs-brand/(?:blob|raw|tree)"
+                            r"|raw\.githubusercontent\.com/Real-Fruit-Snacks/rfs-brand)/" + file, re.I)
+    path = re.compile(r"""(?:\]\(\s*<?|^\s*\[[^\]]+\]:\s*<?|(?:href|src)\s*=\s*["']?)(?!\w+:)(""" + file + ")", re.I | re.M)
+    published = re.compile(re.escape(SITE).replace("https", "https?") + f"({file})", re.I)
+    skipped = {".git", ".venv", "node_modules", "dist", "target", "__pycache__"}
+    guides = []
+    for folder, folders, names in os.walk(root):
+        folders[:] = sorted(set(folders) - skipped)
+        guides += [Path(folder, name) for name in sorted(names)
+                   if name.endswith(".md") and name.casefold() not in {"agents.md", "agents.override.md"}]
+    guides += [text for text in [root / "docs/llms.txt"] if text.is_file()]
     count = 0
     for guide in guides:
-        for ref in link.findall(guide.read_text(encoding="utf-8")):
-            url = urlsplit(ref)
-            if not url.path.endswith((".zip", ".mp4")):
-                continue
-            if not url.scheme or repository.match(ref):
-                raise ValueError(f"Link to {SITE} instead of {ref} in {guide.relative_to(root).as_posix()}")
-            if ref.startswith(SITE):
-                if not (root / "docs" / ref.removeprefix(SITE).partition("#")[0]).is_file():
-                    raise ValueError(f"Missing download {ref} in {guide.relative_to(root).as_posix()}")
-                count += 1
+        name, text = guide.relative_to(root).as_posix(), guide.read_text(encoding="utf-8")
+        inside = repository.search(text) or path.search(text)
+        if inside:
+            raise ValueError(f"Link to {SITE} instead of {inside[inside.lastindex or 0]} in {name}")
+        for download in published.findall(text):
+            if not (root / "docs" / unquote(download)).is_file():
+                raise ValueError(f"Missing download {SITE}{download} in {name}")
+            count += 1
     print(f"[ok] {count} download links in {len(guides)} guides point to the site")
 
 
