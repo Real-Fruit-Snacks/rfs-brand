@@ -89,15 +89,7 @@ jobs:
         run: python -m ruff check .
       - name: Check generated artwork, themes and skill
         run: |
-          python tools/make-marks.py
-          python tools/make-icons.py
-          python tools/make-avatar.py
-          python tools/make-afterglow.py
-          python tools/make-org-art.py
-          python tools/make-cover.py docs/assets/cover.toml
-          python tools/make-product-examples.py
-          python tools/make-art-kit.py
-          python tools/make-tokens.py
+          python tools/make-all.py
           python tools/verify-brand.py
           python tools/check-manual.py
           git diff --exit-code --stat -- '*.svg' 'brand/tokens/*' 'docs/assets/*.js' 'docs/assets/*.css' 'docs/starter.html' 'skills/*'

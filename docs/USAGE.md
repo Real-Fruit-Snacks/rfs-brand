@@ -212,19 +212,13 @@ The generators use Python 3.11+ with `fonttools`, `brotli`, `resvg-py` and `pill
 
 ```powershell
 python -m pip install fonttools brotli resvg-py pillow
-python tools/make-marks.py
-python tools/make-product-examples.py
-python tools/make-icons.py
-python tools/make-avatar.py
-python tools/make-afterglow.py
-python tools/make-org-art.py
-python tools/make-cover.py docs/assets/cover.toml
-python tools/make-art-kit.py
-python tools/make-tokens.py
+python tools/make-all.py
 python tools/check-manual.py
 python tools/verify-brand.py
 python tools/verify-brand.py --repo ../<target-repo> --json
 ```
+
+`make-all.py` runs the nine generators one after another. While you work on one drawing, run only its own generator, such as `python tools/make-icons.py`.
 
 After changing a stylesheet, token, template or skill file, `python tools/make-downloads.py` rebuilds every ZIP the manual links to without drawing the artwork again. A ZIP that already holds the same files keeps its bytes. The [Pages workflow](../.github/workflows/pages.yml) runs the same command before it publishes the site.
 
