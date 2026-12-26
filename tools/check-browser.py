@@ -559,7 +559,7 @@ def chapter_print(page, url):
     page.add_init_script("""const load = window.fetch;
       window.modes = [];
       window.fetch = (url, options) => { modes.push(options.cache); return load(url, options); };""")
-    page.goto(url + "starter.html")
+    total = page.locator("#chapter-files").evaluate("template => template.content.children.length")
     files = re.compile(CHAPTER_CODE.pattern + r"|/repository-overhaul")
     printed = []
 
@@ -568,14 +568,21 @@ def chapter_print(page, url):
             printed.append(route.request.headers.get("cache-control"))
         route.fulfill(body="")
 
+    def reopen():
+        page.goto(url + "starter.html")
+        page.goto(url)
+
     page.route(files, empty)
-    page.goto(url)
-    total = page.locator("#chapter-files").evaluate("template => template.content.children.length")
-    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    reopen()
+    for _ in range(2):
+        page.evaluate("dispatchEvent(new Event('beforeprint'))")
     page.wait_for_function(f"modes.length === {total}")
-    page.evaluate("dispatchEvent(new Event('beforeprint'))")
     assert not ready(page), "An empty file counts as one that ran"
-    assert printed[:total] == [None] * total and "no-cache" in printed[total:], "Printing asked the browser again"
+    assert printed == [None] * total + ["no-cache"] * total, "Printing again asked the browser, not the server"
+    assert page.evaluate("modes") == ["reload"] * total, "The download after printing asked the browser, not the server"
+    reopen()
+    page.keyboard.press("Shift")
+    page.wait_for_function(f"modes.length === {total}")
     page.unroute(files)
     # Only a request that has its empty answer is made again.
     for _ in range(40):

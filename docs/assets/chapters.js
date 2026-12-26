@@ -209,6 +209,7 @@
         ask.send();
         if (ask.status === 200) file.text = ask.responseText || null;
       } catch {}
+      if (file.text === null) file.cache = "reload";
     }
     download();
     hold(() => { for (let file; (file = files.find(canRun));) run(file); });
