@@ -204,6 +204,7 @@
     for (const file of files.filter(({ text }) => text === null)) {
       const ask = new XMLHttpRequest();
       ask.open("GET", file.url, false);
+      if (file.cache === "reload") ask.setRequestHeader("Cache-Control", "no-cache");
       try {
         ask.send();
         if (ask.status === 200) file.text = ask.responseText || null;
