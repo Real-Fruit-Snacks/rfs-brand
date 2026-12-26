@@ -394,6 +394,16 @@ def chapter_requests(page, url):
     expect(page.locator("#editor-use")).to_be_visible()
 
 
+def chapter_handover(page, url):
+    """A message chosen in Voice shows up in chapter 03, even if that script arrives after the click."""
+    with held_code(page, "**/typography.js*"):
+        page.goto(url + "#voice")
+        page.locator("#voice-preview").click()
+    all_ready(page)
+    expect(page.locator(".type-message")).to_be_visible()
+    expect(page.locator("#type-tester-input")).to_be_hidden()
+
+
 def chapter_coverage(page, url):
     """Without a connection, on paper and for a browser's own search, the whole manual is there."""
     page.goto(url)
@@ -439,6 +449,7 @@ def chapter_code(browser, url, slow_url):
         (chapter_places, url, "no-preference"),
         (chapter_hands, url, "no-preference"),
         (chapter_requests, slow_url, "no-preference"),
+        (chapter_handover, url, "no-preference"),
         (chapter_coverage, url, "no-preference"),
         (chapter_browsers, url, "no-preference"),
     ):

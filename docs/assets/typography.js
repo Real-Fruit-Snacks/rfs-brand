@@ -55,7 +55,6 @@
       : instructions;
     preview();
   }
-  if ("chosen" in fromVoice.dataset) showMessage(true);
   fromVoice.addEventListener("click", () => showMessage(true));
   specimen.querySelector("#type-return").addEventListener("click", () => {
     showMessage(false);
@@ -83,7 +82,9 @@
 
   toolbar.hidden = false;
   input.addEventListener("input", preview);
-  preview();
+  // The message may have been chosen in Voice before this script was here.
+  if ("chosen" in fromVoice.dataset) showMessage(true);
+  else preview();
   measure();
   window.addEventListener("resize", measure);
 
