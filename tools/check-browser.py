@@ -4,14 +4,18 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import re
 import tempfile
 from threading import Thread
+import time
 from urllib.parse import urlsplit
 from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
+CHAPTERS = ("identity", "color", "type", "icons", "components", "motion", "art-covers", "kit")
+CHAPTER_CODE = re.compile(r"/assets/(?!brand\b|rfs-motion\b)[\w-]+\.js")
 
 
 class Server(ThreadingHTTPServer):
@@ -21,14 +25,24 @@ class Server(ThreadingHTTPServer):
 
 class Handler(SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    code_delay = 0
+
+    def do_GET(self):
+        if CHAPTER_CODE.search(self.path):
+            time.sleep(self.code_delay)
+        super().do_GET()
 
     def log_message(self, *args):
         pass
 
 
+class SlowHandler(Handler):
+    code_delay = .4
+
+
 @contextmanager
-def serve(folder):
-    with Server(("127.0.0.1", 0), partial(Handler, directory=str(folder))) as server:
+def serve(folder, handler=Handler):
+    with Server(("127.0.0.1", 0), partial(handler, directory=str(folder))) as server:
         worker = Thread(target=server.serve_forever, daemon=True)
         worker.start()
         try:
@@ -182,6 +196,81 @@ def steady_examples(page):
     assert not shifts, f"Changing a demo moved a control: {shifts[:4]}"
 
 
+def ready(page):
+    return page.evaluate("Array.from(document.querySelectorAll('.doc-section[data-ready]'), el => el.id)")
+
+
+def visit(page, chapter):
+    """Go to a chapter as a link does and wait until its scripts have run."""
+    page.evaluate("id => { location.hash = id; }", chapter)
+    expect(page.locator(f"#{chapter}[data-ready]")).to_have_count(1)
+
+
+def resting_top(page, section):
+    """Where a section stands in the window once the page has stopped moving."""
+    return page.evaluate("""async id => {
+      const pane = document.querySelector("#page-scroll");
+      for (let last = -1, still = 0; still < 6; last = pane.scrollTop) {
+        await new Promise(done => setTimeout(done, 50));
+        still = pane.scrollTop === last ? still + 1 : 0;
+      }
+      return document.getElementById(id).getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    }""", section)
+
+
+def chapter_code(browser, url):
+    """The manual must read the same whenever a chapter's scripts arrive."""
+    errors = []
+    for motion in ("no-preference", "reduce"):
+        context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion=motion)
+        page = context.new_page()
+        page.set_default_timeout(20000)
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        # The cover's own links, before any code is here. The chapters in between stay asleep.
+        page.goto(url)
+        page.locator('.hero-actions a[href="#favicons"]').click()
+        page.wait_for_selector("#identity[data-ready]", state="attached")
+        assert 0 <= resting_top(page, "favicons") <= 60, "The favicon link missed its section"
+        page.goto(url + "starter.html")
+        page.goto(url)
+        page.locator(".hero-cue").click()
+        page.wait_for_selector("#art-covers[data-ready]", state="attached")
+        assert 0 <= resting_top(page, "assets") <= 60, "The artwork link missed its section"
+        assert "color" not in ready(page), "A link ran the chapters that it passed"
+        # Reading upwards into a chapter that grows. The text in view has to stay in place.
+        page.goto(url + "starter.html")
+        page.goto(url + "#type")
+        page.wait_for_selector("#color[data-ready]", state="attached")
+        top = resting_top(page, "type")
+        assert 0 <= top <= 60, "A direct address missed its chapter"
+        page.mouse.move(700, 500)
+        page.mouse.wheel(0, -300)
+        assert abs(resting_top(page, "type") - top - 300) <= 2, "The page moved while a chapter loaded"
+        # The End key, with the last chapter still to grow.
+        page.goto(url + "starter.html")
+        page.goto(url)
+        page.locator("#page-scroll").focus()
+        page.keyboard.press("End")
+        page.wait_for_selector("#kit[data-ready]", state="attached")
+        resting_top(page, "kit")
+        left = page.locator("#page-scroll").evaluate("el => el.scrollHeight - el.clientHeight - el.scrollTop")
+        assert left <= 2, "The End key stopped before the end"
+        # Every script has been fetched after the first scroll, so the connection can go.
+        page.wait_for_load_state("networkidle")
+        context.set_offline(True)
+        for chapter in reversed(CHAPTERS):
+            visit(page, chapter)
+        context.set_offline(False)
+        # Printing right after loading covers the whole manual.
+        page.goto(url + "starter.html")
+        page.goto(url)
+        page.evaluate("dispatchEvent(new Event('beforeprint'))")
+        assert ready(page) == list(CHAPTERS), "Printing left out a chapter"
+        context.close()
+    assert not errors, errors
+    print("[ok] Chapter code with a slow connection, links, scrolling up, offline and print")
+
+
 def manual(page, url):
     page.goto(url + "#composition")
     page.evaluate("document.fonts.ready")
@@ -190,6 +279,8 @@ def manual(page, url):
                                 .map(link => link.href)""")
     assert not missing, f"Missing stylesheet content: {missing}"
     expect(page.locator('meta[name=color-scheme]')).to_have_attribute("content", "dark")
+    for chapter in CHAPTERS:
+        visit(page, chapter)
     chapters = page.locator(".menu-toggle")
     compact = chapters.is_visible()
     if compact:
@@ -286,6 +377,8 @@ def main():
             archive.extractall(folder)
         browser = engine.chromium.launch()
         with serve(DOCS) as manual_url, serve(folder) as starter_url:
+            with serve(DOCS, SlowHandler) as slow_url:
+                chapter_code(browser, slow_url)
             for width in (320, 550, 1280):
                 errors, media = [], []
                 page = browser.new_page(viewport={"width": width, "height": 940},
