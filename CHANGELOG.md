@@ -2,6 +2,11 @@
 
 The [latest release](https://github.com/Real-Fruit-Snacks/rfs-brand/releases/latest) includes the complete kit and individual files for existing projects.
 
+## Unreleased
+
+- The artwork is now under the MIT license too, as the tools already were. The RFS name and mark stay reserved, and the field recordings in the films belong to the people and parks credited.
+- The brand check compares the list of projects in rfs.tools with their covers.
+
 ## 3.3.2 (2026-12-20)
 
 - Keep controls in place when a label wraps, an icon sequence plays or a field shows an error. Test intermediate widths and enlarged text inside the panels.

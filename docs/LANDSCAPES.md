@@ -92,7 +92,7 @@ The fireflies blink in silence. Crickets on the right and chorus frogs on the le
 
 Field recordings come from the National Park Service [Natural Sounds gallery](https://www.nps.gov/subjects/sound/gallery.htm), [Yellowstone](https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm), [Glacier Bay](https://www.nps.gov/glba/learn/nature/soundclips.htm), [Isle Royale](https://www.nps.gov/isro/learn/water-soundscape.htm) and [Rocky Mountain](https://www.nps.gov/romo/learn/photosmultimedia/soundlibrary.htm) National Parks. The original listings and recording credits are below. Source links open the NPS website. See the [National Park Service disclaimer](https://www.nps.gov/aboutus/disclaimer.htm) for its general policy.
 
-The films are constructed scenes. Recorded sounds were edited, combined with generated effects, and placed to match the action. The recordings document other places and times.
+The films are constructed scenes. Recorded sounds were edited, combined with generated effects, and placed to match the action. The recordings document other places and times. They are not under this repository's MIT license.
 
 <a id="americanrobins1"></a>
 - [American robin](https://www.nps.gov/yell/learn/photosmultimedia/sounds-americanrobins.htm), Yellowstone National Park. NPS & MSU Acoustic Atlas / Jennifer Jerrett.
