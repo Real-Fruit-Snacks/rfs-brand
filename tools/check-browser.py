@@ -268,6 +268,20 @@ def chapter_links(page, url):
     page.mouse.wheel(0, -300)
     all_ready(page)
     assert abs(resting_top(page, "#type") - top - 300) <= 2, "The page moved while the chapters loaded"
+    # Chromium does not go to the address by itself on a reload.
+    page.goto(url + "starter.html")
+    page.goto(url + "#kit")
+    resting_top(page, "#kit")
+    page.reload()
+    page.wait_for_function("document.querySelector('#page-scroll').scrollTop > 0")
+    assert 0 <= resting_top(page, "#kit") <= 60, "A reload missed the section in the address"
+    # The code of a section makes it taller, so its start has to stay in place, not the text further down.
+    page.goto(url + "starter.html")
+    with held_code(page):
+        page.goto(url + "#contrast")
+        top = resting_top(page, "#contrast")
+    all_ready(page)
+    assert abs(resting_top(page, "#contrast") - top) <= 2, "The section moved away from where its link went"
     # The last chapter grows when its code runs, which moves the end of the page.
     page.goto(url + "starter.html")
     page.goto(url)
@@ -276,7 +290,7 @@ def chapter_links(page, url):
     all_ready(page)
     resting_top(page, "#kit")
     left = page.locator("#page-scroll").evaluate("el => el.scrollHeight - el.clientHeight - el.scrollTop")
-    assert left <= 2, "The End key stopped before the end"
+    assert left < 1, f"The End key stopped {left} px before the end"
     # On a busy computer a smooth scroll goes on without scroll events for a while.
     page.add_init_script("""let count = 0;
       addEventListener("scroll", event => { if (++count > 2) event.stopImmediatePropagation(); }, true);""")
@@ -379,6 +393,24 @@ def chapter_hands(page, url):
     page.wait_for_timeout(300)
     page.reload()
     assert resting_top(page, "#top") == -900, "A reload lost the reading position"
+
+
+def chapter_turns(page, url):
+    """No script runs between a key that can scroll and the end of that scroll."""
+    page.add_init_script("window.requestIdleCallback = step => { window.step = step; };")
+    page.goto(url)
+    page.keyboard.press("Shift")
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(600)
+    changes = """key => {
+      const before = document.documentElement.outerHTML;
+      if (key) dispatchEvent(new KeyboardEvent("keydown", { key }));
+      step();
+      return document.documentElement.outerHTML !== before;
+    }"""
+    assert not page.evaluate(changes, "End"), "A script ran although a key was just pressed"
+    page.wait_for_timeout(600)
+    assert page.evaluate(changes, ""), "No script ran after the pause"
 
 
 def chapter_zoom(page, url):
@@ -485,6 +517,7 @@ def chapter_coverage(page, url):
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
     assert ready(page) == list(CHAPTERS), "Printing left out a chapter"
     expect(page.locator("#kit-count")).to_contain_text("0 of")
+    assert not page.locator("#page-scroll").evaluate("pane => pane.style.overflowAnchor"), "Printing changed how the page scrolls"
     # A page that nobody touches, so a search from the browser's menu finds everything.
     page.goto(url + "starter.html")
     page.clock.install()
@@ -499,11 +532,33 @@ def chapter_coverage(page, url):
 
 
 def chapter_browsers(page, url):
-    """An older browser has no findLast. Zooming in on a phone makes innerHeight smaller than the page."""
+    """An older browser has no findLast. Zooming in on a phone makes innerHeight smaller than the page.
+    Safari runs the scripts of the page before its stylesheets are there."""
     page.add_init_script("delete Array.prototype.findLast; Object.defineProperty(window, 'innerHeight', { get: () => 300 });")
     page.goto(url + "#icons")
     all_ready(page)
     expect(page.locator('#chapters a[href="#icons"]')).to_have_attribute("aria-current", "location")
+    size = page.locator(".type-metrics").first.inner_text()
+    page.route(url + "index.html", lambda route: route.fulfill(
+        content_type="text/html", body=route.fetch().text().replace('rel="stylesheet"', 'rel="stylesheet" media="not all"')))
+    page.goto(url + "index.html#type")
+    page.wait_for_load_state("networkidle")
+    assert not ready(page), "Scripts ran before the stylesheets"
+    page.evaluate("""() => {
+      for (const link of document.querySelectorAll('link[rel="stylesheet"]')) link.media = "all";
+    }""")
+    page.wait_for_function("getComputedStyle(document.querySelector('#page-scroll')).overflowY !== 'visible'")
+    page.evaluate("dispatchEvent(new Event('load'))")
+    all_ready(page)
+    assert page.locator(".type-metrics").first.inner_text() == size, "A script measured the page without its styles"
+
+
+def chapter_disk(page, url):
+    """The manual also works when it is opened from disk, and a link into it goes to its section."""
+    page.goto((DOCS / "index.html").as_uri() + "#library")
+    page.wait_for_load_state()
+    expect(page.locator("#library-title")).to_have_text("Afterglow / Dawn")
+    assert abs(resting_top(page, "#library")) <= 60, "The address missed its section"
 
 
 def chapter_code(browser, url, slow_url):
@@ -513,11 +568,13 @@ def chapter_code(browser, url, slow_url):
         (chapter_links, slow_url, "reduce"),
         (chapter_places, url, "no-preference"),
         (chapter_hands, url, "reduce"),
+        (chapter_turns, url, "no-preference"),
         (chapter_zoom, url, "no-preference"),
         (chapter_requests, slow_url, "no-preference"),
         (chapter_handover, url, "no-preference"),
         (chapter_coverage, url, "no-preference"),
         (chapter_browsers, url, "no-preference"),
+        (chapter_disk, url, "no-preference"),
     ):
         errors = []
         page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion=motion)

@@ -100,6 +100,7 @@
       .filter((mark) => inView(mark) && mark.box.top >= top && (mark.box.top <= middle || !mark.el.matches(":target")));
     const nearest = atEnd ? [] : seen.flatMap((el) => Array.from(el.querySelectorAll(TEXT), measure)).filter(inView)
       .sort((a, b) => Math.abs(a.box.top - middle) - Math.abs(b.box.top - middle));
+    // Until the last script ran, or Safari corrects the same change once more.
     pane.style.overflowAnchor = "none";
     change();
     // A script can replace or hide the text that was nearest.
@@ -117,14 +118,14 @@
   let waiting = false;
   let still = 0;
   function soon() {
-    if (waiting || still) return;
+    if (waiting) return;
     waiting = true;
     if (window.requestIdleCallback) requestIdleCallback(step, { timeout: 500 });
     else setTimeout(step, 30);
   }
   function step() {
     waiting = false;
-    // Some browsers get here before the stylesheets. The load event calls again.
+    // Safari can get here before the stylesheets. The load event calls again.
     if (still || getComputedStyle(pane).overflowY === "visible") return;
     const file = inOrder(canRun);
     if (file) {
@@ -132,8 +133,6 @@
       soon();
       return;
     }
-    // Some parts settle their height a moment after their script.
-    if (atEnd) hold(() => {});
     pane.style.overflowAnchor = "";
   }
   // Not while the page moves. A change in height would end a smooth scroll early or move its destination.
@@ -205,5 +204,6 @@
     }
     download();
     hold(() => { for (let file; (file = files.find(canRun));) run(file); });
+    soon();
   });
 })();
