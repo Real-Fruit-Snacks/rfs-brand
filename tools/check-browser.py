@@ -395,6 +395,37 @@ def chapter_hands(page, url):
     assert resting_top(page, "#top") == -900, "A reload lost the reading position"
 
 
+def chapter_selection(page, url):
+    """A click or a selection in a text does not move or change it when the scripts arrive."""
+    text = "#type-out-display"
+    with held_code(page):
+        page.goto(url)
+        page.mouse.move(640, 500)
+        # To the middle, where it is the text that stays in place.
+        for _ in range(3):
+            page.mouse.wheel(0, resting_top(page, text) - 413)
+        page.locator(text).dblclick(position={"x": 40, "y": 30})
+        before = resting_top(page, text)
+        selected = page.evaluate("getSelection().toString()")
+        assert selected.strip().lower() == "built", f"The double click selected {selected!r}"
+        page.evaluate("""() => {
+          const walk = document.createTreeWalker(document.querySelector("#page-scroll"), NodeFilter.SHOW_TEXT);
+          window.texts = [];
+          for (let node; (node = walk.nextNode());) {
+            const el = node.parentElement;
+            if (node.data.trim() && el.checkVisibility() && !el.closest("button, .visually-hidden")) texts.push([el, node, node.data]);
+          }
+        }""")
+    all_ready(page)
+    moved = resting_top(page, text) - before
+    assert abs(moved) <= 2, f"The text moved {moved:.0f} px after a click on it"
+    assert page.evaluate("getSelection().toString()") == selected, "The selection is gone"
+    # reserveLabel in rfs-motion.js has to put its text into a new element.
+    rewritten = page.evaluate("""() => texts.filter(([el, node, data]) => !node.isConnected && el.isConnected &&
+      el.textContent === data && !el.querySelector(".rfs-label-slot")).map(([, , data]) => data)""")
+    assert not rewritten, f"Scripts wrote the same text again: {rewritten}"
+
+
 def chapter_turns(page, url):
     """No script runs between a key that can scroll and the end of that scroll."""
     page.add_init_script("window.requestIdleCallback = step => { window.step = step; };")
@@ -568,6 +599,7 @@ def chapter_code(browser, url, slow_url):
         (chapter_links, slow_url, "reduce"),
         (chapter_places, url, "no-preference"),
         (chapter_hands, url, "reduce"),
+        (chapter_selection, url, "no-preference"),
         (chapter_turns, url, "no-preference"),
         (chapter_zoom, url, "no-preference"),
         (chapter_requests, slow_url, "no-preference"),

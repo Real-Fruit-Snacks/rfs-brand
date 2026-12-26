@@ -379,7 +379,7 @@
 
 /* 05.2 · One export drives all four indicators. */
 (() => {
-  const { codeSample, status } = window.RFSManual;
+  const { codeSample, setText, status } = window.RFSManual;
   const root = document.getElementById("loaders");
   const get = id => root.querySelector("#ld-" + id);
   const sample = codeSample("snip-loaders", "progress indicator");
@@ -410,10 +410,11 @@
     }
     window.RFS.setLadder(get("led"), busy ? null : value);
     root.dataset.done = String(done);
-    get("led-val").textContent = busy ? label : get("led").querySelectorAll(".is-lit").length + " / 20";
-    get("dmx-val").textContent = get("beam-val").textContent = label;
-    get("ring-txt").textContent = ring;
-    get("scrub-out").textContent = busy ? "—" : label;
+    setText(get("led-val"), busy ? label : get("led").querySelectorAll(".is-lit").length + " / 20");
+    setText(get("dmx-val"), label);
+    setText(get("beam-val"), label);
+    setText(get("ring-txt"), ring);
+    setText(get("scrub-out"), busy ? "—" : label);
     const examples = [
       '<div class="rfs-progress-dmx-shell">\n  ' + bar("rfs-progress-dmx") + '\n</div>',
       bar("rfs-progress"),

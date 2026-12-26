@@ -1,6 +1,7 @@
 (() => {
   "use strict";
 
+  const { setText } = window.RFSManual;
   const palette = document.getElementById("palette");
   const table = palette.querySelector("tbody");
   const query = palette.querySelector("#palette-query");
@@ -140,7 +141,7 @@
 
   for (const hero of palette.querySelectorAll("[data-color]")) {
     const hex = value(hero.dataset.color, "dark");
-    hero.querySelector(".palette-hex span").textContent = hex;
+    setText(hero.querySelector(".palette-hex span"), hex);
     hero.dataset.copyColor = hex;
   }
 
@@ -713,7 +714,7 @@
       wash.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: "ease-out" });
     }
     current = cue;
-    lighting.querySelector("#cyc-code").textContent = "LX " + cue.lx + " / " + mode + (isDefault ? " default" : "");
+    setText(lighting.querySelector("#cyc-code"), "LX " + cue.lx + " / " + mode + (isDefault ? " default" : ""));
     lighting.querySelector("#cyc-name").textContent = cue.name.replace(" ", "\n");
     cueUse.textContent = use;
     cueAdvice.textContent = advice;

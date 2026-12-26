@@ -38,9 +38,9 @@
       if (kind === "ambient") get("afterglow-still").href = artURL(file);
     }
     get("banner-replay").hidden = get("board-toggle-play").hidden = reduced.matches;
-    get("banner-help").textContent = reduced.matches
+    window.RFSManual.setText(get("banner-help"), reduced.matches
       ? "[i] Reduced motion is on. The preview is still. You can download the animation."
-      : "Choose Dark or Light to preview this artwork and the examples below.";
+      : "Choose Dark or Light to preview this artwork and the examples below.");
     toggle.textContent = live ? "Stop" : "Play Afterglow";
     board.textContent = live ? "[i] Playing · 18 s loop" : "[i] Still preview";
   }
