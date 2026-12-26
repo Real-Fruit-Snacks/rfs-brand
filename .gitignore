@@ -5,3 +5,6 @@ __pycache__/
 # Keep working instructions local. The kit ships an example for new checkouts.
 AGENTS.md
 AGENTS.override.md
+
+# Built by tools/make-downloads.py when the site deploys.
+/docs/assets/**/*.zip
