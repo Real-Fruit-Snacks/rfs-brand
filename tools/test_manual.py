@@ -5,6 +5,7 @@ from pathlib import Path
 import runpy
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 
 manual = runpy.run_path(str(Path(__file__).with_name("check-manual.py")))
@@ -77,6 +78,14 @@ class DownloadLinkTest(unittest.TestCase):
             self.check("[Kit](assets/kit.zip)", name)
 
 
+class VersionTest(unittest.TestCase):
+    def test_old_version_fails(self):
+        check = manual["check_versions"]
+        check({"index.html": '<img src="a.svg?v=2.0.0"><img src="b.svg?v=sunrise-2">', "art.js": 'name + "?v=2.0.0"'}, "2.0.0")
+        with self.assertRaisesRegex(ValueError, "art.js asks for a file of version 1.9.0"):
+            check({"index.html": "a.svg?v=2.0.0", "art.js": 'name + "?v=1.9.0"'}, "2.0.0")
+
+
 class ChapterFilesTest(unittest.TestCase):
     PAGE = """<section class="doc-section" id="color"></section><section class="doc-section" id="kit"></section>
       <template><script data-chapter="color" src="assets/data.js?v=1"></script>
@@ -96,6 +105,13 @@ class ChapterFilesTest(unittest.TestCase):
     def test_complete_list_passes(self):
         self.check()
 
+    def test_the_page_is_checked(self):
+        for name in ("check_versions", "check_chapter_files"):
+            stop = Mock(side_effect=ValueError(name))
+            with (self.subTest(name), patch.dict(manual["check_page"].__globals__, {name: stop}),
+                  self.assertRaisesRegex(ValueError, name)):
+                manual["check_page"]()
+
     def test_unknown_chapter_and_empty_chapter_fail(self):
         for old, new in (('data-chapter="kit"', 'data-chapter="kits"'), ('data-chapter="kit"', 'data-chapter="color"')):
             with self.subTest(new), self.assertRaisesRegex(ValueError, "data-chapter"):
@@ -106,10 +122,25 @@ class ChapterFilesTest(unittest.TestCase):
             with self.subTest(name), self.assertRaisesRegex(ValueError, "kit.js reads"):
                 self.check(scripts={"kit.js": f"readText('{name}')"})
 
+    def test_no_file_is_listed_twice(self):
+        with self.assertRaisesRegex(ValueError, "listed twice"):
+            self.check("<link", '<script data-chapter="kit" src="assets/kit.js?v=1"></script><link')
+
+    def test_second_space_fails(self):
+        # chapters.js would look for a file or a chapter without a name.
+        with self.assertRaisesRegex(ValueError, "editor.js has to come after"):
+            self.check('data-needs="assets/data.js"', 'data-needs="assets/data.js "')
+        with self.assertRaisesRegex(ValueError, "data-chapter"):
+            self.check('data-chapter="kit" src', 'data-chapter="color  kit" src')
+
     def test_shared_data_must_be_named_and_come_first(self):
         for old, new in ((' data-needs="assets/data.js"', ""), ('data-needs="assets/data.js"', 'data-needs="assets/dat.js"')):
             with self.subTest(new), self.assertRaisesRegex(ValueError, "editor.js has to come after"):
                 self.check(old, new)
+        data = '<script data-chapter="color" src="assets/data.js?v=1"></script>'
+        page = self.PAGE.replace(data, "").replace('<script data-chapter="kit"', data + '<script data-chapter="kit"')
+        with patch.object(self, "PAGE", page), self.assertRaisesRegex(ValueError, "editor.js has to come after"):
+            self.check()
         with self.assertRaisesRegex(ValueError, "data.js has to come after"):
             self.check(scripts={"data.js": "window.RFSData = window.RFSKit;", "kit.js": "window.RFSKit = {};"})
 

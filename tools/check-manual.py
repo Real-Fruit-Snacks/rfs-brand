@@ -150,8 +150,9 @@ class Manual(HTMLParser):
             if "download" in attr:
                 self.downloads.add(attr["href"])
         if "data-chapter" in attr:
-            self.files.append(((attr.get("src") or attr["href"]).split("?")[0],
-                               attr["data-chapter"].split(), attr.get("data-needs", "").split()))
+            # Split like chapters.js does, so a second space is a mistake here as well.
+            self.files.append(((attr.get("src") or attr["href"]).split("?")[0], attr["data-chapter"].split(" "),
+                               attr["data-needs"].split(" ") if attr.get("data-needs") else []))
         for key in ("href", "src", "data-static-src", "data-anim-src", "data-live-src"):
             if attr.get(key):
                 self.refs.add(attr[key])
@@ -176,6 +177,9 @@ def check_page():
     numbers = re.findall(r'class="sub-tag">(\d+\.\d+) /', source)
     if page.numbers != numbers:
         raise ValueError(f"Expected section numbers {page.numbers}, found {numbers}")
+    scripts = {path.name: path.read_text(encoding="utf-8") for path in ASSETS.glob("*.js")}
+    check_versions({"index.html": source, **scripts}, json.loads((ASSETS / "rfs.tokens.json").read_bytes())["meta"]["version"])
+    check_chapter_files(page, scripts)
     for ref in sorted(page.refs):
         url = urlsplit(ref)
         if url.scheme or url.netloc:
@@ -194,9 +198,16 @@ def check_page():
     for token, value in re.findall(r"<dt>(--rfs-[\w-]+)</dt><dd>([^<]+)</dd>", source):
         if f"{token}: {value};" not in css:
             raise ValueError(f"Check reference value for {token}")
-    check_chapter_files(page, {path.name: path.read_text(encoding="utf-8") for path in ASSETS.glob("*.js")})
     print(f"[ok] {page.chapter} chapters, {len(page.targets)-page.chapter} sections, "
           f"{len(page.ids)} unique IDs, {len(page.downloads)} download destinations")
+
+
+def check_versions(sources, version):
+    """An old ?v= would keep showing visitors the file that their browser has from the last release."""
+    for name, source in sources.items():
+        for found in re.findall(r"\?v=(\d[\w.-]*)", source):
+            if found != version:
+                raise ValueError(f"{name} asks for a file of version {found}, not {version}")
 
 
 def check_chapter_files(page, scripts):
