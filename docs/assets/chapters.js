@@ -14,7 +14,7 @@
     };
   });
   const footer = document.querySelector(".site-footer");
-  const images = document.querySelectorAll("img[data-ahead]");
+  const images = Array.from(document.querySelectorAll("img[data-ahead]"));
   const topOf = (el) => el.getBoundingClientRect().top;
 
   // The chapter the reader is going to comes first, then the others from first to last.
@@ -49,7 +49,7 @@
   function download() {
     for (let file; open < 3 && (file = inOrder(({ text, asked }) => text === null && !asked));) request(file);
     // Not earlier, because browsers do not try an image again.
-    if (files.every(({ text }) => text !== null)) for (const image of images) image.loading = "eager";
+    if (files.every(({ text }) => text !== null)) for (const image of images.splice(0)) image.loading = "eager";
   }
   // Without one of its files a part of a chapter stays plain text, so ask again whenever the page comes to rest.
   function retry() {
