@@ -16,10 +16,10 @@ from playwright.sync_api import expect, sync_playwright
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 CHAPTERS = ("identity", "color", "type", "icons", "components", "motion", "art-covers", "kit")
-CHAPTER_CODE = re.compile(r"/assets/(?!brand\b|rfs-motion\b)[\w-]+\.js")
+CHAPTER_CODE = re.compile(r"/assets/(?!brand\b|chapters\b|rfs-motion\b)[\w-]+\.js")
 
 # What the manual may load before the reader does anything, with text compressed as GitHub Pages
-# sends it. It is 417 KiB in 20 requests. Raise a limit only for something the first view needs.
+# sends it. It is 418 KiB in 21 requests. Raise a limit only for something the first view needs.
 FIRST_VIEW_KIB = 460
 FIRST_VIEW_REQUESTS = 24
 
@@ -206,22 +206,32 @@ def ready(page):
     return page.evaluate("Array.from(document.querySelectorAll('.doc-section[data-ready]'), el => el.id)")
 
 
-def visit(page, chapter):
-    """Go to a chapter as a link does and wait until its scripts have run."""
-    page.evaluate("id => { location.hash = id; }", chapter)
-    expect(page.locator(f"#{chapter}[data-ready]")).to_have_count(1)
-
-
-def resting_top(page, section):
-    """Where a section stands in the window once the page has stopped moving."""
-    return page.evaluate("""async id => {
+def resting_top(page, selector):
+    """Where something stands in the window once the page has stopped moving."""
+    return page.evaluate("""async selector => {
       const pane = document.querySelector("#page-scroll");
       for (let last = -1, still = 0; still < 6; last = pane.scrollTop) {
         await new Promise(done => setTimeout(done, 50));
         still = pane.scrollTop === last ? still + 1 : 0;
       }
-      return document.getElementById(id).getBoundingClientRect().top - pane.getBoundingClientRect().top;
-    }""", section)
+      return document.querySelector(selector).getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    }""", selector)
+
+
+def all_ready(page, missing=0):
+    """The scripts run in idle time, which a busy computer has little of."""
+    expect(page.locator(".doc-section[data-ready]")).to_have_count(len(CHAPTERS) - missing, timeout=20000)
+
+
+@contextmanager
+def held_code(page, files=CHAPTER_CODE):
+    """Keep the chapters' scripts back until the block ends."""
+    held, holding = [], True
+    page.route(files, lambda route: held.append(route) if holding else route.continue_())
+    yield
+    holding = False
+    for route in held:
+        route.continue_()
 
 
 def first_view(browser, url, width):
@@ -243,57 +253,203 @@ def first_view(browser, url, width):
     print(f"[ok] First view at {width} px: {size / 1024:.0f} KiB in {len(responses)} requests")
 
 
-def chapter_code(browser, url):
-    """The manual must read the same whenever a chapter's scripts arrive."""
-    errors = []
-    for motion in ("no-preference", "reduce"):
-        context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion=motion)
-        page = context.new_page()
+def chapter_links(page, url):
+    """Links, addresses and keys go to the same place as on a page that is complete from the start."""
+    for link, section in (('.hero-actions a[href="#favicons"]', "#favicons"), (".hero-cue", "#assets")):
+        page.goto(url)
+        page.locator(link).click()
+        all_ready(page)
+        assert 0 <= resting_top(page, section) <= 60, f"The link missed {section}"
+    page.goto(url + "starter.html")
+    page.goto(url + "#type")
+    top = resting_top(page, "#type")
+    assert 0 <= top <= 60, "A direct address missed its chapter"
+    page.mouse.move(700, 500)
+    page.mouse.wheel(0, -300)
+    all_ready(page)
+    assert abs(resting_top(page, "#type") - top - 300) <= 2, "The page moved while the chapters loaded"
+    # The last chapter grows when its code runs, which moves the end of the page.
+    page.goto(url + "starter.html")
+    page.goto(url)
+    page.locator("#page-scroll").focus()
+    page.keyboard.press("End")
+    all_ready(page)
+    resting_top(page, "#kit")
+    left = page.locator("#page-scroll").evaluate("el => el.scrollHeight - el.clientHeight - el.scrollTop")
+    assert left <= 2, "The End key stopped before the end"
+    # On a busy computer a smooth scroll goes on without scroll events for a while.
+    page.add_init_script("""let count = 0;
+      addEventListener("scroll", event => { if (++count > 2) event.stopImmediatePropagation(); }, true);""")
+    page.goto(url)
+    page.locator(".hero-cue").click()
+    all_ready(page)
+    assert 0 <= resting_top(page, "#assets") <= 60, "A script cut the way to #assets short"
+
+
+def chapter_places(page, url):
+    """Text that somebody reads stays where it is when scripts add controls above it, in and around its chapter."""
+    # The address, the width of the window and the text to bring to its middle.
+    for address, width, text in (
+        ("", 1280, "#editor-colors h3"),
+        ("", 1280, "#type h2"),
+        ("#voice", 412, "#voice .voice-reason p"),
+        ("#icons", 1280, "#editor-colors h3"),
+        ("#motion", 1280, "#dialogs h3"),
+        ("#kit", 1280, "#covers h3"),
+    ):
+        page.set_viewport_size({"width": width, "height": 900})
+        page.goto(url + "starter.html")
+        with held_code(page):
+            page.goto(url + address)
+            page.mouse.move(width / 2, 500)
+            for _ in range(3):
+                page.mouse.wheel(0, resting_top(page, text) - 440)
+            before = resting_top(page, text)
+            assert abs(before - 440) <= 2 and not ready(page), f"{text} is at {before:.0f} px, {ready(page)} ready"
+        all_ready(page)
+        moved = resting_top(page, text) - before
+        assert abs(moved) <= 2, f"{text} moved {moved:.0f} px when the code ran, coming from {address or 'the cover'}"
+
+
+def chapter_hands(page, url):
+    """Keys, the scrollbar and a reload keep their own place while the scripts arrive."""
+    # A control with the focus, reached backwards from the next chapter.
+    with held_code(page):
+        page.goto(url + "#type")
+        expect(page.locator("#type")).to_be_focused()
+        resting_top(page, "#type")
+        page.keyboard.press("Shift+Tab")
+        assert page.evaluate("document.activeElement.closest('#color') !== null")
+        before = resting_top(page, ":focus")
+    all_ready(page)
+    assert abs(resting_top(page, ":focus") - before) <= 2, "The control with the focus moved"
+    # Dragging the scrollbar while the scripts arrive.
+    page.goto(url + "starter.html")
+    page.goto(url)
+    for left in range(20, 0, -1):
+        page.evaluate("""left => {
+          const pane = document.querySelector("#page-scroll"), text = document.querySelector("#editor-colors h3");
+          const way = text.getBoundingClientRect().top - pane.getBoundingClientRect().top - 440;
+          pane.scrollBy({ top: way / left, behavior: "instant" });
+        }""", left)
+        page.wait_for_timeout(40)
+    all_ready(page)
+    moved = resting_top(page, "#editor-colors h3") - 440
+    assert abs(moved) <= 2, f"The text moved {moved:.0f} px after dragging the scrollbar"
+    # End moves the cursor in a text field, not the page, also while the last chapter is on its way.
+    page.goto(url + "starter.html")
+    with held_code(page, "**/kit.js*"):
+        page.goto(url + "#voice")
+        page.locator("#voice-review summary").click()
+        page.locator("#voice-draft").fill("Export failed")
+        before = resting_top(page, "#voice-draft")
+        page.keyboard.press("End")
+        page.mouse.move(700, 500)
+        page.mouse.wheel(0, 40)
+        resting_top(page, "#voice-draft")
+    all_ready(page)
+    moved = resting_top(page, "#voice-draft") - before
+    assert abs(moved + 40) <= 2, f"End in a text field moved the page by {-40 - moved:.0f} px"
+    # Browsers restore a reading position on reload. The address must not overrule it.
+    page.goto(url + "starter.html")
+    page.add_init_script("""addEventListener("DOMContentLoaded", () => {
+      document.querySelector("#page-scroll")?.scrollTo({ top: 900, behavior: "instant" }); })""")
+    page.goto(url + "#kit")
+    page.wait_for_timeout(300)
+    page.reload()
+    assert resting_top(page, "#top") == -900, "A reload lost the reading position"
+
+
+def chapter_requests(page, url):
+    """The chapter that a reader goes to comes first, the rest a few at a time, and nothing waits without a reason."""
+    asked, open_files, most = [], set(), 0
+
+    def ask(request):
+        nonlocal most
+        if CHAPTER_CODE.search(request.url):
+            asked.append(Path(urlsplit(request.url).path).name)
+            open_files.add(request.url)
+            most = max(most, len(open_files))
+
+    page.on("request", ask)
+    page.on("requestfinished", lambda request: open_files.discard(request.url))
+    page.goto(url)
+    page.locator(".hero-cue").click()
+    all_ready(page)
+    assert set(asked[:3]) <= {"films.js", "artwork.js", "landscapes.js"}, f"A link to chapter 07 asked for {asked[:3]} first"
+    assert most <= 3, f"{most} scripts at once"
+    # A chapter is complete only with all of its files, but the others must not wait for the one that is missing.
+    page.route("**/favicons.js*", lambda route: route.abort())
+    page.route("**/editor-colors.js*", lambda route: route.abort())
+    page.goto(url + "starter.html")
+    page.goto(url + "#voice")
+    all_ready(page, missing=2)
+    page.locator("#voice-preview").click()
+    expect(page.locator(".type-message")).to_be_visible()
+    expect(page.locator("#palette-query")).to_be_visible()
+    page.unroute("**/favicons.js*")
+    page.unroute("**/editor-colors.js*")
+    page.evaluate("dispatchEvent(new Event('online'))")
+    all_ready(page)
+    expect(page.locator("#editor-use")).to_be_visible()
+
+
+def chapter_coverage(page, url):
+    """Without a connection, on paper and for a browser's own search, the whole manual is there."""
+    page.goto(url)
+    page.mouse.move(700, 500)
+    page.mouse.wheel(0, 100)
+    all_ready(page)
+    page.wait_for_load_state("networkidle")
+    page.context.set_offline(True)
+    page.locator('#chapters a[href="#kit"]').evaluate("link => link.click()")
+    expect(page.locator("#kit-count")).to_contain_text("0 of")
+    page.context.set_offline(False)
+    # Printing right after loading.
+    page.goto(url + "starter.html")
+    page.goto(url)
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    assert ready(page) == list(CHAPTERS), "Printing left out a chapter"
+    # A page that nobody touches, so a search from the browser's menu finds everything.
+    page.goto(url + "starter.html")
+    page.clock.install()
+    page.goto(url, wait_until="networkidle")
+    assert not ready(page)
+    page.clock.run_for(10000)
+    for _ in range(100):
+        page.clock.run_for(100)
+        page.wait_for_timeout(50)
+    all_ready(page)
+    assert resting_top(page, "#top") == 0, "The quiet page moved"
+
+
+def chapter_browsers(page, url):
+    """Zooming in on a phone makes innerHeight smaller than the page."""
+    page.add_init_script("Object.defineProperty(window, 'innerHeight', { get: () => 300 });")
+    page.goto(url + "#icons")
+    all_ready(page)
+    expect(page.locator('#chapters a[href="#icons"]')).to_have_attribute("aria-current", "location")
+
+
+def chapter_code(browser, url, slow_url):
+    """The manual must read the same whenever the chapters' scripts arrive."""
+    for check, address, motion in (
+        (chapter_links, slow_url, "no-preference"),
+        (chapter_links, slow_url, "reduce"),
+        (chapter_places, url, "no-preference"),
+        (chapter_hands, url, "no-preference"),
+        (chapter_requests, slow_url, "no-preference"),
+        (chapter_coverage, url, "no-preference"),
+        (chapter_browsers, url, "no-preference"),
+    ):
+        errors = []
+        page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion=motion)
         page.set_default_timeout(20000)
         page.on("pageerror", lambda error: errors.append(str(error)))
-        # The cover's own links, before any code is here. The chapters in between stay asleep.
-        page.goto(url)
-        page.locator('.hero-actions a[href="#favicons"]').click()
-        page.wait_for_selector("#identity[data-ready]", state="attached")
-        assert 0 <= resting_top(page, "favicons") <= 60, "The favicon link missed its section"
-        page.goto(url + "starter.html")
-        page.goto(url)
-        page.locator(".hero-cue").click()
-        page.wait_for_selector("#art-covers[data-ready]", state="attached")
-        assert 0 <= resting_top(page, "assets") <= 60, "The artwork link missed its section"
-        assert "color" not in ready(page), "A link ran the chapters that it passed"
-        # Reading upwards into a chapter that grows. The text in view has to stay in place.
-        page.goto(url + "starter.html")
-        page.goto(url + "#type")
-        page.wait_for_selector("#color[data-ready]", state="attached")
-        top = resting_top(page, "type")
-        assert 0 <= top <= 60, "A direct address missed its chapter"
-        page.mouse.move(700, 500)
-        page.mouse.wheel(0, -300)
-        assert abs(resting_top(page, "type") - top - 300) <= 2, "The page moved while a chapter loaded"
-        # The End key, with the last chapter still to grow.
-        page.goto(url + "starter.html")
-        page.goto(url)
-        page.locator("#page-scroll").focus()
-        page.keyboard.press("End")
-        page.wait_for_selector("#kit[data-ready]", state="attached")
-        resting_top(page, "kit")
-        left = page.locator("#page-scroll").evaluate("el => el.scrollHeight - el.clientHeight - el.scrollTop")
-        assert left <= 2, "The End key stopped before the end"
-        # Every script has been fetched after the first scroll, so the connection can go.
-        page.wait_for_load_state("networkidle")
-        context.set_offline(True)
-        for chapter in reversed(CHAPTERS):
-            visit(page, chapter)
-        context.set_offline(False)
-        # Printing right after loading covers the whole manual.
-        page.goto(url + "starter.html")
-        page.goto(url)
-        page.evaluate("dispatchEvent(new Event('beforeprint'))")
-        assert ready(page) == list(CHAPTERS), "Printing left out a chapter"
-        context.close()
-    assert not errors, errors
-    print("[ok] Chapter code with a slow connection, links, scrolling up, offline and print")
+        check(page, address)
+        assert not errors, (check.__name__, errors)
+        page.close()
+        print(f"[ok] {check.__doc__.splitlines()[0]}")
 
 
 def manual(page, url):
@@ -304,8 +460,7 @@ def manual(page, url):
                                 .map(link => link.href)""")
     assert not missing, f"Missing stylesheet content: {missing}"
     expect(page.locator('meta[name=color-scheme]')).to_have_attribute("content", "dark")
-    for chapter in CHAPTERS:
-        visit(page, chapter)
+    all_ready(page)
     chapters = page.locator(".menu-toggle")
     compact = chapters.is_visible()
     if compact:
@@ -405,7 +560,7 @@ def main():
             for width in (412, 1350):
                 first_view(browser, manual_url, width)
             with serve(DOCS, SlowHandler) as slow_url:
-                chapter_code(browser, slow_url)
+                chapter_code(browser, manual_url, slow_url)
             for width in (320, 550, 1280):
                 errors, media = [], []
                 page = browser.new_page(viewport={"width": width, "height": 940},

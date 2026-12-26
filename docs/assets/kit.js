@@ -369,7 +369,7 @@
   }
   for (const el of [folder, scope, mode, get("audit-json")]) el.addEventListener("input", prepare);
   prepare();
-  readText("assets/repository-overhaul.md?v=3.3.2")
+  readText("assets/repository-overhaul.md")
     .then(addReview)
     .catch(() => status(get("kit-count"), "x", "Cannot load checks. Download the full checklist above."));
   codeSample("cmd-skill", "published brand skill", "command", shell)("npx skills add Real-Fruit-Snacks/rfs-brand");

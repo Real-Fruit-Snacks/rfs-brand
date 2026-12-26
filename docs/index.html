@@ -3447,12 +3447,14 @@ console = <span class="rfs-tok-fn">Console</span>(theme=RFS_THEME) <span class="
   <p id="copy-status" class="visually-hidden" role="status" aria-live="polite"></p>
   <script defer src="assets/rfs-motion.js?v=3.3.2"></script>
   <script defer src="assets/brand.js?v=3.3.2"></script>
-  <!-- brand.js runs these scripts when the reader gets near their chapter. -->
+  <script defer src="assets/chapters.js?v=3.3.2"></script>
+  <!-- chapters.js runs these one after another once somebody reads the page. data-needs names the scripts that have to run first. -->
   <template id="chapter-files">
     <script data-chapter="identity" src="assets/identity.js?v=3.3.2"></script>
+    <script data-chapter="identity" src="assets/favicons.js?v=3.3.2"></script>
     <script data-chapter="color" src="assets/color.js?v=3.3.2"></script>
     <script data-chapter="color" src="assets/editor-colors.js?v=3.3.2"></script>
-    <script data-chapter="color" src="assets/editor.js?v=3.3.2"></script>
+    <script data-chapter="color" data-needs="assets/editor-colors.js" src="assets/editor.js?v=3.3.2"></script>
     <script data-chapter="type" src="assets/typography.js?v=3.3.2"></script>
     <script data-chapter="icons" src="assets/icons.js?v=3.3.2"></script>
     <script data-chapter="components" src="assets/controls.js?v=3.3.2"></script>
@@ -3462,10 +3464,9 @@ console = <span class="rfs-tok-fn">Console</span>(theme=RFS_THEME) <span class="
     <script data-chapter="art-covers" src="assets/landscapes.js?v=3.3.2"></script>
     <script data-chapter="art-covers" src="assets/landscape-scenes.js?v=3.3.2"></script>
     <script data-chapter="art-covers" src="assets/landscape-data.js?v=3.3.2"></script>
-    <script data-chapter="art-covers" src="assets/library.js?v=3.3.2"></script>
+    <script data-chapter="art-covers" data-needs="assets/films.js assets/landscape-scenes.js assets/landscape-data.js" src="assets/library.js?v=3.3.2"></script>
     <script data-chapter="kit" src="assets/kit.js?v=3.3.2"></script>
     <link data-chapter="kit" rel="prefetch" href="assets/repository-overhaul.md?v=3.3.2">
-    <script data-chapter="identity" src="assets/favicons.js?v=3.3.2"></script>
   </template>
 </body>
 </html>
