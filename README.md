@@ -46,4 +46,5 @@ See the [changelog](CHANGELOG.md) for migration notes or [report an issue](https
 ## License
 
 Everything here is under the [MIT license](LICENSE), artwork included. The three bundled typefaces use the [SIL Open Font License](tools/fonts/OFL.txt).
+The field recordings in the films belong to the [people and parks credited](docs/LANDSCAPES.md#field-recordings).
 The RFS name and mark are reserved for Real-Fruit-Snacks.
