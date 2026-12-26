@@ -288,6 +288,6 @@ The verifier blocks tracked or unignored `AGENTS.md` and `AGENTS.override.md` fi
 ## Starting a New Repo
 
 1. Copy [`templates/repo/README.md`](../templates/repo/README.md), keep `README.md` at 40–60 lines, move deeper reference material into `docs/*.md`, and remove HTML comments.
-2. Adapt [`SECURITY.md`](../templates/repo/SECURITY.md). Add `AGENTS.md` and `AGENTS.override.md` to `.gitignore` before copying the [local example](../templates/repo/AGENTS.example.md). Put shared instructions in `CONTRIBUTING.md`.
+2. The [shared security policy, issue forms and PR template](https://github.com/Real-Fruit-Snacks/.github) apply to every repository without its own. Copy [`SECURITY.md`](../templates/repo/SECURITY.md) only to add a scope, and keep its contact route and reply time. Copy the issue forms only to ask something specific to the project. One form of its own turns off all the shared ones, so copy `config.yml` too. Add `AGENTS.md` and `AGENTS.override.md` to `.gitignore` before copying the [local example](../templates/repo/AGENTS.example.md). Put shared instructions in `CONTRIBUTING.md`.
 3. Check off [`templates/repo/SETTINGS-CHECKLIST.md`](../templates/repo/SETTINGS-CHECKLIST.md) (including disabling GitHub Wiki).
 4. Copy [`templates/repo/cover.toml`](../templates/repo/cover.toml) to `<repo>/docs/assets/cover.toml`, run `python tools/make-cover.py ../<repo>/docs/assets/cover.toml`, commit `cover-*`, and upload `social-dark.png` in GitHub Settings -> Social preview.
