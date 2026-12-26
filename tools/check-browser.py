@@ -555,6 +555,23 @@ def chapter_print(page, url):
     count = print_page()
     assert "0 of" in count, count
     assert print_page() == count, "Printing again changed the checklist"
+    # An empty answer is not the file. The browser may keep it, so the next request goes to the server.
+    page.add_init_script("""const load = window.fetch;
+      window.modes = [];
+      window.fetch = (url, options) => { modes.push(options.cache); return load(url, options); };""")
+    page.goto(url + "starter.html")
+    files = re.compile(CHAPTER_CODE.pattern + r"|/repository-overhaul")
+    page.route(files, lambda route: route.fulfill(body=""))
+    page.goto(url)
+    total = page.locator("#chapter-files").evaluate("template => template.content.children.length")
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    page.wait_for_function(f"modes.length === {total}")
+    page.wait_for_timeout(500)
+    assert not ready(page), "An empty file counts as one that ran"
+    page.unroute(files)
+    page.evaluate("dispatchEvent(new Event('online'))")
+    all_ready(page)
+    assert page.evaluate("modes") == ["default"] * total + ["reload"] * total, "Asked the browser again, not the server"
     # The first part of the checklist has arrived when somebody prints.
     page.add_init_script("""const read = Response.prototype.text;
       Response.prototype.text = async function () {
