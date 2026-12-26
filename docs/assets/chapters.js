@@ -36,8 +36,11 @@
     try {
       // A lost connection can leave a request without an answer.
       const response = await fetch(file.url, { signal: AbortSignal.timeout?.(30000) });
-      if (!response.ok) throw new Error("Cannot load " + file.url);
-      file.text ??= await response.text();
+      const text = await response.text();
+      // An empty answer is not the file. It would also count as one that ran.
+      if (!response.ok || !text) throw new Error("Cannot load " + file.url);
+      // Printing can have brought the file meanwhile.
+      file.text ??= text;
       soon();
     } catch {
       failed.push(file);
@@ -201,7 +204,7 @@
       ask.open("GET", file.url, false);
       try {
         ask.send();
-        if (ask.status === 200) file.text = ask.responseText;
+        if (ask.status === 200) file.text = ask.responseText || null;
       } catch {}
     }
     download();

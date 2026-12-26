@@ -486,8 +486,8 @@ def chapter_requests(page, url):
     # A chapter is complete only with all of its files, but the others must not wait for the one that is missing.
     missing = re.compile(r"/(favicons\.js|editor-colors\.js|repository-overhaul\.md)")
     ahead = page.locator('img[data-ahead][loading="eager"]')
-    for again in ("scroll", "online"):
-        page.route(missing, lambda route: route.abort())
+    for again, lose in (("scroll", lambda route: route.abort()), ("online", lambda route: route.fulfill(body=""))):
+        page.route(missing, lose)
         page.goto(url + "starter.html")
         page.goto(url + "#voice")
         all_ready(page, missing=3)
@@ -509,6 +509,16 @@ def chapter_requests(page, url):
         expect(page.locator("#editor-use")).to_be_visible()
         expect(page.locator("#kit-count")).to_contain_text("0 of")
         expect(ahead).to_have_count(page.locator("img[data-ahead]").count())
+    # The checklist is of no use before the script that shows it.
+    page.goto(url + "starter.html")
+    with held_code(page, re.compile(r"/kit\.js")):
+        page.goto(url)
+        with page.expect_response(re.compile("/repository-overhaul")):
+            page.keyboard.press("Shift")
+        all_ready(page, missing=1)
+        page.wait_for_timeout(1000)
+    all_ready(page)
+    expect(page.locator("#kit-count")).to_contain_text("0 of")
     # Three requests without an answer fill every place in the queue. The limit is shorter here than in the manual.
     page.add_init_script("""const limit = AbortSignal.timeout;
       AbortSignal.timeout = () => limit.call(AbortSignal, 1500);""")
@@ -531,8 +541,39 @@ def chapter_handover(page, url):
     expect(page.locator("#type-tester-input")).to_be_hidden()
 
 
+def chapter_print(page, url):
+    """Printing shows the whole manual once, whichever of its files are there."""
+
+    def print_page():
+        page.evaluate("dispatchEvent(new Event('beforeprint'))")
+        assert ready(page) == list(CHAPTERS), "Printing left out a chapter"
+        # The loader gives this back when the browser is idle.
+        page.wait_for_function("!document.getElementById('page-scroll').style.overflowAnchor")
+        return page.locator("#kit-count").text_content()
+
+    page.goto(url)
+    count = print_page()
+    assert "0 of" in count, count
+    assert print_page() == count, "Printing again changed the checklist"
+    # The first part of the checklist has arrived when somebody prints.
+    page.add_init_script("""const read = Response.prototype.text;
+      Response.prototype.text = async function () {
+        const text = await read.call(this);
+        if (this.url.includes("repository-overhaul")) await new Promise(done => { window.arrive = done; });
+        return text;
+      };""")
+    page.goto(url + "starter.html")
+    page.goto(url)
+    page.keyboard.press("Shift")
+    page.wait_for_function("!!window.arrive")
+    assert print_page() == count, "Printing changed the checklist"
+    page.evaluate("arrive()")
+    page.wait_for_timeout(1000)
+    assert page.locator("#kit-count").text_content() == count, "The checklist arrived twice"
+
+
 def chapter_coverage(page, url):
-    """Without a connection, on paper and for a browser's own search, the whole manual is there."""
+    """Without a connection and for a browser's own search, the whole manual is there."""
     page.goto(url)
     page.mouse.move(700, 500)
     page.mouse.wheel(0, 100)
@@ -542,14 +583,6 @@ def chapter_coverage(page, url):
     page.locator('#chapters a[href="#kit"]').evaluate("link => link.click()")
     expect(page.locator("#kit-count")).to_contain_text("0 of")
     page.context.set_offline(False)
-    # Printing right after loading.
-    page.goto(url + "starter.html")
-    page.goto(url)
-    page.evaluate("dispatchEvent(new Event('beforeprint'))")
-    assert ready(page) == list(CHAPTERS), "Printing left out a chapter"
-    expect(page.locator("#kit-count")).to_contain_text("0 of")
-    # The loader gives this back when the browser is idle.
-    page.wait_for_function("!document.getElementById('page-scroll').style.overflowAnchor")
     # A page that nobody touches, so a search from the browser's menu finds everything.
     page.goto(url + "starter.html")
     page.clock.install()
@@ -605,6 +638,7 @@ def chapter_code(browser, url, slow_url):
         (chapter_zoom, url, "no-preference"),
         (chapter_requests, slow_url, "no-preference"),
         (chapter_handover, url, "no-preference"),
+        (chapter_print, url, "no-preference"),
         (chapter_coverage, url, "no-preference"),
         (chapter_browsers, url, "no-preference"),
         (chapter_disk, url, "no-preference"),
