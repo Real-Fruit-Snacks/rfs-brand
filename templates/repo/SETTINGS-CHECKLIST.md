@@ -10,7 +10,7 @@ This page covers repository settings. For a complete refresh, start with the [RF
 - [ ] **Public files** — review the full Git tree, tracked files matching ignore rules, new additions and deployment contents. Keep only files with a documented purpose for each destination. Preserve local copies of private working files. Verify a clean build and the final published tree.
 - [ ] **README & Docs** — keep `README.md` ultra-minimal (40–60 lines per `BRAND.md` §14; `## Documentation` ends with an Issues link, `## License` is the last section), place detailed reference and guides in versioned `docs/*.md`, and **disable GitHub Wiki** (`Settings -> General -> Features -> Wikis` unchecked).
 - [ ] **Pages head** — `<title>repo — description</title>`, meta description <= 160 chars, canonical URL, and `SoftwareApplication` JSON-LD between `<!-- rfs:jsonld -->` markers (free offer, no ratings). See `discoverability.md` §5.
-- [ ] **Catalog sync** — add or update the entry in `rfs.tools/tools.json` and `Real-Fruit-Snacks/art/make-board.py`.
+- [ ] **Catalog sync** — add or update the entry in `rfs.tools/tools.json`.
 - [ ] **Releases** — SemVer tag `vX.Y.Z`, release title equals tag, direct binaries/archives when applicable.
 - [ ] **Retiring** — archive on GitHub (read-only) and take the repo out of `rfs.tools/tools.json`.
 - [ ] **Default branch** — `main`.

@@ -27,7 +27,7 @@ Different Real-Fruit-Snacks tools solve different problems and **must not** ship
 
 ## Shared Spatial & Responsive Rules
 
-- **App-Shell Scrollbar:** Every site with a top header wraps the document in `<body class="rfs-shell">` -> `<header class="rfs-shell-header">` -> `<div class="rfs-scroll-region" id="page-scroll">` so vertical scrollbars begin strictly at the header's bottom hairline. Sidebar-rail apps (`Real-Fruit-Snacks.github.io`) use a `100dvh` grid where the main column scrolls independently and collapses into a top bar at `<= 960px`.
+- **App-Shell Scrollbar:** Every site with a top header wraps the document in `<body class="rfs-shell">` -> `<header class="rfs-shell-header">` -> `<div class="rfs-scroll-region" id="page-scroll">` so vertical scrollbars begin strictly at the header's bottom hairline. Sidebar-rail apps use a `100dvh` grid where the main column scrolls independently and collapses into a top bar at `<= 960px`.
 - **Breakpoints:** `--rfs-bp-sm: 36em` (`576px`), `--rfs-bp-md: 56em` (`896px`), `--rfs-bp-lg: 72em` (`1152px`).
 - **Prose Measure:** Cap running descriptions at `58ch`–`66ch` (`text-wrap: pretty`; headings `text-wrap: balance`).
 - **Touch Targets & Reflow:** Interactive buttons/tabs/inputs maintain `>= 44px` tap targets on coarse pointers and `0px` horizontal document overflow down to `390px` viewport width (`min-width: 0` on all CSS grid children).
