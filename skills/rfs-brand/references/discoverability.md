@@ -66,7 +66,7 @@ Every project page `<head>` carries:
 <!-- /rfs:jsonld -->
 ```
 
-Never invent ratings or reviews to chase rich results. Both domains publish `robots.txt` + `sitemap.xml`; the catalog sitemap is generated from `tools.json` by `scripts/make-sitemap.mjs` and checked by `verify-catalog.mjs --check`. Submit both sitemaps once in Google Search Console.
+Never invent ratings or reviews to chase rich results. Both domains publish a `robots.txt` that names one sitemap, `https://rfs.tools/sitemap.xml`. `scripts/catalog.mjs` in `rfs.tools` writes it from `tools.json`, project pages included, and CI checks it with `--check`. Submit it once in Google Search Console.
 
 ## 6. Social Preview (Manual, One Time Per Repo)
 
