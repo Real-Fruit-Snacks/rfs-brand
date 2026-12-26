@@ -424,8 +424,8 @@ def chapter_coverage(page, url):
 
 
 def chapter_browsers(page, url):
-    """Zooming in on a phone makes innerHeight smaller than the page."""
-    page.add_init_script("Object.defineProperty(window, 'innerHeight', { get: () => 300 });")
+    """An older browser has no findLast. Zooming in on a phone makes innerHeight smaller than the page."""
+    page.add_init_script("delete Array.prototype.findLast; Object.defineProperty(window, 'innerHeight', { get: () => 300 });")
     page.goto(url + "#icons")
     all_ready(page)
     expect(page.locator('#chapters a[href="#icons"]')).to_have_attribute("aria-current", "location")

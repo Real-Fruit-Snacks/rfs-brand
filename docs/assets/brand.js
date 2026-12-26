@@ -152,7 +152,7 @@
     const atEnd = pageScroll.scrollTop > 0 &&
       pageScroll.scrollHeight - pageScroll.clientHeight - pageScroll.scrollTop < 2;
     const current = atEnd ? entries.at(-1)
-      : entries.findLast(({ target }) => target.getBoundingClientRect().top <= edge);
+      : entries.filter(({ target }) => target.getBoundingClientRect().top <= edge).pop();
     if (active === current) return;
     active?.link.removeAttribute("aria-current");
     active?.group.classList.remove("in-view");
