@@ -561,15 +561,28 @@ def chapter_print(page, url):
       window.fetch = (url, options) => { modes.push(options.cache); return load(url, options); };""")
     page.goto(url + "starter.html")
     files = re.compile(CHAPTER_CODE.pattern + r"|/repository-overhaul")
-    page.route(files, lambda route: route.fulfill(body=""))
+    printed = []
+
+    def empty(route):
+        if route.request.resource_type == "xhr":
+            printed.append(route.request.headers.get("cache-control"))
+        route.fulfill(body="")
+
+    page.route(files, empty)
     page.goto(url)
     total = page.locator("#chapter-files").evaluate("template => template.content.children.length")
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
     page.wait_for_function(f"modes.length === {total}")
-    page.wait_for_timeout(500)
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
     assert not ready(page), "An empty file counts as one that ran"
+    assert printed[:total] == [None] * total and "no-cache" in printed[total:], "Printing asked the browser again"
     page.unroute(files)
-    page.evaluate("dispatchEvent(new Event('online'))")
+    # Only a request that has its empty answer is made again.
+    for _ in range(40):
+        page.evaluate("dispatchEvent(new Event('online'))")
+        page.wait_for_timeout(500)
+        if len(ready(page)) == len(CHAPTERS):
+            break
     all_ready(page)
     assert page.evaluate("modes") == ["default"] * total + ["reload"] * total, "Asked the browser again, not the server"
     # The first part of the checklist has arrived when somebody prints.
