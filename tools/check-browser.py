@@ -335,7 +335,7 @@ def chapter_hands(page, url):
     """Keys, the scrollbar and a reload keep their own place while the scripts arrive."""
     # A control with the focus, reached backwards from the next chapter.
     with held_code(page):
-        # Without an address, because Safari goes back to that until the reader scrolls.
+        # Without an address, because Safari can go back to that while the page loads.
         page.goto(url)
         page.locator("#type").focus()
         resting_top(page, "#type")

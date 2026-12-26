@@ -134,6 +134,8 @@
       return;
     }
     pane.style.overflowAnchor = "";
+    // Safari can go back to the address after every change in the page, until the window itself has to scroll.
+    scrollTo(0, 1);
   }
   // Not while the page moves. A change in height would end a smooth scroll early or move its destination.
   function pause(wait) {
