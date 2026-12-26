@@ -127,6 +127,19 @@
   window.addEventListener("pageshow", revealDestination);
   outline.addEventListener("toggle", revealDestination);
 
+  // On reload, some browsers leave the nested scroll region at the cover
+  // even with a section fragment. Respect an already restored reading position.
+  const initialTarget = destination();
+  if (initialTarget?.closest(".doc-section")) {
+    window.addEventListener("pageshow", event => {
+      if (event.persisted || performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
+      requestAnimationFrame(() => {
+        if (!pageScroll.scrollTop && destination() === initialTarget) {
+          initialTarget.scrollIntoView({ block: "start", behavior: "instant" });
+        }
+      });
+    }, { once: true });
+  }
   // Match the content column on platforms that reserve space for a scrollbar.
   new ResizeObserver(() => {
     const gutter = pageScroll.offsetWidth - pageScroll.clientWidth;
@@ -809,194 +822,4 @@
       }
     });
   }
-
-  // ---- 11. Chapter code ----
-  // A chapter reads as plain text until its scripts run. Run them just before the reader
-  // arrives, so the first view does not pay for all eight chapters.
-  const sections = $$(".doc-section");
-  const files = $$("[data-chapter]", document.getElementById("chapter-files").content).map((el) => ({
-    url: el.getAttribute("src") || el.getAttribute("href"),
-    chapters: el.dataset.chapter.split(" "),
-    script: el.matches("script"),
-    text: null, loading: null, done: false,
-  }));
-  const scriptsOf = (section) => files.filter(({ script, chapters }) => script && chapters.includes(section.id));
-  const isReady = (section) => section.hasAttribute("data-ready");
-  const isDownloaded = (section) => scriptsOf(section).every(({ text }) => text !== null);
-  const topOf = (el) => el.getBoundingClientRect().top;
-  // The chapter in the middle of the window, or the whole page on the cover.
-  const reading = () => sections.findLast((section) =>
-    topOf(section) <= topOf(pageScroll) + pageScroll.clientHeight / 2) || document.getElementById("top");
-
-  function download(file) {
-    file.loading ??= fetch(file.url)
-      .then((response) => response.ok ? response.text() : Promise.reject(new Error(response.status)))
-      .then((text) => { file.text = text; })
-      // Without a connection the chapter stays readable. Allow another try.
-      .catch(() => { setTimeout(() => { file.loading = null; }, 2000); });
-    return file.loading;
-  }
-  // The review checklist in chapter 08 travels with the scripts, so it prints and works offline too.
-  window.RFSManual.readText = async (url) => {
-    const file = files.find((item) => item.url === url);
-    await download(file);
-    if (file.text === null) throw new Error("Cannot load " + url);
-    return file.text;
-  };
-
-  // The first scroll, tap or key press fetches the rest. A quiet page does so after ten
-  // seconds. From then on every chapter works without a connection.
-  function downloadAll() {
-    files.forEach(download);
-    $$("img[data-ahead]").forEach((image) => { image.loading = "eager"; });
-  }
-
-  function run(section) {
-    if (isReady(section)) return;
-    section.dataset.ready = "";
-    const place = reading();
-    const top = topOf(place);
-    // The text is held below. The browser's own correction would come on top of that.
-    pageScroll.style.overflowAnchor = "none";
-    for (const file of scriptsOf(section)) {
-      if (file.done) continue;
-      file.done = true;
-      const script = document.createElement("script");
-      script.textContent = file.text + "\n//# sourceURL=" + new URL(file.url, document.baseURI);
-      document.head.append(script);
-    }
-    // Hold the text in place when a chapter above it changes height.
-    const shift = topOf(place) - top;
-    if (shift) pageScroll.scrollBy({ top: shift, behavior: "instant" });
-    moved();
-  }
-
-  // Runs before it returns when the code is already here.
-  async function openChapter(section) {
-    if (isReady(section)) return;
-    if (!isDownloaded(section)) await Promise.all(scriptsOf(section).map(download));
-    if (isDownloaded(section)) run(section);
-  }
-
-  // A link passes other chapters on its way. Leave those alone until the page has arrived,
-  // because a change in height would move the destination.
-  let arrival = null;
-  let pause = 0;
-  function lookAround() {
-    // Some browsers get here before the stylesheets, when every chapter seems to be in view.
-    // The observer below calls again once they apply.
-    if (arrival || pageScroll.clientHeight > innerHeight) return;
-    const view = pageScroll.getBoundingClientRect();
-    const margin = view.height / 4;
-    for (const section of sections) {
-      if (isReady(section)) continue;
-      const { top, bottom } = section.getBoundingClientRect();
-      if (top > view.bottom + margin || bottom < view.top - margin) continue;
-      // Holding the place would stop a scroll that is still moving. Wait for a pause.
-      if (pause && top < view.top) continue;
-      openChapter(section);
-    }
-  }
-  function rest() {
-    pause = 0;
-    if (arrival?.waiting || (arrival && document.readyState !== "complete")) return;
-    // A busy computer can start a smooth scroll late. Finish it before other chapters run.
-    arrival?.align?.("instant");
-    arrival = null;
-    pageScroll.style.overflowAnchor = "";
-    lookAround();
-  }
-  function moved() {
-    clearTimeout(pause);
-    pause = setTimeout(rest, 150);
-  }
-  async function arrive(hash, section, align) {
-    const current = arrival = { hash, align, waiting: true };
-    const late = section && !isReady(section) && !isDownloaded(section);
-    if (section) await openChapter(section);
-    current.waiting = false;
-    if (arrival !== current) return;
-    if (late) align?.("auto");
-    moved();
-  }
-  function follow(hash, clicked) {
-    const target = document.getElementById(hash.slice(1));
-    // A click changes the address as well. One arrival is enough.
-    if (!target || arrival?.hash === hash) return;
-    const section = target.closest(".doc-section");
-    const align = (behavior) => target.scrollIntoView({ block: "start", behavior });
-    // The Back button may return to another place in a chapter that already runs.
-    arrive(hash, section, clicked || (section && !isReady(section)) ? align : null);
-  }
-
-  if (location.protocol === "file:") {
-    // Browsers do not let a page opened from disk fetch its neighbors.
-    for (const { url } of files.filter(({ script }) => script)) {
-      const script = document.createElement("script");
-      script.async = false;
-      script.src = url;
-      document.head.append(script);
-    }
-    sections.forEach((section) => { section.dataset.ready = ""; });
-  } else {
-    document.addEventListener("click", (event) => {
-      const link = event.target.closest?.('a[href^="#"]');
-      if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) follow(link.hash, true);
-    }, true);
-    addEventListener("hashchange", () => follow(location.hash, false));
-    for (const type of ["wheel", "touchmove", "pointerdown", "keydown"]) {
-      addEventListener(type, () => {
-        if (!arrival) return;
-        arrival = null;
-        moved();
-      }, { capture: true, passive: true });
-    }
-    // The last chapter grows when its code runs, which moves the end of the page.
-    document.addEventListener("keydown", (event) => {
-      if (event.key !== "End" || event.defaultPrevented) return;
-      const start = pageScroll.scrollTop;
-      arrive("", sections.at(-1), (behavior) => {
-        // The key may have moved a text cursor or a smaller region instead.
-        if (pageScroll.scrollTop !== start) pageScroll.scrollTo({ top: pageScroll.scrollHeight, behavior });
-      });
-    });
-    for (const type of ["scroll", "pointerdown", "keydown"]) {
-      addEventListener(type, downloadAll, { capture: true, once: true, passive: true });
-    }
-    addEventListener("load", () => setTimeout(downloadAll, 10000));
-    pageScroll.addEventListener("scroll", () => { moved(); lookAround(); }, { passive: true });
-    new ResizeObserver(lookAround).observe(pageScroll);
-    addEventListener("online", () => setTimeout(lookAround, 2000));
-    // Find in page and printing cover the whole manual.
-    document.addEventListener("keydown", (event) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "f") sections.forEach(openChapter);
-    });
-    addEventListener("beforeprint", () => {
-      for (const file of files.filter(({ text }) => text === null)) {
-        // Printing does not wait for a promise.
-        const request = new XMLHttpRequest();
-        request.open("GET", file.url, false);
-        try {
-          request.send();
-          if (request.status !== 200) continue;
-          file.text = request.responseText;
-          file.loading = Promise.resolve();
-        } catch {}
-      }
-      downloadAll();
-      sections.filter(isDownloaded).forEach(run);
-    });
-  }
-
-  // Land on the section in the address once the page has loaded.
-  const target = destination();
-  if (target) {
-    const revisit = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
-    arrive(location.hash, target.closest(".doc-section"), () => {
-      // Respect a reading position that the browser has already restored.
-      if (!revisit || !pageScroll.scrollTop) target.scrollIntoView({ block: "start", behavior: "instant" });
-    });
-  }
-  addEventListener("pageshow", moved);
-  lookAround();
 })();
