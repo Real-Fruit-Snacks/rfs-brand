@@ -10,7 +10,7 @@
       url, script: el.matches("script"), name: url.split("?")[0], chapters: el.dataset.chapter.split(" "),
       needs: el.dataset.needs ? el.dataset.needs.split(" ") : [],
       // null until the file is here, empty once it ran.
-      text: null, asked: false,
+      text: null, asked: false, cache: "default",
     };
   });
   const footer = document.querySelector(".site-footer");
@@ -35,14 +35,16 @@
     open++;
     try {
       // A lost connection can leave a request without an answer.
-      const response = await fetch(file.url, { signal: AbortSignal.timeout?.(30000) });
-      const text = await response.text();
+      const response = await fetch(file.url, { cache: file.cache, signal: AbortSignal.timeout?.(30000) });
       // An empty answer is not the file. It would also count as one that ran.
-      if (!response.ok || !text) throw new Error("Cannot load " + file.url);
+      const text = response.ok ? await response.text() : "";
+      if (!text) throw new Error("Cannot load " + file.url);
       // Printing can have brought the file meanwhile.
       file.text ??= text;
       soon();
     } catch {
+      // The browser may have kept the bad answer.
+      file.cache = "reload";
       failed.push(file);
     }
     open--;
