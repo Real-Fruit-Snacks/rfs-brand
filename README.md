@@ -45,5 +45,5 @@ See the [changelog](CHANGELOG.md) for migration notes or [report an issue](https
 
 ## License
 
-The [tools](tools/) use the [MIT license](LICENSE). The three bundled typefaces use the [SIL Open Font License](tools/fonts/OFL.txt).
+Everything here is under the [MIT license](LICENSE), artwork included. The three bundled typefaces use the [SIL Open Font License](tools/fonts/OFL.txt).
 The RFS name and mark are reserved for Real-Fruit-Snacks.
