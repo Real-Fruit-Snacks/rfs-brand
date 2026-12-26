@@ -8,3 +8,6 @@ AGENTS.override.md
 
 # Built by tools/make-downloads.py when the site deploys.
 /docs/assets/**/*.zip
+
+# Downloaded by tools/get-previews.py.
+/docs/assets/landscapes/*.mp4
