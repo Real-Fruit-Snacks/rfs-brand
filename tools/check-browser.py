@@ -581,7 +581,8 @@ def chapter_print(page, url):
     assert printed == [None] * total + ["no-cache"] * total, "Printing again asked the browser, not the server"
     assert page.evaluate("modes") == ["reload"] * total, "The download after printing asked the browser, not the server"
     reopen()
-    page.keyboard.press("Shift")
+    # A tap starts the download and asks for nothing again by itself, however long the requests take.
+    page.evaluate("dispatchEvent(new PointerEvent('pointerdown'))")
     page.wait_for_function(f"modes.length === {total}")
     page.unroute(files)
     # Only a request that has its empty answer is made again.
