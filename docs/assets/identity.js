@@ -195,7 +195,7 @@
 
   // Product examples have their own appearance control and never change the organization logo.
   const products = find(".product-studio");
-  const productVersion = "?v=3.3.2";
+  const productVersion = new URL(products.querySelector("#product-image").src).search;
   const choices = Array.from(products.querySelectorAll("input[name=product]"));
   const descriptions = {
     "open-file": ["Chess rook", "Keep all three battlements the same color. The orange bevel sits just below them, clear of the two gaps."],
