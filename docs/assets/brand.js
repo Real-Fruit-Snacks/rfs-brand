@@ -377,6 +377,11 @@
     };
   }
 
+  // Writing the same text again would drop what the reader has selected in it.
+  function setText(el, text) {
+    if (el.textContent !== text) el.textContent = text;
+  }
+
   function status(el, state, message) {
     el.dataset.state = state;
     el.textContent = "[" + state + "] " + message;
@@ -411,7 +416,7 @@
   function nameIssue(slug) {
     return nameChecks.find(([matches]) => matches(slug))?.[1] || "";
   }
-  window.RFSManual = { copyButton, showMarkup, codeSample, status, showStyles, nameIssue, nameMessages };
+  window.RFSManual = { copyButton, showMarkup, codeSample, setText, status, showStyles, nameIssue, nameMessages };
 
   // ---- 3. Copy Buttons via Invoker Commands (--copy) + Fallback ----
   const globalStatus = document.getElementById("copy-status");

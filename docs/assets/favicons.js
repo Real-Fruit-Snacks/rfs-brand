@@ -1,6 +1,7 @@
 /* Local favicon generator. Only trusted manual paths and decoded PNG pixels enter the SVG. */
 (() => {
   "use strict";
+  const { setText } = window.RFSManual;
   const get = id => document.getElementById(id);
   const root = get("favicons");
   const picker = get("fav-symbol");
@@ -145,7 +146,7 @@
 
   function validate() {
     const text = name.value.trim();
-    get("fav-tab-name").textContent = text || "App name";
+    setText(get("fav-tab-name"), text || "App name");
     save.disabled = ico.disabled = busy || !text;
     name.setAttribute("aria-invalid", String(!text));
     if (!text) report("x", "Enter an app name.");

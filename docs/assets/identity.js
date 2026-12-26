@@ -1,6 +1,7 @@
 (() => {
   "use strict";
 
+  const { setText } = window.RFSManual;
   const chapter = document.getElementById("identity");
   const find = selector => chapter.querySelector(selector);
   const settings = find(".logo-settings");
@@ -167,16 +168,16 @@
     });
     artwork.src = file.svg;
     artwork.alt = "RFS " + title + " on " + surface;
-    find("#proof-title").textContent = title;
-    find("#proof-spec").textContent = file.units;
-    find("#proof-png").textContent = file.pixels;
+    setText(find("#proof-title"), title);
+    setText(find("#proof-spec"), file.units);
+    setText(find("#proof-png"), file.pixels);
     notes.forEach(note => {
       note.hidden = note.dataset.variant !== variant.value;
     });
     const bundle = find("#logo-set");
     const profile = variant.value === "profile";
     bundle.href = profile ? bundle.dataset.portrait : bundle.dataset.sunrise;
-    bundle.textContent = profile ? "Download artwork · ZIP" : "Download Sunrise set · ZIP";
+    setText(bundle, profile ? "Download artwork · ZIP" : "Download Sunrise set · ZIP");
     const status = find("#logo-status");
     status.textContent = "[i] " + artwork.alt + ". PNG " + file.pixels;
     for (const format of ["svg", "png"]) {
@@ -221,7 +222,7 @@
     find("#product-image").alt = slug + " icon, " + shape.toLowerCase();
     productShape.textContent = shape;
     productAdvice.textContent = tip;
-    products.querySelectorAll("[data-product-name]").forEach(el => el.textContent = slug);
+    products.querySelectorAll("[data-product-name]").forEach(el => setText(el, slug));
     choices.forEach(input => {
       input.labels[0].querySelector("img").src = asset(input.value, "-icon.svg");
     });

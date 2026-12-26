@@ -3,7 +3,7 @@
 
   const specimen = document.getElementById("type-specimen");
   const input = specimen.querySelector("#type-tester-input");
-  const { copyButton, showMarkup } = window.RFSManual;
+  const { copyButton, showMarkup, setText } = window.RFSManual;
 
   function sampleCSS(sample) {
     // Keep the responsive units, but include the font stack for use without rfs.css.
@@ -44,7 +44,7 @@
   function preview() {
     const text = input.value.trim() ? input.value : "";
     for (const { sample, example } of rows) {
-      sample.textContent = message.hidden ? text || example : errorStyles[sample.id.slice("type-out-".length)];
+      setText(sample, message.hidden ? text || example : errorStyles[sample.id.slice("type-out-".length)]);
     }
   }
   function showMessage(visible) {
@@ -75,7 +75,7 @@
       if (tracking) parts.push("Tracking +" + Number(tracking.toFixed(3)) + "em");
       parts.forEach((text, i) => {
         const item = metrics.children[i] || metrics.appendChild(document.createElement("span"));
-        if (item.textContent !== text) item.textContent = text;
+        setText(item, text);
       });
     }
   }
@@ -133,8 +133,8 @@
     function showStep() {
       const gap = "var(" + token + ", " + value + ")";
       board.style.setProperty("--preview-gap", gap);
-      board.querySelector("#space-token").textContent = token;
-      board.querySelector(".space-guide span").textContent = pixels;
+      setText(board.querySelector("#space-token"), token);
+      setText(board.querySelector(".space-guide span"), pixels);
       stepName.textContent = context;
       stepHint.textContent = hint;
       footer.querySelector("button")?.remove();
@@ -253,7 +253,7 @@
     const selection = window.getSelection();
     const selected = selection && !selection.isCollapsed && current.contains(selection.anchorNode);
     const description = selected ? selectionSpec : current.dataset.spec;
-    if (spec.textContent !== description) spec.textContent = description;
+    setText(spec, description);
   });
   enableHTMLCopy(output, "inline style");
   styles.hidden = selectText.hidden = false;

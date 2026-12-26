@@ -1,6 +1,7 @@
 /* Three lighting treatments. The page theme never recolors the artwork. */
 (() => {
   "use strict";
+  const { setText } = window.RFSManual;
   const byId = id => document.getElementById(id);
   const lab = byId("frame-lab");
   const print = byId("frame-print");
@@ -29,12 +30,12 @@
     print.dataset.shape = shape;
     print.toggleAttribute("data-guides", byId("frame-grid").checked);
     print.style.setProperty("--focal", focus + "%");
-    print.querySelector("strong").textContent = title;
+    setText(print.querySelector("strong"), title);
     if (image.getAttribute("src") !== path) image.src = path;
     image.alt = alt;
     byId("frame-source").href = path;
-    if (description.textContent !== note) description.textContent = note;
-    if (caption.textContent !== captions[shape]) caption.textContent = captions[shape];
+    setText(description, note);
+    setText(caption, captions[shape]);
   }
   function unavailable(failed) {
     const retrying = document.activeElement === byId("frame-retry");
