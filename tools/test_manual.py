@@ -77,5 +77,46 @@ class DownloadLinkTest(unittest.TestCase):
             self.check("[Kit](assets/kit.zip)", name)
 
 
+class ChapterFilesTest(unittest.TestCase):
+    PAGE = """<section class="doc-section" id="color"></section><section class="doc-section" id="kit"></section>
+      <template><script data-chapter="color" src="assets/data.js?v=1"></script>
+      <script data-chapter="color" data-needs="assets/data.js" src="assets/editor.js?v=1"></script>
+      <script data-chapter="kit" src="assets/kit.js?v=1"></script>
+      <link data-chapter="kit" href="assets/checks.md?v=1"></template>"""
+    SCRIPTS = {"data.js": "window.RFSData = {};", "editor.js": "use(window.RFSData, window.RFSManual);",
+               "kit.js": 'readText("assets/checks.md")', "brand.js": "window.RFSManual = {};"}
+
+    def check(self, old="", new="", scripts=()):
+        page = manual["Manual"]()
+        self.assertIn(old, self.PAGE)
+        page.feed(self.PAGE.replace(old, new))
+        with redirect_stdout(StringIO()):
+            manual["check_chapter_files"](page, {**self.SCRIPTS, **dict(scripts)})
+
+    def test_complete_list_passes(self):
+        self.check()
+
+    def test_unknown_chapter_and_empty_chapter_fail(self):
+        for old, new in (('data-chapter="kit"', 'data-chapter="kits"'), ('data-chapter="kit"', 'data-chapter="color"')):
+            with self.subTest(new), self.assertRaisesRegex(ValueError, "data-chapter"):
+                self.check(old, new)
+
+    def test_text_must_be_in_the_list(self):
+        for name in ("assets/check.md", "assets/checks.md?v=1"):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, "kit.js reads"):
+                self.check(scripts={"kit.js": f"readText('{name}')"})
+
+    def test_shared_data_must_be_named_and_come_first(self):
+        for old, new in ((' data-needs="assets/data.js"', ""), ('data-needs="assets/data.js"', 'data-needs="assets/dat.js"')):
+            with self.subTest(new), self.assertRaisesRegex(ValueError, "editor.js has to come after"):
+                self.check(old, new)
+        with self.assertRaisesRegex(ValueError, "data.js has to come after"):
+            self.check(scripts={"data.js": "window.RFSData = window.RFSKit;", "kit.js": "window.RFSKit = {};"})
+
+    def test_scripts_that_need_nothing_do_not_wait(self):
+        with self.assertRaisesRegex(ValueError, "kit.js has to come after"):
+            self.check('data-chapter="kit" src', 'data-chapter="kit" data-needs="assets/data.js" src')
+
+
 if __name__ == "__main__":
     unittest.main()

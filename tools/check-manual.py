@@ -123,6 +123,8 @@ class Manual(HTMLParser):
         self.section = 0
         self.in_outline = False
         self.downloads = set()
+        self.chapters = []
+        self.files = []
 
     def handle_starttag(self, tag, attrs):
         attr = dict(attrs)
@@ -133,6 +135,7 @@ class Manual(HTMLParser):
             self.in_outline = True
         if "doc-section" in classes:
             self.chapter += 1
+            self.chapters.append(attr["id"])
             self.section = 0
             self.targets.append(attr["id"])
         if "sub-block" in classes:
@@ -146,6 +149,9 @@ class Manual(HTMLParser):
                 self.outline.append(attr["href"].removeprefix("#"))
             if "download" in attr:
                 self.downloads.add(attr["href"])
+        if "data-chapter" in attr:
+            self.files.append(((attr.get("src") or attr["href"]).split("?")[0],
+                               attr["data-chapter"].split(), attr.get("data-needs", "").split()))
         for key in ("href", "src", "data-static-src", "data-anim-src", "data-live-src"):
             if attr.get(key):
                 self.refs.add(attr[key])
@@ -188,8 +194,31 @@ def check_page():
     for token, value in re.findall(r"<dt>(--rfs-[\w-]+)</dt><dd>([^<]+)</dd>", source):
         if f"{token}: {value};" not in css:
             raise ValueError(f"Check reference value for {token}")
+    check_chapter_files(page, {path.name: path.read_text(encoding="utf-8") for path in ASSETS.glob("*.js")})
     print(f"[ok] {page.chapter} chapters, {len(page.targets)-page.chapter} sections, "
           f"{len(page.ids)} unique IDs, {len(page.downloads)} download destinations")
+
+
+def check_chapter_files(page, scripts):
+    """A wrong name in this list would leave part of a chapter without its controls."""
+    listed = [name for name, _, _ in page.files]
+    if len(set(listed)) != len(listed):
+        raise ValueError("A chapter file is listed twice")
+    if {chapter for _, names, _ in page.files for chapter in names} != set(page.chapters):
+        raise ValueError("Every data-chapter needs the ID of a chapter, and every chapter a file")
+    # One chapter script hands something to another as window.RFS…. data-needs has to say so.
+    source = {shared: "assets/" + script for script, code in scripts.items() if "assets/" + script in listed
+              for shared in re.findall(r"window\.(RFS\w+) = ", code)}
+    for index, (name, _, needs) in enumerate(page.files):
+        used = re.findall(r"window\.(RFS\w+)", scripts.get(name.removeprefix("assets/"), ""))
+        expected = {source[shared] for shared in used if shared in source} - {name}
+        if set(needs) != expected or not expected <= set(listed[:index]):
+            raise ValueError(f"{name} has to come after {sorted(expected)} and name them in data-needs")
+    for script, code in scripts.items():
+        for name in re.findall(r'readText\(\s*["\'`]([^"\'`]*)', code):
+            if name not in listed:
+                raise ValueError(f"{script} reads {name}, which is not in the chapter-files template")
+    print(f"[ok] {len(listed)} chapter files, in an order that suits what they need")
 
 
 def check_identity():
