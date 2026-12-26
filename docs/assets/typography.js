@@ -55,7 +55,7 @@
       : instructions;
     preview();
   }
-  fromVoice.hidden = false;
+  if ("chosen" in fromVoice.dataset) showMessage(true);
   fromVoice.addEventListener("click", () => showMessage(true));
   specimen.querySelector("#type-return").addEventListener("click", () => {
     showMessage(false);
