@@ -288,14 +288,19 @@ def chapter_links(page, url):
 
 def chapter_places(page, url):
     """Text that somebody reads stays where it is when scripts add controls above it, in and around its chapter."""
-    # The address, the width of the window and the text to bring to its middle.
-    for address, width, text in (
-        ("", 1280, "#editor-colors h3"),
-        ("", 1280, "#type h2"),
-        ("#voice", 412, "#voice .voice-reason p"),
-        ("#icons", 1280, "#editor-colors h3"),
-        ("#motion", 1280, "#dialogs h3"),
-        ("#kit", 1280, "#covers h3"),
+    # The address, the width of the window, a text and how far down to bring it.
+    for address, width, text, down in (
+        ("", 1280, "#editor-colors h3", 440),
+        ("", 1280, "#type h2", 440),
+        ("", 1280, "#terminal h3", 440),
+        ("#voice", 412, "#voice .voice-reason p", 440),
+        ("#icons", 1280, "#editor-colors h3", 440),
+        ("#motion", 1280, "#dialogs h3", 440),
+        ("#kit", 1280, "#covers h3", 440),
+        # The start of chapter 02 still shows at the lower edge.
+        ("#color", 1280, "#naming h3", 440),
+        # Its script hides the icons below this one, which are nearer to the middle.
+        ("", 1280, '[data-icon-name="edit"]', 311),
     ):
         page.set_viewport_size({"width": width, "height": 900})
         page.goto(url + "starter.html")
@@ -303,26 +308,41 @@ def chapter_places(page, url):
             page.goto(url + address)
             page.mouse.move(width / 2, 500)
             for _ in range(3):
-                page.mouse.wheel(0, resting_top(page, text) - 440)
+                page.mouse.wheel(0, resting_top(page, text) - down)
             before = resting_top(page, text)
-            assert abs(before - 440) <= 2 and not ready(page), f"{text} is at {before:.0f} px, {ready(page)} ready"
+            assert abs(before - down) <= 2 and not ready(page), f"{text} is at {before:.0f} px, {ready(page)} ready"
         all_ready(page)
         moved = resting_top(page, text) - before
-        assert abs(moved) <= 2, f"{text} moved {moved:.0f} px when the code ran, coming from {address or 'the cover'}"
+        # Less than a pixel per script adds up as well.
+        assert abs(moved) <= 1, f"{text} moved {moved:.1f} px when the code ran, coming from {address or 'the cover'}"
 
 
 def chapter_hands(page, url):
     """Keys, the scrollbar and a reload keep their own place while the scripts arrive."""
     # A control with the focus, reached backwards from the next chapter.
     with held_code(page):
-        page.goto(url + "#type")
-        expect(page.locator("#type")).to_be_focused()
+        # Without an address, because Safari goes back to that until the reader scrolls.
+        page.goto(url)
+        page.locator("#type").focus()
         resting_top(page, "#type")
         page.keyboard.press("Shift+Tab")
         assert page.evaluate("document.activeElement.closest('#color') !== null")
         before = resting_top(page, ":focus")
     all_ready(page)
     assert abs(resting_top(page, ":focus") - before) <= 2, "The control with the focus moved"
+    # One low in the window, with a table on its way into the space above it.
+    page.goto(url + "starter.html")
+    with held_code(page):
+        page.goto(url)
+        page.evaluate("""() => {
+          const pane = document.querySelector("#page-scroll"), control = document.querySelector("#contrast summary");
+          pane.scrollBy({ top: control.getBoundingClientRect().top - pane.getBoundingClientRect().top - 720, behavior: "instant" });
+          control.focus({ preventScroll: true });
+        }""")
+        before = resting_top(page, ":focus")
+        page.keyboard.press("Shift")
+    all_ready(page)
+    assert abs(resting_top(page, ":focus") - before) <= 2, "The control with the focus moved down"
     # Dragging the scrollbar while the scripts arrive.
     page.goto(url + "starter.html")
     page.goto(url)
@@ -350,14 +370,36 @@ def chapter_hands(page, url):
     all_ready(page)
     moved = resting_top(page, "#voice-draft") - before
     assert abs(moved + 40) <= 2, f"End in a text field moved the page by {-40 - moved:.0f} px"
-    # Browsers restore a reading position on reload. The address must not overrule it.
+    # A browser can restore a reading position on reload. The address must not overrule it.
+    # Set in the first frame after loading, because Firefox goes to the address just before that.
     page.goto(url + "starter.html")
-    page.add_init_script("""addEventListener("DOMContentLoaded", () => {
-      document.querySelector("#page-scroll")?.scrollTo({ top: 900, behavior: "instant" }); })""")
+    page.add_init_script("""addEventListener("load", () => requestAnimationFrame(() => {
+      document.querySelector("#page-scroll")?.scrollTo({ top: 900, behavior: "instant" }); }))""")
     page.goto(url + "#kit")
     page.wait_for_timeout(300)
     page.reload()
     assert resting_top(page, "#top") == -900, "A reload lost the reading position"
+
+
+def chapter_zoom(page, url):
+    """Zoomed in on a phone, the text in the part that the reader sees stays in place."""
+    if page.context.browser.browser_type.name != "chromium":
+        return  # Only Chromium can zoom in a test.
+    phone = page.context.browser.new_page(viewport={"width": 412, "height": 835}, is_mobile=True, has_touch=True)
+    text = "#editor-colors h3"
+    with held_code(phone):
+        phone.goto(url)
+        phone.evaluate("""([text]) => {
+          const pane = document.querySelector("#page-scroll"), top = document.querySelector(text).getBoundingClientRect().top;
+          pane.scrollBy({ top: top - pane.getBoundingClientRect().top - 130, behavior: "instant" });
+        }""", [text])
+        phone.context.new_cdp_session(phone).send("Emulation.setPageScaleFactor", {"pageScaleFactor": 2})
+        before = resting_top(phone, text)
+        assert phone.evaluate("visualViewport.height") < 450, "The page did not zoom in"
+    all_ready(phone)
+    moved = resting_top(phone, text) - before
+    assert abs(moved) <= 2, f"{text} moved {moved:.0f} px while zoomed in"
+    phone.close()
 
 
 def chapter_requests(page, url):
@@ -470,7 +512,8 @@ def chapter_code(browser, url, slow_url):
         (chapter_links, slow_url, "no-preference"),
         (chapter_links, slow_url, "reduce"),
         (chapter_places, url, "no-preference"),
-        (chapter_hands, url, "no-preference"),
+        (chapter_hands, url, "reduce"),
+        (chapter_zoom, url, "no-preference"),
         (chapter_requests, slow_url, "no-preference"),
         (chapter_handover, url, "no-preference"),
         (chapter_coverage, url, "no-preference"),

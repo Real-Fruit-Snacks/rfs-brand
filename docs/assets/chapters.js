@@ -76,22 +76,28 @@
   }
 
   // Scripts add controls and make a chapter taller. Keep what the reader is looking at where it is: the focused
-  // control, else the section a link went to, else the end of the page, else the text nearest the middle.
+  // control, else the section a link went to while its start is in the upper half, else the end of the page, else the
+  // text nearest the middle.
   const TEXT = "h1, h2, h3, h4, h5, p, li, dt, dd, th, td, figcaption, summary, label, button, a, img";
   const parts = Array.from(document.querySelectorAll(".doc-section, .site-footer"));
   let atEnd = false;
   let owed = 0;
   let held = -1;
   function hold(change) {
-    const view = pane.getBoundingClientRect();
-    const middle = view.top + view.height / 2;
+    // Zoomed in on a phone, the reader sees only a part of the pane.
+    const zoom = window.visualViewport || { offsetTop: 0, height: Infinity };
+    const pageBox = pane.getBoundingClientRect();
+    const top = Math.max(pageBox.top, zoom.offsetTop);
+    const bottom = Math.min(pageBox.bottom, zoom.offsetTop + zoom.height);
+    const middle = (top + bottom) / 2;
     const measure = (el) => ({ el, box: el.getBoundingClientRect() });
-    const inView = ({ box }) => box.height && box.bottom > view.top && box.top < view.bottom;
+    const inView = ({ box }) => box.height && box.bottom > top && box.top < bottom;
     // The outline beside the chapters never moves, so it is not among these.
     const seen = parts.filter((el) => inView(measure(el)));
-    const chosen = [document.activeElement, pane.querySelector(":target")]
+    // A click on plain text gives the focus to the section around it, which is not a control.
+    const chosen = [pane.querySelector(':focus:not([tabindex="-1"])'), pane.querySelector(":target")]
       .filter((el) => seen.some((part) => part.contains(el))).map(measure)
-      .filter((mark) => inView(mark) && mark.box.top >= view.top);
+      .filter((mark) => inView(mark) && mark.box.top >= top && (mark.box.top <= middle || !mark.el.matches(":target")));
     const nearest = atEnd ? [] : seen.flatMap((el) => Array.from(el.querySelectorAll(TEXT), measure)).filter(inView)
       .sort((a, b) => Math.abs(a.box.top - middle) - Math.abs(b.box.top - middle));
     pane.style.overflowAnchor = "none";
