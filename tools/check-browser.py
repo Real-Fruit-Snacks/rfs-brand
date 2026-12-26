@@ -548,7 +548,8 @@ def chapter_coverage(page, url):
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
     assert ready(page) == list(CHAPTERS), "Printing left out a chapter"
     expect(page.locator("#kit-count")).to_contain_text("0 of")
-    assert not page.locator("#page-scroll").evaluate("pane => pane.style.overflowAnchor"), "Printing changed how the page scrolls"
+    # The loader gives this back when the browser is idle.
+    page.wait_for_function("!document.getElementById('page-scroll').style.overflowAnchor")
     # A page that nobody touches, so a search from the browser's menu finds everything.
     page.goto(url + "starter.html")
     page.clock.install()
