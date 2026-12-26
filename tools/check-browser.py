@@ -1,6 +1,7 @@
 """Run interaction checks against the manual and extracted developer ZIP on loopback."""
 from contextlib import contextmanager
 from functools import partial
+import gzip
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -16,6 +17,11 @@ from playwright.sync_api import expect, sync_playwright
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 CHAPTERS = ("identity", "color", "type", "icons", "components", "motion", "art-covers", "kit")
 CHAPTER_CODE = re.compile(r"/assets/(?!brand\b|rfs-motion\b)[\w-]+\.js")
+
+# What the manual may load before the reader does anything, with text compressed as GitHub Pages
+# sends it. It is 417 KiB in 20 requests. Raise a limit only for something the first view needs.
+FIRST_VIEW_KIB = 460
+FIRST_VIEW_REQUESTS = 24
 
 
 class Server(ThreadingHTTPServer):
@@ -218,6 +224,25 @@ def resting_top(page, section):
     }""", section)
 
 
+def first_view(browser, url, width):
+    """Keep the first view light: no chapter code and no more weight than the limits above."""
+    page = browser.new_page(viewport={"width": width, "height": 900})
+    responses = []
+    page.on("response", lambda response: responses.append(response))
+    page.goto(url, wait_until="networkidle")
+    size = 0
+    for response in responses:
+        body = response.body()
+        text = re.match(r"text/|application/(javascript|json|manifest)|image/svg", response.headers["content-type"])
+        size += len(gzip.compress(body, 6) if text else body)
+    chapter_code = [r.url for r in responses if CHAPTER_CODE.search(r.url)]
+    assert not chapter_code and not ready(page), f"The first view runs chapter code: {chapter_code}"
+    assert size <= FIRST_VIEW_KIB * 1024, f"The first view weighs {size / 1024:.0f} KiB, limit {FIRST_VIEW_KIB}"
+    assert len(responses) <= FIRST_VIEW_REQUESTS, f"{len(responses)} requests, limit {FIRST_VIEW_REQUESTS}"
+    page.close()
+    print(f"[ok] First view at {width} px: {size / 1024:.0f} KiB in {len(responses)} requests")
+
+
 def chapter_code(browser, url):
     """The manual must read the same whenever a chapter's scripts arrive."""
     errors = []
@@ -377,6 +402,8 @@ def main():
             archive.extractall(folder)
         browser = engine.chromium.launch()
         with serve(DOCS) as manual_url, serve(folder) as starter_url:
+            for width in (412, 1350):
+                first_view(browser, manual_url, width)
             with serve(DOCS, SlowHandler) as slow_url:
                 chapter_code(browser, slow_url)
             for width in (320, 550, 1280):
