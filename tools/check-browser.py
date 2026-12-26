@@ -379,19 +379,41 @@ def chapter_requests(page, url):
     assert set(asked[:3]) <= {"films.js", "artwork.js", "landscapes.js"}, f"A link to chapter 07 asked for {asked[:3]} first"
     assert most <= 3, f"{most} scripts at once"
     # A chapter is complete only with all of its files, but the others must not wait for the one that is missing.
-    page.route("**/favicons.js*", lambda route: route.abort())
-    page.route("**/editor-colors.js*", lambda route: route.abort())
+    missing = re.compile(r"/(favicons\.js|editor-colors\.js|repository-overhaul\.md)")
+    ahead = page.locator('img[data-ahead][loading="eager"]')
+    for again in ("scroll", "online"):
+        page.route(missing, lambda route: route.abort())
+        page.goto(url + "starter.html")
+        page.goto(url + "#voice")
+        all_ready(page, missing=3)
+        page.locator("#voice-preview").click()
+        expect(page.locator(".type-message")).to_be_visible()
+        expect(page.locator("#palette-query")).to_be_visible()
+        expect(page.locator("#kit-count")).to_contain_text("not loaded")
+        # Without a connection an image would fail for good.
+        assert ahead.count() == 0, "Images were asked for before the files were complete"
+        resting_top(page, "#type")
+        page.wait_for_timeout(1000)
+        page.unroute(missing)
+        if again == "scroll":
+            page.mouse.move(700, 500)
+            page.mouse.wheel(0, 100)
+        else:
+            page.evaluate("dispatchEvent(new Event('online'))")
+        all_ready(page)
+        expect(page.locator("#editor-use")).to_be_visible()
+        expect(page.locator("#kit-count")).to_contain_text("0 of")
+        expect(ahead).to_have_count(page.locator("img[data-ahead]").count())
+    # Three requests without an answer fill every place in the queue. The limit is shorter here than in the manual.
+    page.add_init_script("""const limit = AbortSignal.timeout;
+      AbortSignal.timeout = () => limit.call(AbortSignal, 1500);""")
     page.goto(url + "starter.html")
-    page.goto(url + "#voice")
-    all_ready(page, missing=2)
-    page.locator("#voice-preview").click()
-    expect(page.locator(".type-message")).to_be_visible()
-    expect(page.locator("#palette-query")).to_be_visible()
-    page.unroute("**/favicons.js*")
-    page.unroute("**/editor-colors.js*")
-    page.evaluate("dispatchEvent(new Event('online'))")
+    with held_code(page, re.compile(r"/(identity|favicons|color)\.js")):
+        page.goto(url)
+        page.keyboard.press("Shift")
+        all_ready(page, missing=2)
+    page.keyboard.press("Shift")
     all_ready(page)
-    expect(page.locator("#editor-use")).to_be_visible()
 
 
 def chapter_handover(page, url):
@@ -420,6 +442,7 @@ def chapter_coverage(page, url):
     page.goto(url)
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
     assert ready(page) == list(CHAPTERS), "Printing left out a chapter"
+    expect(page.locator("#kit-count")).to_contain_text("0 of")
     # A page that nobody touches, so a search from the browser's menu finds everything.
     page.goto(url + "starter.html")
     page.clock.install()

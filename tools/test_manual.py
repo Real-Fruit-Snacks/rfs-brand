@@ -91,9 +91,9 @@ class ChapterFilesTest(unittest.TestCase):
       <template><script data-chapter="color" src="assets/data.js?v=1"></script>
       <script data-chapter="color" data-needs="assets/data.js" src="assets/editor.js?v=1"></script>
       <script data-chapter="kit" src="assets/kit.js?v=1"></script>
-      <link data-chapter="kit" href="assets/checks.md?v=1"></template>"""
+      <link data-chapter="kit" data-needs="assets/kit.js" href="assets/checks.md?v=1"></template>"""
     SCRIPTS = {"data.js": "window.RFSData = {};", "editor.js": "use(window.RFSData, window.RFSManual);",
-               "kit.js": 'readText("assets/checks.md")', "brand.js": "window.RFSManual = {};"}
+               "kit.js": 'addEventListener("rfs:checklist", show);', "brand.js": "window.RFSManual = {};"}
 
     def check(self, old="", new="", scripts=()):
         page = manual["Manual"]()
@@ -117,10 +117,14 @@ class ChapterFilesTest(unittest.TestCase):
             with self.subTest(new), self.assertRaisesRegex(ValueError, "data-chapter"):
                 self.check(old, new)
 
-    def test_text_must_be_in_the_list(self):
-        for name in ("assets/check.md", "assets/checks.md?v=1"):
-            with self.subTest(name), self.assertRaisesRegex(ValueError, "kit.js reads"):
-                self.check(scripts={"kit.js": f"readText('{name}')"})
+    def test_checklist_and_its_script_belong_together(self):
+        for old, new in ((' data-needs="assets/kit.js"', ""), ('data-needs="assets/kit.js"', 'data-needs="assets/data.js"')):
+            with self.subTest(new), self.assertRaisesRegex(ValueError, "checks.md has to come after"):
+                self.check(old, new)
+        with self.assertRaisesRegex(ValueError, "one checklist"):
+            self.check(scripts={"kit.js": ""})
+        with self.assertRaisesRegex(ValueError, "one checklist"):
+            self.check('<link data-chapter="kit" data-needs="assets/kit.js" href="assets/checks.md?v=1">')
 
     def test_no_file_is_listed_twice(self):
         with self.assertRaisesRegex(ValueError, "listed twice"):
@@ -142,7 +146,7 @@ class ChapterFilesTest(unittest.TestCase):
         with patch.object(self, "PAGE", page), self.assertRaisesRegex(ValueError, "editor.js has to come after"):
             self.check()
         with self.assertRaisesRegex(ValueError, "data.js has to come after"):
-            self.check(scripts={"data.js": "window.RFSData = window.RFSKit;", "kit.js": "window.RFSKit = {};"})
+            self.check(scripts={"data.js": "window.RFSData = window.RFSKit;", "kit.js": self.SCRIPTS["kit.js"] + "window.RFSKit = {};"})
 
     def test_scripts_that_need_nothing_do_not_wait(self):
         with self.assertRaisesRegex(ValueError, "kit.js has to come after"):

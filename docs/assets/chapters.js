@@ -6,15 +6,15 @@
   const chapters = Array.from(document.querySelectorAll(".doc-section"));
   const files = Array.from(document.getElementById("chapter-files").content.children, (el) => {
     const url = el.getAttribute("src") || el.getAttribute("href");
-    const script = el.matches("script");
     return {
-      url, script, name: url.split("?")[0], chapters: el.dataset.chapter.split(" "),
+      url, script: el.matches("script"), name: url.split("?")[0], chapters: el.dataset.chapter.split(" "),
       needs: el.dataset.needs ? el.dataset.needs.split(" ") : [],
-      text: null, request: null, done: !script,
+      // null until the file is here, empty once it ran.
+      text: null, asked: false,
     };
   });
   const footer = document.querySelector(".site-footer");
-  const images = Array.from(document.querySelectorAll("img[data-ahead]"));
+  const images = document.querySelectorAll("img[data-ahead]");
   const topOf = (el) => el.getBoundingClientRect().top;
 
   // The chapter the reader is going to comes first, then the others from first to last.
@@ -28,63 +28,50 @@
     chapters.filter((el) => topOf(el) <= topOf(pane) + pane.clientHeight / 2).pop()?.id || null;
 
   // ---- Download ----
-  const failed = new Set();
-  let retryDelay = 2000;
+  const failed = [];
   let open = 0;
-  function request(file) {
-    file.request ??= fetch(file.url)
-      .then((response) => response.ok ? response.text() : Promise.reject(new Error("Cannot load " + file.url)))
-      .then((text) => (file.text ??= text))
-      .catch((error) => {
-        file.request = null;
-        throw error;
-      });
-    return file.request;
-  }
-  // The review checklist of chapter 08 comes with the scripts, so it prints and works offline too.
-  (window.RFSManual ??= {}).readText = async (name) => {
-    const file = files.find((item) => item.name === name);
-    return file.text ?? request(file);
-  };
-  // Three at a time leaves room for what the reader asks for meanwhile.
-  function download() {
-    while (open < 3) {
-      const file = inOrder((item) => item.text === null && !item.request && !failed.has(item));
-      const image = file ? null : images.shift();
-      if (!file && !image) return;
-      open++;
-      const wait = file ? request(file).then(soon, () => tryLater(file)) : new Promise((resolve) => {
-        image.addEventListener("load", resolve, { once: true });
-        image.addEventListener("error", resolve, { once: true });
-        image.loading = "eager";
-        if (image.complete) resolve();
-      });
-      wait.then(() => { open--; download(); });
+  async function request(file) {
+    file.asked = true;
+    open++;
+    try {
+      // A lost connection can leave a request without an answer.
+      const response = await fetch(file.url, { signal: AbortSignal.timeout?.(30000) });
+      if (!response.ok) throw new Error("Cannot load " + file.url);
+      file.text ??= await response.text();
+      soon();
+    } catch {
+      failed.push(file);
     }
-  }
-  function retry() {
-    failed.clear();
+    open--;
     download();
   }
-  // Without this file its part of the chapter stays plain text. After about a minute only a new connection helps.
-  function tryLater(file) {
-    if (!failed.size && retryDelay < 60000) setTimeout(retry, retryDelay *= 2);
-    failed.add(file);
+  // Three at a time leaves room for what the reader asks for meanwhile.
+  function download() {
+    for (let file; open < 3 && (file = inOrder(({ text, asked }) => text === null && !asked));) request(file);
+    // Not earlier, because browsers do not try an image again.
+    if (files.every(({ text }) => text !== null)) for (const image of images) image.loading = "eager";
+  }
+  // Without one of its files a part of a chapter stays plain text, so ask again whenever the page comes to rest.
+  function retry() {
+    for (const file of failed.splice(0)) file.asked = false;
+    download();
   }
 
-  // ---- Run, one script at a time ----
-  // A script waits only for the ones in its data-needs, so one missing file does not stop the rest.
-  const canRun = ({ text, done, needs }) => text !== null && !done &&
-    needs.every((name) => files.find((file) => file.name === name).done);
+  // ---- Run, one file at a time ----
+  // A file waits only for the ones in its data-needs, so one missing file does not stop the rest.
+  const canRun = ({ text, needs }) => text && needs.every((name) => files.find((file) => file.name === name).text === "");
   function run(file) {
-    file.done = true;
-    const script = document.createElement("script");
-    script.textContent = file.text + "\n//# sourceURL=" + new URL(file.url, document.baseURI);
-    // In the head or directly in the body it would make the browser check the style of the whole page.
-    footer.append(script);
-    script.remove();
+    const { text } = file;
+    file.text = "";
+    if (file.script) {
+      const script = document.createElement("script");
+      script.textContent = text + "\n//# sourceURL=" + new URL(file.url, document.baseURI);
+      // In the head or directly in the body it would make the browser check the style of the whole page.
+      footer.append(script);
+      script.remove();
+    } else dispatchEvent(new CustomEvent("rfs:checklist", { detail: text }));
     for (const { id, dataset } of chapters) {
-      if (files.every((item) => item.done || !item.chapters.includes(id))) dataset.ready = "";
+      if (files.every((item) => item.text === "" || !item.chapters.includes(id))) dataset.ready = "";
     }
   }
 
@@ -150,6 +137,7 @@
       still = 0;
       next = chapterOnScreen();
       atEnd = pane.scrollTop > 0 && pane.scrollHeight - pane.clientHeight - pane.scrollTop < 2;
+      retry();
       soon();
     }, wait);
   }
@@ -179,7 +167,6 @@
     }, { capture: true, passive: true });
   }
   addEventListener("hashchange", () => follow(location.hash));
-  // Most keys can scroll. Somebody who tabs along needs the next controls soon.
   addEventListener("keydown", ({ key }) => { if (key !== "Tab") pause(500); }, { capture: true, passive: true });
   // A busy computer leaves long gaps between two scroll events, so wait for the event that ends the scroll.
   // Browsers without it get a longer pause.

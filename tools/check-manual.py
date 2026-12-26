@@ -220,15 +220,15 @@ def check_chapter_files(page, scripts):
     # One chapter script hands something to another as window.RFS…. data-needs has to say so.
     source = {shared: "assets/" + script for script, code in scripts.items() if "assets/" + script in listed
               for shared in re.findall(r"window\.(RFS\w+) = ", code)}
+    texts = [name for name in listed if not name.endswith(".js")]
+    readers = {"assets/" + script for script, code in scripts.items() if '"rfs:checklist"' in code} & set(listed)
+    if len(texts) != 1 or len(readers) != 1:
+        raise ValueError(f"The list needs one checklist and one script that shows it, found {texts} and {sorted(readers)}")
     for index, (name, _, needs) in enumerate(page.files):
         used = re.findall(r"window\.(RFS\w+)", scripts.get(name.removeprefix("assets/"), ""))
-        expected = {source[shared] for shared in used if shared in source} - {name}
+        expected = readers if name in texts else {source[shared] for shared in used if shared in source} - {name}
         if set(needs) != expected or not expected <= set(listed[:index]):
             raise ValueError(f"{name} has to come after {sorted(expected)} and name them in data-needs")
-    for script, code in scripts.items():
-        for name in re.findall(r'readText\(\s*["\'`]([^"\'`]*)', code):
-            if name not in listed:
-                raise ValueError(f"{script} reads {name}, which is not in the chapter-files template")
     print(f"[ok] {len(listed)} chapter files, in an order that suits what they need")
 
 

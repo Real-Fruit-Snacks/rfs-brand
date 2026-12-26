@@ -1,7 +1,7 @@
 /* Chapter 08 · Local setup, code samples, terminal output and release checks. */
 (() => {
   "use strict";
-  const { readText, copyButton, codeSample, status, showStyles } = window.RFSManual;
+  const { copyButton, codeSample, status, showStyles } = window.RFSManual;
   const reserve = window.RFS.reserveLabel;
   const get = id => document.getElementById(id);
   const value = name => document.querySelector('[name="' + name + '"]:checked').value;
@@ -369,9 +369,11 @@
   }
   for (const el of [folder, scope, mode, get("audit-json")]) el.addEventListener("input", prepare);
   prepare();
-  readText("assets/repository-overhaul.md")
-    .then(addReview)
-    .catch(() => status(get("kit-count"), "x", "Cannot load checks. Download the full checklist above."));
+  // chapters.js sends the text of the checklist once this script ran, whenever it arrives.
+  addEventListener("rfs:checklist", ({ detail }) => {
+    try { addReview(detail); }
+    catch { status(get("kit-count"), "x", "Cannot load checks. Download the full checklist above."); }
+  });
   codeSample("cmd-skill", "published brand skill", "command", shell)("npx skills add Real-Fruit-Snacks/rfs-brand");
   const rules = codeSample("cmd-brand-rules", "brand rules", "Markdown", (el, text) =>
     mark(el, text, /^(#+ .+)$|(\x60[^\x60\n]+\x60)|(\*\*.+?\*\*)/gm, ["kw","str","fn"]));
