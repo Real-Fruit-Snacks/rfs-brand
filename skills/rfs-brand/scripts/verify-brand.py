@@ -747,7 +747,7 @@ def verify_brand_kit(args, rep: Reporter):
 
     # 5. Optional sibling active-tool catalog parity check
     if args.workspace:
-        tools_json = os.path.join(args.workspace, "Real-Fruit-Snacks.github.io", "tools.json")
+        tools_json = os.path.join(args.workspace, "rfs.tools", "tools.json")
         board_py = os.path.join(args.workspace, "Real-Fruit-Snacks", "art", "make-board.py")
         covers_dir = os.path.join(args.workspace, "_repo-covers")
         if os.path.exists(tools_json) and os.path.exists(board_py):

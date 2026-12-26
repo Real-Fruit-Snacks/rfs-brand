@@ -47,7 +47,7 @@ The [VS Code overrides](brand/tokens/rfs-editor.json) apply to Cyclorama Dawn, S
 
 ### Six-Phase Cyclorama Scale (`LX 001` – `LX 512`)
 
-Full web surfaces (`real-fruit-snacks.github.io`) support six lighting cues driven by a horizontal cyclorama crossfade:
+Full web surfaces can support six lighting cues driven by a horizontal cyclorama crossfade:
 
 - `LX 001` **Blackout** (dark) — `#06070A` → `#090B10` → `#131922`
 - `LX 127` **Glacial Steel** (dark) — `#070A0E` → `#133954` → `#1F547A`
@@ -146,7 +146,7 @@ Voice: **Plain**, **Specific**, **Dry**, **Honest**. No emoji, no hype words ("b
 | Social preview | Upload `docs/assets/social-dark.png` (hubs: `assets/og.png`) in Settings → Social preview; GitHub has no API for it | `social-dark.png` |
 | CLI | One binary per repo, named after the repo | `port-sync` |
 | Releases | SemVer `vX.Y.Z`, release title equals tag, no codenames | `v1.4.0` |
-| Retiring | Archive on GitHub, mark read-only, move into `retired` in `tools.json` | `archive-example` |
+| Retiring | Archive on GitHub (read-only) and take it out of `tools.json` in `rfs.tools` | `archive-example` |
 | Deep docs | Versioned Markdown in `docs/*.md` (keep `README.md` 40–60 lines) | `docs/USAGE.md` |
 | Account / Org | `Real-Fruit-Snacks` in URLs; **RFS** in marks and compact badges | `Real-Fruit-Snacks` |
 
