@@ -21,7 +21,7 @@ Lead with **the job + the noun people search for**. Name the platform or product
 | `Keeps a box's targets, notes, creds and tools in order` | `Keeps HackTheBox targets, notes, creds and tools in order` | `HackTheBox` is what people type |
 | `Every tool I maintain, shown by its job: ...` (69 chars) | `Catalog of every RFS tool, shown by what goes in and out` | Fits the limit, leads with `Catalog` |
 
-Keep the description **byte-identical** everywhere it appears (the `standard-readme` rule): README line 1, the package manifest `description` (`Cargo.toml`, `pyproject.toml`, `package.json`), the cover `description` in `docs/assets/cover.toml`, and every catalog surface (`tools.json`, `make-board.py`, the hub pages). `verify-brand.py --repo` warns on any drift.
+Keep the description **byte-identical** everywhere it appears (the `standard-readme` rule): README line 1, the package manifest `description` (`Cargo.toml`, `pyproject.toml`, `package.json`), the cover `description` in `docs/assets/cover.toml`, and every catalog surface (`tools.json`, the hub pages). `verify-brand.py --repo` warns on any drift.
 
 ## 3. Topic Formula (Tools `10–15`, Hubs `5–10`, GitHub max `20`)
 

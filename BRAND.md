@@ -337,7 +337,7 @@ Non-web tools (Rust & Go CLIs, C# Windows apps, PowerShell & Python/Kali CLIs) i
       "fail": "bold #FF5C6C", "mute": "#B3B5C0",
   })
   ```
-- **Automated Brand Verification (`tools/verify-brand.py`):** Run before every release (and in `.github/workflows/release.yml`) to check JSON validity, byte-sync across `brand/` and `docs/assets/`, zero `in oklch` gradients, zero `window.alert/confirm/prompt`, `CHANGELOG.md` version coverage, and active-tool parity across `tools.json`, `make-board.py`, and `_repo-covers`.
+- **Automated Brand Verification (`tools/verify-brand.py`):** Run before every release (and in `.github/workflows/release.yml`) to check JSON validity, byte-sync across `brand/` and `docs/assets/`, zero `in oklch` gradients, zero `window.alert/confirm/prompt`, `CHANGELOG.md` version coverage, and active-tool parity between `tools.json` and `_repo-covers`.
 
 ---
 

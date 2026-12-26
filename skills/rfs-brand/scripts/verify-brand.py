@@ -748,24 +748,19 @@ def verify_brand_kit(args, rep: Reporter):
     # 5. Optional sibling active-tool catalog parity check
     if args.workspace:
         tools_json = os.path.join(args.workspace, "rfs.tools", "tools.json")
-        board_py = os.path.join(args.workspace, "Real-Fruit-Snacks", "art", "make-board.py")
         covers_dir = os.path.join(args.workspace, "_repo-covers")
-        if os.path.exists(tools_json) and os.path.exists(board_py):
+        if os.path.exists(tools_json):
             tj_repos = [t["repo"] for t in json.load(open(tools_json, encoding="utf-8"))["tools"]]
-            board_src = open(board_py, encoding="utf-8").read()
-            missing_board = [r for r in tj_repos if f'"{r}"' not in board_src]
             cover_root = covers_dir if os.path.isdir(covers_dir) else args.workspace
             cover_label = "_repo-covers" if os.path.isdir(covers_dir) else "sibling repos"
             missing_covers = [
                 r for r in tj_repos
                 if not os.path.exists(os.path.join(cover_root, r, "docs", "assets", "cover-dark.svg"))
             ]
-            if missing_board:
-                rep.fail(f"make-board.py missing tools: {missing_board}")
             if missing_covers:
                 rep.fail(f"{cover_label} missing covers: {missing_covers}")
-            if not missing_board and not missing_covers:
-                rep.ok(f"{len(tj_repos)}-tool parity verified across tools.json, make-board.py, and {cover_label} ({len(tj_repos)} tools)")
+            else:
+                rep.ok(f"tools.json and {cover_label} agree on {len(tj_repos)} tools")
 
 
 def main():
