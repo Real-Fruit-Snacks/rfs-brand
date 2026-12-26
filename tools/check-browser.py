@@ -558,7 +558,15 @@ def chapter_print(page, url):
     # An empty answer is not the file. The browser may keep it, so the next request goes to the server.
     page.add_init_script("""const load = window.fetch;
       window.modes = [];
-      window.fetch = (url, options) => { modes.push(options.cache); return load(url, options); };""")
+      window.answers = 0;
+      window.fetch = async (url, options) => {
+        modes.push(options.cache);
+        const answer = await load(url, options);
+        const text = await answer.text();
+        // Counted once the page has dealt with it.
+        answer.text = async () => { setTimeout(() => answers++); return text; };
+        return answer;
+      };""")
     total = page.locator("#chapter-files").evaluate("template => template.content.children.length")
     files = re.compile(CHAPTER_CODE.pattern + r"|/repository-overhaul")
     printed = []
@@ -576,21 +584,19 @@ def chapter_print(page, url):
     reopen()
     for _ in range(2):
         page.evaluate("dispatchEvent(new Event('beforeprint'))")
-    page.wait_for_function(f"modes.length === {total}")
+    page.wait_for_function(f"answers === {total}")
     assert not ready(page), "An empty file counts as one that ran"
     assert printed == [None] * total + ["no-cache"] * total, "Printing again asked the browser, not the server"
     assert page.evaluate("modes") == ["reload"] * total, "The download after printing asked the browser, not the server"
     reopen()
     # A tap starts the download and asks for nothing again by itself, however long the requests take.
     page.evaluate("dispatchEvent(new PointerEvent('pointerdown'))")
-    page.wait_for_function(f"modes.length === {total}")
+    page.wait_for_function(f"answers === {total}")
+    printed.clear()
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    assert printed == ["no-cache"] * total, "Printing after the download asked the browser, not the server"
     page.unroute(files)
-    # Only a request that has its empty answer is made again.
-    for _ in range(40):
-        page.evaluate("dispatchEvent(new Event('online'))")
-        page.wait_for_timeout(500)
-        if len(ready(page)) == len(CHAPTERS):
-            break
+    page.evaluate("dispatchEvent(new Event('online'))")
     all_ready(page)
     assert page.evaluate("modes") == ["default"] * total + ["reload"] * total, "Asked the browser again, not the server"
     # The first part of the checklist has arrived when somebody prints.
