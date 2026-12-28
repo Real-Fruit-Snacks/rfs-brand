@@ -12,7 +12,7 @@ Use this checklist for one repository at a time. Own the work through the last a
 
 ```sh
 python scripts/overhaul.py --repo ../screen-mark
-python scripts/overhaul.py --repo ../screen-mark --record A01 pass "Origin and main checked, baseline 2b8e1ad, local review"
+python scripts/overhaul.py --repo ../screen-mark --record A01 pass "Origin and main checked, baseline c459916, local review"
 python scripts/overhaul.py --repo ../screen-mark --record D06 na "No browser extension in this project"
 python scripts/overhaul.py --repo ../screen-mark --check
 ```
